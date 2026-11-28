@@ -1,0 +1,655 @@
+{
+  "$defs": {
+    "Condition": {
+      "properties": {
+        "field": {
+          "title": "Field",
+          "type": "string"
+        },
+        "op": {
+          "enum": [
+            "in",
+            "not_in",
+            "eq",
+            "neq",
+            "gte",
+            "lte",
+            "contains_any",
+            "keyword_list",
+            "exists",
+            "regex"
+          ],
+          "title": "Op",
+          "type": "string"
+        },
+        "value": {
+          "default": null,
+          "title": "Value"
+        }
+      },
+      "required": [
+        "field",
+        "op"
+      ],
+      "title": "Condition",
+      "type": "object"
+    },
+    "Fields": {
+      "properties": {
+        "cpv_prefixes": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Cpv Prefixes",
+          "type": "array"
+        },
+        "buyer_types": {
+          "default": [],
+          "items": {
+            "enum": [
+              "university",
+              "research_institute",
+              "hospital",
+              "municipality",
+              "region",
+              "central_government",
+              "utility",
+              "school",
+              "defence",
+              "other"
+            ],
+            "type": "string"
+          },
+          "title": "Buyer Types",
+          "type": "array"
+        }
+      },
+      "title": "Fields",
+      "type": "object"
+    },
+    "GateCheck": {
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "passed": {
+          "title": "Passed",
+          "type": "boolean"
+        },
+        "value": {
+          "default": null,
+          "title": "Value"
+        },
+        "threshold": {
+          "default": null,
+          "title": "Threshold"
+        }
+      },
+      "required": [
+        "name",
+        "passed"
+      ],
+      "title": "GateCheck",
+      "type": "object"
+    },
+    "LinkSpec": {
+      "properties": {
+        "buyer_from": {
+          "title": "Buyer From",
+          "type": "string"
+        },
+        "unit_from": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Unit From"
+        },
+        "expected_purchase_from": {
+          "title": "Expected Purchase From",
+          "type": "string"
+        }
+      },
+      "required": [
+        "buyer_from",
+        "expected_purchase_from"
+      ],
+      "title": "LinkSpec",
+      "type": "object"
+    },
+    "LlmStep": {
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "tier": {
+          "enum": [
+            "cheap",
+            "strong",
+            "vision"
+          ],
+          "title": "Tier",
+          "type": "string"
+        },
+        "prompt": {
+          "title": "Prompt",
+          "type": "string"
+        },
+        "output_schema": {
+          "title": "Output Schema",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "tier",
+        "prompt",
+        "output_schema"
+      ],
+      "title": "LlmStep",
+      "type": "object"
+    },
+    "PeriodStats": {
+      "properties": {
+        "hits": {
+          "default": 0,
+          "title": "Hits",
+          "type": "integer"
+        },
+        "false_alarms": {
+          "default": 0,
+          "title": "False Alarms",
+          "type": "integer"
+        },
+        "pending": {
+          "default": 0,
+          "title": "Pending",
+          "type": "integer"
+        },
+        "precision": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Precision"
+        },
+        "median_lead_days": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Median Lead Days"
+        },
+        "share_over_365": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Share Over 365"
+        },
+        "share_under_180": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Share Under 180"
+        },
+        "buyers": {
+          "default": 0,
+          "title": "Buyers",
+          "type": "integer"
+        },
+        "countries": {
+          "default": 0,
+          "title": "Countries",
+          "type": "integer"
+        },
+        "hits_missed_by_baselines": {
+          "default": 0,
+          "title": "Hits Missed By Baselines",
+          "type": "integer"
+        },
+        "cost_per_hit_usd": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cost Per Hit Usd"
+        }
+      },
+      "title": "PeriodStats",
+      "type": "object"
+    },
+    "PlaybookBacktest": {
+      "properties": {
+        "run_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Run Id"
+        },
+        "train": {
+          "$ref": "#/$defs/PeriodStats",
+          "default": {
+            "hits": 0,
+            "false_alarms": 0,
+            "pending": 0,
+            "precision": null,
+            "median_lead_days": null,
+            "share_over_365": null,
+            "share_under_180": null,
+            "buyers": 0,
+            "countries": 0,
+            "hits_missed_by_baselines": 0,
+            "cost_per_hit_usd": null
+          }
+        },
+        "test": {
+          "$ref": "#/$defs/PeriodStats",
+          "default": {
+            "hits": 0,
+            "false_alarms": 0,
+            "pending": 0,
+            "precision": null,
+            "median_lead_days": null,
+            "share_over_365": null,
+            "share_under_180": null,
+            "buyers": 0,
+            "countries": 0,
+            "hits_missed_by_baselines": 0,
+            "cost_per_hit_usd": null
+          }
+        },
+        "fold2_test": {
+          "$ref": "#/$defs/PeriodStats",
+          "default": {
+            "hits": 0,
+            "false_alarms": 0,
+            "pending": 0,
+            "precision": null,
+            "median_lead_days": null,
+            "share_over_365": null,
+            "share_under_180": null,
+            "buyers": 0,
+            "countries": 0,
+            "hits_missed_by_baselines": 0,
+            "cost_per_hit_usd": null
+          }
+        },
+        "gate": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/GateCheck"
+          },
+          "title": "Gate",
+          "type": "array"
+        },
+        "gate_passed": {
+          "default": false,
+          "title": "Gate Passed",
+          "type": "boolean"
+        },
+        "consecutive_fails": {
+          "default": 0,
+          "title": "Consecutive Fails",
+          "type": "integer"
+        }
+      },
+      "title": "PlaybookBacktest",
+      "type": "object"
+    },
+    "RuleGroup": {
+      "properties": {
+        "all": {
+          "anyOf": [
+            {
+              "items": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/Condition"
+                  },
+                  {
+                    "$ref": "#/$defs/RuleGroup"
+                  }
+                ]
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "All"
+        },
+        "any": {
+          "anyOf": [
+            {
+              "items": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/Condition"
+                  },
+                  {
+                    "$ref": "#/$defs/RuleGroup"
+                  }
+                ]
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Any"
+        }
+      },
+      "title": "RuleGroup",
+      "type": "object"
+    },
+    "Score": {
+      "properties": {
+        "base": {
+          "title": "Base",
+          "type": "number"
+        },
+        "add": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/ScoreAdd"
+          },
+          "title": "Add",
+          "type": "array"
+        }
+      },
+      "required": [
+        "base"
+      ],
+      "title": "Score",
+      "type": "object"
+    },
+    "ScoreAdd": {
+      "properties": {
+        "when": {
+          "title": "When",
+          "type": "string"
+        },
+        "value": {
+          "title": "Value",
+          "type": "number"
+        }
+      },
+      "required": [
+        "when",
+        "value"
+      ],
+      "title": "ScoreAdd",
+      "type": "object"
+    },
+    "Trigger": {
+      "properties": {
+        "family": {
+          "enum": [
+            "papers_grants",
+            "permits_construction",
+            "minutes",
+            "contract_clock",
+            "remote_sensing"
+          ],
+          "title": "Family",
+          "type": "string"
+        },
+        "kinds": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Kinds",
+          "type": "array"
+        },
+        "sources": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Sources",
+          "type": "array"
+        },
+        "rules": {
+          "$ref": "#/$defs/RuleGroup"
+        }
+      },
+      "required": [
+        "family",
+        "rules"
+      ],
+      "title": "Trigger",
+      "type": "object"
+    },
+    "Window": {
+      "properties": {
+        "min_days": {
+          "title": "Min Days",
+          "type": "integer"
+        },
+        "max_days": {
+          "title": "Max Days",
+          "type": "integer"
+        },
+        "typical_days": {
+          "title": "Typical Days",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "min_days",
+        "max_days",
+        "typical_days"
+      ],
+      "title": "Window",
+      "type": "object"
+    }
+  },
+  "description": "playbooks/<status>/<id>.yaml. JSON schema: docs/playbook.schema.json",
+  "properties": {
+    "id": {
+      "title": "Id",
+      "type": "string"
+    },
+    "version": {
+      "title": "Version",
+      "type": "integer"
+    },
+    "status": {
+      "enum": [
+        "candidate",
+        "live",
+        "retired"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "origin": {
+      "enum": [
+        "mined",
+        "proposed",
+        "human"
+      ],
+      "title": "Origin",
+      "type": "string"
+    },
+    "name": {
+      "title": "Name",
+      "type": "string"
+    },
+    "fields": {
+      "$ref": "#/$defs/Fields"
+    },
+    "countries": {
+      "anyOf": [
+        {
+          "const": "all",
+          "type": "string"
+        },
+        {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      ],
+      "default": "all",
+      "title": "Countries"
+    },
+    "trigger": {
+      "$ref": "#/$defs/Trigger"
+    },
+    "link": {
+      "$ref": "#/$defs/LinkSpec"
+    },
+    "llm_steps": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/LlmStep"
+      },
+      "title": "Llm Steps",
+      "type": "array"
+    },
+    "window": {
+      "$ref": "#/$defs/Window"
+    },
+    "score": {
+      "$ref": "#/$defs/Score"
+    },
+    "expected_cpv_prefixes": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Expected Cpv Prefixes",
+      "type": "array"
+    },
+    "suppliers_served": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Suppliers Served",
+      "type": "array"
+    },
+    "backtest": {
+      "$ref": "#/$defs/PlaybookBacktest",
+      "default": {
+        "run_id": null,
+        "train": {
+          "buyers": 0,
+          "cost_per_hit_usd": null,
+          "countries": 0,
+          "false_alarms": 0,
+          "hits": 0,
+          "hits_missed_by_baselines": 0,
+          "median_lead_days": null,
+          "pending": 0,
+          "precision": null,
+          "share_over_365": null,
+          "share_under_180": null
+        },
+        "test": {
+          "buyers": 0,
+          "cost_per_hit_usd": null,
+          "countries": 0,
+          "false_alarms": 0,
+          "hits": 0,
+          "hits_missed_by_baselines": 0,
+          "median_lead_days": null,
+          "pending": 0,
+          "precision": null,
+          "share_over_365": null,
+          "share_under_180": null
+        },
+        "fold2_test": {
+          "buyers": 0,
+          "cost_per_hit_usd": null,
+          "countries": 0,
+          "false_alarms": 0,
+          "hits": 0,
+          "hits_missed_by_baselines": 0,
+          "median_lead_days": null,
+          "pending": 0,
+          "precision": null,
+          "share_over_365": null,
+          "share_under_180": null
+        },
+        "gate": [],
+        "gate_passed": false,
+        "consecutive_fails": 0
+      }
+    },
+    "retired_reason": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Retired Reason"
+    }
+  },
+  "required": [
+    "id",
+    "version",
+    "status",
+    "origin",
+    "name",
+    "fields",
+    "trigger",
+    "link",
+    "window",
+    "score"
+  ],
+  "title": "Playbook",
+  "type": "object"
+}
