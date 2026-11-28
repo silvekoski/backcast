@@ -1,0 +1,94 @@
+# generated once by prefilter/generate.py (cheap tier), reviewed by hand. Edit by hand only.
+instruments:
+- chromatograaf
+- cleanroom
+- confocale microscoop
+- elektronenmicroscoop
+- flowcytometer
+- kernspinresonantie
+- massaspectrometer
+- micro-ct
+- nmr
+- röntgendiffractometer
+- sequencer
+- spectrometer
+lab_equipment:
+- autoclaaf
+- bioveiligheidskast
+- centrifuge
+- handschoenenkast
+- incubator
+- labbank
+- laboratoriummeubilair
+- labtafel
+- ultralaagvriezer
+- zuurkast
+lab_construction:
+- laboratoriumbouw
+- laboratoriumgebouw
+- laboratoriumrenovatie
+- laboratoriumruimte
+- nieuwbouw laboratorium
+- onderzoeksgebouw
+- verbouw laboratorium
+medical_devices:
+- ct-scanner
+- echograaf
+- endoscoop
+- lineaire versneller
+- mri-scanner
+- operatierobot
+- operatietafel
+- patiëntmonitor
+- röntgenapparat
+- ziekenhuisbed
+construction_project:
+- bestemmingsplan
+- bouwproject
+- bouwvergunning
+- eerste spadesteek
+- nieuwbouw
+- omgevingsvergunning
+- projectplan
+- renovatie
+- uitbreiding
+- verbouwing
+equipment_procured_separately:
+- apart aangeschaft
+- buiten de opdracht
+- door opdrachtgever aangeschaft
+- gebruikersinrichting
+- inrichting buiten de overeenkomst
+- losse inventaris
+- meubilair niet inbegrepen
+- niet in de aanneming
+- separaat aanbesteed
+contract_termination:
+- annulering overeenkomst
+- beëindiging overeenkomst
+- beëindigingsbrief
+- einde overeenkomst
+- ontbinding overeenkomst
+- opzegging
+- opzegtermijn
+- vroegtijdige beëindiging
+purchase_decision:
+- aankoopbesluit
+- aanschafbudget
+- besluit tot aankoop
+- besluit tot inkoop
+- budgettoewijzing aanschaf
+- goedkeuring aanbesteding
+- inkoopbeslissing
+- inkoopbesluit
+- investeringsbeslissing
+- investeringsbesluit
+research_infrastructure:
+- apparatuurfinanciering
+- apparatuursubsidie
+- core facility
+- grote onderzoeksapparatuur
+- infrastructuursubsidie
+- onderzoeksapparatuur
+- onderzoeksfaciliteit
+- onderzoeksinfrastructuur

@@ -1,0 +1,185 @@
+# ws8 deep case. Quotes are exact text from the fetched page. Checked by engine/tests/test_ws8_cases.py.
+case_id: fi-roadmap
+title: 'Forward list: Finnish research infrastructure roadmap 2025 to 2028'
+summary: On 3 Dec 2024 the FIRI Committee of the Research Council of Finland selected 21 research infrastructures for the national roadmap 2025 to 2028. Funding decisions followed on 2 Dec 2024 and 27 Jan 2025. Each selected infrastructure and its host organisations is a forward signal for instrument tenders in 2026 and 2027.
+buyer_name: Research Council of Finland (FIRI Committee)
+country: FI
+events:
+- date: '2024-12-03'
+  kind: press
+  title: FIRI Committee grants 21 research infrastructures roadmap status
+  url: https://www.aka.fi/en/about-the-rcf/whats-new/press-releases/2024/21-cutting-edge-infrastructures-make-it-to-finlands-research-infrastructure-roadmap/
+  source: aka
+  quote: The Finnish Research Infrastructure Committee (FIRI Committee) within the Research Council of Finland has granted 21 research infrastructures roadmap status.
+  verified: true
+- date: '2024-12-03'
+  kind: press
+  title: EUR 130 million available for the roadmap infrastructures
+  url: https://www.aka.fi/en/about-the-rcf/whats-new/press-releases/2024/21-cutting-edge-infrastructures-make-it-to-finlands-research-infrastructure-roadmap/
+  source: aka
+  quote: A total of 130 million euros in funding is available for the roadmap’s research infrastructures.
+  verified: true
+- date: '2025-02-03'
+  kind: grant
+  title: Funding decisions on 2 Dec 2024 and 27 Jan 2025, around EUR 127 million for 2025 to 2029
+  url: https://www.aka.fi/en/about-the-rcf/whats-new/press-releases/2025/firi-committee-decides-funding-for-finnish-research-infrastructure-roadmap-selects-lighthouse-infrastructures/
+  source: aka
+  quote: In total, around 127 million euros has been earmarked for roadmap infrastructures during the period 2025–2029.
+  verified: true
+- date: '2025-02-03'
+  kind: press
+  title: Six lighthouse infrastructures selected 27 Jan 2025
+  url: https://www.aka.fi/globalassets/2-suomen-akatemian-toiminta/5-ajankohtaista/1-tiedotteet-ja-uutiset/2025/lighthouse-research-infrastructures-2025.pdf
+  source: aka
+  quote: Lighthouse research infrastructures, selected 27 Jan 2025
+  verified: true
+- date: '2024-12-03'
+  kind: grant
+  title: 'Roadmap 2025-2028: Aalto Ice Tank. Hosts: Aalto University'
+  url: https://www.aka.fi/globalassets/2-suomen-akatemian-toiminta/5-ajankohtaista/1-tiedotteet-ja-uutiset/2024/ris-selected-to-the-roadmap-of-national-research-infrastructures_2024.pdf
+  source: aka
+  quote: Aalto Ice Tank Aalto University
+  verified: true
+- date: '2024-12-03'
+  kind: grant
+  title: 'Roadmap 2025-2028: Accelerator Laboratory of the University of Jyväskylä. Hosts: University of Jyväskylä'
+  url: https://www.aka.fi/globalassets/2-suomen-akatemian-toiminta/5-ajankohtaista/1-tiedotteet-ja-uutiset/2024/ris-selected-to-the-roadmap-of-national-research-infrastructures_2024.pdf
+  source: aka
+  quote: Accelerator Laboratory of the University of Jyväskylä University of Jyväskylä
+  verified: true
+- date: '2024-12-03'
+  kind: grant
+  title: 'Roadmap 2025-2028: Biobanking and Biomolecular Resources Research Infrastructure of Finland (BBMRI.fi). Hosts: Finnish Biobank Cooperative, Turku University Hospital, Helsinki University Central Hospital, Finnish Red Cross, University of Eastern Finland, The Wellbeing Services County of Pirkanmaa, Wellbeing Services County of Central Finland, University of Oulu'
+  url: https://www.aka.fi/globalassets/2-suomen-akatemian-toiminta/5-ajankohtaista/1-tiedotteet-ja-uutiset/2024/ris-selected-to-the-roadmap-of-national-research-infrastructures_2024.pdf
+  source: aka
+  quote: Biobanking and Biomolecular Resources Research Infrastructure of Finland (BBMRI.fi) Finnish Biobank Cooperative, Turku University Hospital, Helsinki University Central Hospital, Finnish Red Cross, University of Eastern Finland, The Wellbeing Services County of Pirkanmaa, Wellbeing Services County of Central Finland, University of Oulu
+  verified: true
+- date: '2024-12-03'
+  kind: grant
+  title: 'Roadmap 2025-2028: Biocenter Finland (BF). Hosts: University of Helsinki, University of Eastern Finland, University of Turku, University of Oulu, Tampere University, Åbo Akademi University'
+  url: https://www.aka.fi/globalassets/2-suomen-akatemian-toiminta/5-ajankohtaista/1-tiedotteet-ja-uutiset/2024/ris-selected-to-the-roadmap-of-national-research-infrastructures_2024.pdf
+  source: aka
+  quote: Biocenter Finland (BF) University of Helsinki, University of Eastern Finland, University of Turku, University of Oulu, Tampere University, Åbo Akademi University
+  verified: true
+- date: '2024-12-03'
+  kind: grant
+  title: 'Roadmap 2025-2028: Common Language Resources and Technology Infrastructure (FIN-CLARIAH). Hosts: University of Helsinki, CSC - It Center for Science Ltd., Tampere University, University of Jyväskylä, University of Turku, University of Eastern Finland, Aalto University, University of Oulu'
+  url: https://www.aka.fi/globalassets/2-suomen-akatemian-toiminta/5-ajankohtaista/1-tiedotteet-ja-uutiset/2024/ris-selected-to-the-roadmap-of-national-research-infrastructures_2024.pdf
+  source: aka
+  quote: Common Language Resources and Technology Infrastructure (FIN-CLARIAH) University of Helsinki, CSC - It Center for Science Ltd., Tampere University, University of Jyväskylä, University of Turku, University of Eastern Finland, Aalto University, University of Oulu
+  verified: true
+- date: '2024-12-03'
+  kind: grant
+  title: 'Roadmap 2025-2028: Cosmology Data Center Finland (CDC-FI). Hosts: University of Helsinki, University of Oulu, Aalto University, University of Turku, CSC - It Center for Science Ltd.'
+  url: https://www.aka.fi/globalassets/2-suomen-akatemian-toiminta/5-ajankohtaista/1-tiedotteet-ja-uutiset/2024/ris-selected-to-the-roadmap-of-national-research-infrastructures_2024.pdf
+  source: aka
+  quote: Cosmology Data Center Finland (CDC-FI) University of Helsinki, University of Oulu, Aalto University, University of Turku, CSC - It Center for Science Ltd.
+  verified: true
+- date: '2024-12-03'
+  kind: grant
+  title: 'Roadmap 2025-2028: Euro-BioImaging Finland: Research Infrastructure for Imaging Technologies in Biological and Biomedical Sciences (EB-Fi). Hosts: Åbo Akademi University, University of Helsinki, University of Eastern Finland, Tampere University, Aalto University, University of Turku, Helsinki University Central Hospital, Kuopio University Hospital, University of Oulu, Turku University Hospital'
+  url: https://www.aka.fi/globalassets/2-suomen-akatemian-toiminta/5-ajankohtaista/1-tiedotteet-ja-uutiset/2024/ris-selected-to-the-roadmap-of-national-research-infrastructures_2024.pdf
+  source: aka
+  quote: 'Euro-BioImaging Finland: Research Infrastructure for Imaging Technologies in Biological and Biomedical Sciences (EB-Fi) Åbo Akademi University, University of Helsinki, University of Eastern Finland, Tampere University, Aalto University, University of Turku, Helsinki University Central Hospital, Kuopio University Hospital, University of Oulu, Turku University Hospital'
+  verified: true
+- date: '2024-12-03'
+  kind: grant
+  title: 'Roadmap 2025-2028: European Infrastructure of Screening Platforms for Chemical Biology EU-OS Finland (EU-OS FI). Hosts: University of Helsinki, University of Turku, Åbo Akademi University, University of Eastern Finland'
+  url: https://www.aka.fi/globalassets/2-suomen-akatemian-toiminta/5-ajankohtaista/1-tiedotteet-ja-uutiset/2024/ris-selected-to-the-roadmap-of-national-research-infrastructures_2024.pdf
+  source: aka
+  quote: European Infrastructure of Screening Platforms for Chemical Biology EU-OS Finland (EU-OS FI) University of Helsinki, University of Turku, Åbo Akademi University, University of Eastern Finland
+  verified: true
+- date: '2024-12-03'
+  kind: grant
+  title: 'Roadmap 2025-2028: European Organisation for Nuclear Research (CERN). Hosts: University of Helsinki'
+  url: https://www.aka.fi/globalassets/2-suomen-akatemian-toiminta/5-ajankohtaista/1-tiedotteet-ja-uutiset/2024/ris-selected-to-the-roadmap-of-national-research-infrastructures_2024.pdf
+  source: aka
+  quote: European Organisation for Nuclear Research (CERN) University of Helsinki
+  verified: true
+- date: '2024-12-03'
+  kind: grant
+  title: 'Roadmap 2025-2028: European Plate Observing System (EPOS-Finland). Hosts: University of Helsinki, Finnish Geospatial Research Institute (FGI) in the National Land Survey of Finland, VTT Technical Research Centre of Finland Ltd, Geological Survey of Finland, University of Oulu, Finnish Meteorological Institute'
+  url: https://www.aka.fi/globalassets/2-suomen-akatemian-toiminta/5-ajankohtaista/1-tiedotteet-ja-uutiset/2024/ris-selected-to-the-roadmap-of-national-research-infrastructures_2024.pdf
+  source: aka
+  quote: European Plate Observing System (EPOS-Finland) University of Helsinki, Finnish Geospatial Research Institute (FGI) in the National Land Survey of Finland, VTT Technical Research Centre of Finland Ltd, Geological Survey of Finland, University of Oulu, Finnish Meteorological Institute
+  verified: true
+- date: '2024-12-03'
+  kind: grant
+  title: 'Roadmap 2025-2028: Finnish Marine Research Infrastructure (FINMARI). Hosts: Finnish Environment Institute, University of Helsinki, University of Turku, Åbo Akademi University, Finnish Meteorological Institute, Geological Survey of Finland, Natural Resources Institute Finland'
+  url: https://www.aka.fi/globalassets/2-suomen-akatemian-toiminta/5-ajankohtaista/1-tiedotteet-ja-uutiset/2024/ris-selected-to-the-roadmap-of-national-research-infrastructures_2024.pdf
+  source: aka
+  quote: Finnish Marine Research Infrastructure (FINMARI) Finnish Environment Institute, University of Helsinki, University of Turku, Åbo Akademi University, Finnish Meteorological Institute, Geological Survey of Finland, Natural Resources Institute Finland
+  verified: true
+- date: '2024-12-03'
+  kind: grant
+  title: 'Roadmap 2025-2028: Finnish Social Science Data Archive & CESSDA ERIC’s Finnish Service Provider (FSD). Hosts: Tampere University'
+  url: https://www.aka.fi/globalassets/2-suomen-akatemian-toiminta/5-ajankohtaista/1-tiedotteet-ja-uutiset/2024/ris-selected-to-the-roadmap-of-national-research-infrastructures_2024.pdf
+  source: aka
+  quote: Finnish Social Science Data Archive & CESSDA ERIC’s Finnish Service Provider (FSD) Tampere University
+  verified: true
+- date: '2024-12-03'
+  kind: grant
+  title: 'Roadmap 2025-2028: Integrated Atmospheric and Earth System Science Research Infrastructure (INAR RI). Hosts: University of Helsinki, University of Eastern Finland, University of Turku, CSC - It Center for Science Ltd., Finnish Meteorological Institute, Finnish Environment Institute, Natural Resources Institute Finland, University of Oulu, Tampere University, University of Jyväskylä'
+  url: https://www.aka.fi/globalassets/2-suomen-akatemian-toiminta/5-ajankohtaista/1-tiedotteet-ja-uutiset/2024/ris-selected-to-the-roadmap-of-national-research-infrastructures_2024.pdf
+  source: aka
+  quote: Integrated Atmospheric and Earth System Science Research Infrastructure (INAR RI) University of Helsinki, University of Eastern Finland, University of Turku, CSC - It Center for Science Ltd., Finnish Meteorological Institute, Finnish Environment Institute, Natural Resources Institute Finland, University of Oulu, Tampere University, University of Jyväskylä
+  verified: true
+- date: '2024-12-03'
+  kind: grant
+  title: 'Roadmap 2025-2028: Integrated Structural Biology Infrastructure Instruct-ERIC Centre Finland (Consortium FINStruct and Instruct FI). Hosts: University of Helsinki, University of Oulu, University of Eastern Finland, University of Turku, Åbo Akademi University'
+  url: https://www.aka.fi/globalassets/2-suomen-akatemian-toiminta/5-ajankohtaista/1-tiedotteet-ja-uutiset/2024/ris-selected-to-the-roadmap-of-national-research-infrastructures_2024.pdf
+  source: aka
+  quote: Integrated Structural Biology Infrastructure Instruct-ERIC Centre Finland (Consortium FINStruct and Instruct FI) University of Helsinki, University of Oulu, University of Eastern Finland, University of Turku, Åbo Akademi University
+  verified: true
+- date: '2024-12-03'
+  kind: grant
+  title: 'Roadmap 2025-2028: National infrastructure for human in digital world (MAGICS). Hosts: Aalto University, Tampere University, University of the Arts Helsinki, University of Lapland, Turku University of Applied Sciences, University of Jyväskylä'
+  url: https://www.aka.fi/globalassets/2-suomen-akatemian-toiminta/5-ajankohtaista/1-tiedotteet-ja-uutiset/2024/ris-selected-to-the-roadmap-of-national-research-infrastructures_2024.pdf
+  source: aka
+  quote: National infrastructure for human in digital world (MAGICS) Aalto University, Tampere University, University of the Arts Helsinki, University of Lapland, Turku University of Applied Sciences, University of Jyväskylä
+  verified: true
+- date: '2024-12-03'
+  kind: grant
+  title: 'Roadmap 2025-2028: Open Geospatial Information Infrastructure for Research (Geoportti). Hosts: Finnish Geospatial Research Institute (FGI) in the National Land Survey of Finland, Aalto University, CSC - It Center for Science Ltd., Natural Resources Institute Finland, Finnish Environment Institute, University of Eastern Finland, University of Helsinki, National Archives, University of Turku'
+  url: https://www.aka.fi/globalassets/2-suomen-akatemian-toiminta/5-ajankohtaista/1-tiedotteet-ja-uutiset/2024/ris-selected-to-the-roadmap-of-national-research-infrastructures_2024.pdf
+  source: aka
+  quote: Open Geospatial Information Infrastructure for Research (Geoportti) Finnish Geospatial Research Institute (FGI) in the National Land Survey of Finland, Aalto University, CSC - It Center for Science Ltd., Natural Resources Institute Finland, Finnish Environment Institute, University of Eastern Finland, University of Helsinki, National Archives, University of Turku
+  verified: true
+- date: '2024-12-03'
+  kind: grant
+  title: 'Roadmap 2025-2028: Operando research infrastructure for energy materials and systems (OperaRI). Hosts: University of Oulu, VTT Technical Research Centre of Finland, Tampere University'
+  url: https://www.aka.fi/globalassets/2-suomen-akatemian-toiminta/5-ajankohtaista/1-tiedotteet-ja-uutiset/2024/ris-selected-to-the-roadmap-of-national-research-infrastructures_2024.pdf
+  source: aka
+  quote: Operando research infrastructure for energy materials and systems (OperaRI) University of Oulu, VTT Technical Research Centre of Finland, Tampere University
+  verified: true
+- date: '2024-12-03'
+  kind: grant
+  title: 'Roadmap 2025-2028: Otaniemi Micro- and Nanotechnology Research Infrastructure (Otanano). Hosts: Aalto University, VTT Technical Research Centre of Finland Ltd'
+  url: https://www.aka.fi/globalassets/2-suomen-akatemian-toiminta/5-ajankohtaista/1-tiedotteet-ja-uutiset/2024/ris-selected-to-the-roadmap-of-national-research-infrastructures_2024.pdf
+  source: aka
+  quote: Otaniemi Micro- and Nanotechnology Research Infrastructure (Otanano) Aalto University, VTT Technical Research Centre of Finland Ltd
+  verified: true
+- date: '2024-12-03'
+  kind: grant
+  title: 'Roadmap 2025-2028: Research Infrastructure for Future Wireless Communication Networks (FUWIRI). Hosts: University of Oulu, Tampere University, VTT Technical Research Centre of Finland, Aalto University'
+  url: https://www.aka.fi/globalassets/2-suomen-akatemian-toiminta/5-ajankohtaista/1-tiedotteet-ja-uutiset/2024/ris-selected-to-the-roadmap-of-national-research-infrastructures_2024.pdf
+  source: aka
+  quote: Research Infrastructure for Future Wireless Communication Networks (FUWIRI) University of Oulu, Tampere University, VTT Technical Research Centre of Finland, Aalto University
+  verified: true
+- date: '2024-12-03'
+  kind: grant
+  title: 'Roadmap 2025-2028: The Finnish BioFoundry for synthetic biology and biomanufacturing (FIN- BioFoundry). Hosts: VTT Technical Research Centre of Finland, Aalto University, University of Turku, Tampere University'
+  url: https://www.aka.fi/globalassets/2-suomen-akatemian-toiminta/5-ajankohtaista/1-tiedotteet-ja-uutiset/2024/ris-selected-to-the-roadmap-of-national-research-infrastructures_2024.pdf
+  source: aka
+  quote: The Finnish BioFoundry for synthetic biology and biomanufacturing (FIN- BioFoundry) VTT Technical Research Centre of Finland, Aalto University, University of Turku, Tampere University
+  verified: true
+- date: '2024-12-03'
+  kind: grant
+  title: 'Roadmap 2025-2028: The Finnish Infrastructure for Register-Based Research (FIRE). Hosts: University of Turku, University of Eastern Finland, University of Jyväskylä, Tampere University, Statistics Finland, University of Helsinki, Aalto University, VATT Institute for Economic Research'
+  url: https://www.aka.fi/globalassets/2-suomen-akatemian-toiminta/5-ajankohtaista/1-tiedotteet-ja-uutiset/2024/ris-selected-to-the-roadmap-of-national-research-infrastructures_2024.pdf
+  source: aka
+  quote: The Finnish Infrastructure for Register-Based Research (FIRE) University of Turku, University of Eastern Finland, University of Jyväskylä, Tampere University, Statistics Finland, University of Helsinki, Aalto University, VATT Institute for Economic Research
+  verified: true
+corrections:
+- 'EUR 130 million holds for the 3 Dec 2024 press release (''A total of 130 million euros in funding is available''). The funding release of 3 Feb 2025 says ''around 127 million euros has been earmarked for roadmap infrastructures during the period 2025–2029''. Sources: https://www.aka.fi/en/about-the-rcf/whats-new/press-releases/2024/21-cutting-edge-infrastructures-make-it-to-finlands-research-infrastructure-roadmap/ and https://www.aka.fi/en/about-the-rcf/whats-new/press-releases/2025/firi-committee-decides-funding-for-finnish-research-infrastructure-roadmap-selects-lighthouse-infrastructures/'
+- 'The list of the 21 infrastructures and their host organisations is the Research Council of Finland PDF dated 03 December 2024: https://www.aka.fi/globalassets/2-suomen-akatemian-toiminta/5-ajankohtaista/1-tiedotteet-ja-uutiset/2024/ris-selected-to-the-roadmap-of-national-research-infrastructures_2024.pdf'

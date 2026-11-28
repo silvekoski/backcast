@@ -1,0 +1,210 @@
+# ws8 deep case. Quotes are exact text from the fetched page. Checked by engine/tests/test_ws8_cases.py.
+case_id: noodi
+title: 'Building cascade: Noodi, Tampere University (Hervanta campus)'
+summary: Tampere University renovates and extends the Sähkötalo building on the Hervanta campus. The new part, Noodi, is built by University Properties of Finland Ltd and leased to the university. The building announcement (May 2024) and the foundation stone (March 2025) come before a wave of laboratory equipment tenders in 2026 that name Noodi as the delivery site.
+buyer_name: Tampere University Foundation sr
+country: FI
+events:
+- date: '2024-05-07'
+  kind: press
+  title: Tampere University announces the Sähkötalo renovation and expansion, June 2024 to 2027
+  url: https://www.tuni.fi/en/news/construction-set-begin-new-experimental-research-hub-hervanta-campus-tampere-university
+  source: tuni
+  quote: The multi-phased construction project will begin in June 2024 and continue until 2027, marking the largest undertaking in the University’s ongoing Facilities Programme.
+  verified: true
+- date: '2025-03-03'
+  kind: construction
+  title: Foundation stone for Noodi
+  url: https://www.tuni.fi/en/tau/research/noodi-hub-experimental-research
+  source: tuni
+  quote: The construction of Noodi began with the laying of the foundation stone on 3 March 2025.
+  verified: true
+- date: '2025-10-28'
+  kind: construction
+  title: Noodi reaches roof height, completion planned for summer 2026
+  url: https://www.tuni.fi/en/news/construction-noodi-within-sahkotalo-building-reaches-roof-level-one-finlands-largest
+  source: tuni
+  quote: The building has now reached roof height, with completion scheduled for the summer of 2026.
+  verified: true
+- date: '2025-10-28'
+  kind: press
+  title: University Properties of Finland Ltd builds Noodi and leases it to the university
+  url: https://www.tuni.fi/en/news/construction-noodi-within-sahkotalo-building-reaches-roof-level-one-finlands-largest
+  source: tuni
+  quote: Noodi is being constructed by University Properties of Finland Ltd (SYK) and will be leased to Tampere University.
+  verified: true
+- date: '2025-10-28'
+  kind: press
+  title: Total costs exceed EUR 100 million including research equipment
+  url: https://www.tuni.fi/en/news/construction-noodi-within-sahkotalo-building-reaches-roof-level-one-finlands-largest
+  source: tuni
+  quote: with total costs exceeding €100 million when including the research equipment that will be housed within the building
+  verified: true
+- date: '2026-03-17'
+  kind: tender
+  title: Laboratory washing machines for the new Noodi laboratory (Hilma only)
+  url: https://www.hankintailmoitukset.fi/fi/public/procedure/29325/enotice/43988/
+  source: hf
+  quote: Laitteet tulevat kahteen eri sijaintiin ja käyttötarkoitukseen uudessa Noodilaboratoriotilassa (uudessa rakennuksessa, Hervannan kampus).
+  notice_ref: hilma:FI:43988_20260317
+  verified: true
+- date: '2026-04-22'
+  kind: tender
+  title: Laboratory refrigerators and freezers for the new Noodi building, 61 devices, EUR 351,000
+  url: https://ted.europa.eu/en/notice/-/detail/274661-2026
+  source: ted
+  quote: hankkii laboratoriotason kylmälaitteita uuteen Noodi-rakennukseen Hervannan kampukselle.
+  notice_ref: ted:FI:274661-2026
+  verified: true
+- date: '2026-05-12'
+  kind: tender
+  title: Hybrid fluorescence microscopy system, delivery to Noodi (Hilma only)
+  url: https://www.hankintailmoitukset.fi/fi/public/procedure/32590/enotice/48942/
+  source: hf
+  quote: Noodi building (new), Korkeakoulunkatu 3, 33720 Tampere, Finland.
+  notice_ref: hilma:FI:48942_20260512
+  verified: true
+- date: '2026-05-19'
+  kind: tender
+  title: 16 Class II biosafety cabinets and 2 glove boxes for Noodi
+  url: https://ted.europa.eu/en/notice/-/detail/340043-2026
+  source: ted
+  quote: Devices are going to be located in brand new laboratory facility called 'Noodi' (new building at Hervanta campus, Tampere).
+  notice_ref: ted:FI:340043-2026
+  verified: true
+- date: '2026-05-19'
+  kind: tender
+  title: 'Lot 1: 16 Class II biosafety cabinets'
+  url: https://ted.europa.eu/en/notice/-/detail/340043-2026
+  source: ted
+  quote: Tampere University wants to acquire 16 Class II biosafety cabinets for laboratory use.
+  notice_ref: ted:FI:340043-2026
+  verified: true
+- date: '2026-06-01'
+  kind: tender
+  title: Grinding and polishing machines for Noodi (Hilma only)
+  url: https://www.hankintailmoitukset.fi/fi/public/procedure/33554/enotice/50452/
+  source: hf
+  quote: Devices will be in use in new laboratory facility (Noodi) at Hervanta campus, Tampere.
+  notice_ref: hilma:FI:50452_20260601
+  verified: true
+- date: '2026-06-08'
+  kind: tender
+  title: Change notice to TED 340043-2026 (biosafety cabinets and glove boxes)
+  url: https://ted.europa.eu/en/notice/-/detail/389510-2026
+  source: ted
+  quote: Contracting authority agrees to change 3 mandatory requirements due to feedback received in the Q&A phase.
+  notice_ref: ted:FI:389510-2026
+  verified: true
+- date: '2026-06-16'
+  kind: tender
+  title: Metallographic sample preparation devices for Noodi (Hilma only)
+  url: https://www.hankintailmoitukset.fi/fi/public/procedure/34340/enotice/51789/
+  source: hf
+  quote: Noodi building (new), Tekniikankatu 8, 33720 Tampere, Finland.
+  notice_ref: hilma:FI:51789_20260616
+  verified: true
+- date: '2026-06-18'
+  kind: tender
+  title: Anechoic RF chamber for the Sähkötalo building, estimated EUR 500,000
+  url: https://ted.europa.eu/en/notice/-/detail/420958-2026
+  source: ted
+  quote: calls for tenders for an Anechoic Radio Frequency (RF) Chamber for Hervanta Campus' Sähkötalo.
+  notice_ref: ted:FI:420958-2026
+  verified: true
+- date: '2026-06-30'
+  kind: tender
+  title: Shaking and CO2 incubators for Noodi, accelerated open procedure
+  url: https://ted.europa.eu/en/notice/-/detail/448371-2026
+  source: ted
+  quote: The incubators that are the subject of the procurement must be acquired as quickly as possible for Noodi, the new centre for experimental research to be completed on the Hervanta campus in late summer 2026.
+  notice_ref: ted:FI:448371-2026
+  verified: true
+- date: '2026-07-01'
+  kind: award
+  title: 'Award: Noodi refrigerators and freezers to Labo Line Oy'
+  url: https://ted.europa.eu/en/notice/-/detail/452667-2026
+  source: ted
+  quote: Labo Line Oy
+  notice_ref: ted:FI:452667-2026
+  verified: true
+- date: '2026-07-08'
+  kind: tender
+  title: Heating cabinets and chamber furnaces for Noodi (Hilma only)
+  url: https://www.hankintailmoitukset.fi/fi/public/procedure/35190/enotice/53315/
+  source: hf
+  quote: Equipment is going to be located in brand new laboratory facility called 'Noodi' (new building at Hervanta campus, Tampere).
+  notice_ref: hilma:FI:53315_20260708
+  verified: true
+- date: '2026-07-20'
+  kind: award
+  title: 'Award: biosafety cabinets and glove boxes to Labo Line Oy and Oy Teknocalor Ab'
+  url: https://ted.europa.eu/en/notice/-/detail/501447-2026
+  source: ted
+  quote: Oy Teknocalor Ab
+  notice_ref: ted:FI:501447-2026
+  verified: true
+- date: '2026-08-01'
+  kind: construction
+  title: Noodi completed in August 2026 (the page gives the month only)
+  url: https://www.tuni.fi/en/tau/research/noodi-hub-experimental-research
+  source: tuni
+  quote: The building was completed in August 2026.
+  verified: true
+- date: '2026-08-08'
+  kind: tender
+  title: Sterilizing and drying devices for Noodi (Hilma only)
+  url: https://www.hankintailmoitukset.fi/fi/public/procedure/35760/enotice/54453/
+  source: hf
+  quote: Equipment is going to be located in brand new laboratory facility called 'Noodi' (new building at Hervanta campus, Tampere).
+  notice_ref: hilma:FI:54453_20260808
+  verified: true
+- date: '2026-08-20'
+  kind: tender
+  title: Change notice to TED 420958-2026 (RF chamber)
+  url: https://ted.europa.eu/en/notice/-/detail/576004-2026
+  source: ted
+  quote: Tarjouspyyntöä tarkennettu kysymysten ja vastausten perusteella.
+  notice_ref: ted:FI:576004-2026
+  verified: true
+- date: '2026-09-28'
+  kind: tender
+  title: Vibration isolation tables for Noodi (Hilma only)
+  url: https://www.hankintailmoitukset.fi/fi/public/procedure/37784/enotice/58041/
+  source: hf
+  quote: Equipment is going to be located in brand new laboratory facility called 'Noodi' (new building at Hervanta campus, Tampere).
+  notice_ref: hilma:FI:58041_20260928
+  verified: true
+- date: '2026-09-29'
+  kind: award
+  title: 'Award: Noodi incubators to Micromedic Oy and VWR International Oy'
+  url: https://ted.europa.eu/en/notice/-/detail/669814-2026
+  source: ted
+  quote: Micromedic Oy
+  notice_ref: ted:FI:669814-2026
+  verified: true
+- date: '2026-10-19'
+  kind: tender
+  title: Freeze dryers and vacuum ovens for Noodi (Hilma only)
+  url: https://www.hankintailmoitukset.fi/fi/public/procedure/38853/enotice/59741/
+  source: hf
+  quote: Equipment is going to be located in brand new laboratory facility called 'Noodi' (new building at Hervanta campus, Tampere).
+  notice_ref: hilma:FI:59741_20261019
+  verified: true
+- date: '2026-10-22'
+  kind: award
+  title: 'Award: Sähkötalo RF chamber to ETS-Lindgren Oy'
+  url: https://ted.europa.eu/en/notice/-/detail/732509-2026
+  source: ted
+  quote: ETS-Lindgren Oy
+  notice_ref: ted:FI:732509-2026
+  verified: true
+corrections:
+- 'Topping out, late October 2025: the source says the building ''reached roof height'' in a news item published 28.10.2025. It names no ceremony. Source: https://www.tuni.fi/en/news/construction-noodi-within-sahkotalo-building-reaches-roof-level-one-finlands-largest'
+- 'Completion: planned for summer 2026 (28.10.2025 news). The university page now says ''The building was completed in August 2026.'' Source: https://www.tuni.fi/en/tau/research/noodi-hub-experimental-research'
+- 'TED 389510-2026 is a change notice to 340043-2026: TED subtype cn-standard with a Changes section (reason cor-buy). The dataset labels it ''competition'', not ''modification''. Source: https://ted.europa.eu/en/notice/389510-2026/xml'
+- 'TED 420958-2026 (RF chamber) is for the renovated Sähkötalo part, not for Noodi. It had a change notice (576004-2026, 20 Aug 2026) and an award to ETS-Lindgren Oy (732509-2026, 22 Oct 2026). Source: TED notice XML.'
+- 'TED 514087-2026 (SEM) is not evidence for Noodi. The notice says: ''Tampere University (TAU) will replace a field emission scanning electron microscope (SEM) situated in a clean room environment with a new high-resolution SEM.'' It places the SEM in the Tampere Microscopy Center and the micro- and nanofabrication clean room. It does not name Noodi. Not in the dataset. Source: https://ted.europa.eu/en/notice/514087-2026/xml'
+- 'TED 512824-2026 (micro-CT, max budget EUR 1,230,000) is not evidence for Noodi. The notice says only: ''Contracting authority aims to improve research capabilities with a new state-of-the-art Micro-CT system.'' Place of performance is NUTS FI19B. Not in the dataset. Source: https://ted.europa.eu/en/notice/512824-2026/xml'
+- The tender documents of 514087-2026 and 512824-2026 are on Cloudia Tarjouspalvelu behind a login, so they were not read (spec section 3, rule 5).
+- 'The first Noodi equipment tender is earlier than the spec says: Hilma 43988 (17 Mar 2026, laboratory washing machines) and TED 274661-2026 (22 Apr 2026, refrigerators and freezers ''uuteen Noodi-rakennukseen'').'

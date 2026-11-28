@@ -1,0 +1,79 @@
+# generated once by prefilter/generate.py (cheap tier), reviewed by hand. Edit by hand only.
+instruments:
+- cameră curată
+- citometru
+- cromatograf
+- difractometru
+- micro-ct
+- microscop confocal
+- microscop electronic
+- rmn
+- secvențiator
+- spectrometru
+- spectrometru de masă
+lab_equipment:
+- autoclav
+- bancă de laborator
+- cabină de siguranță biologică
+- centrifug
+- cutie cu mănuși
+- hotă de laborator
+- incubator
+- mobilier de laborator
+lab_construction:
+- cameră curată
+- clădire de cercetare
+- clădire de laborator
+- construcție laborator
+- laborator nou
+- renovare laborator
+- spații de laborator
+medical_devices:
+- accelerator liniar
+- ecograf
+- endoscop
+- masă de operație
+- monitor pacient
+- pat de spital
+- rezonanță magnetică
+- robot chirurgical
+- tomograf
+construction_project:
+- autorizație de construire
+- clădire nouă
+- construcție nouă
+- extindere
+- lucrări de construcție
+- plan urbanistic zonal
+- proiect de construcție
+- punere a pietrei de temelie
+- renovare
+equipment_procured_separately:
+- achiziționat de către beneficiar
+- achiziționat separat
+- achiziționate de beneficiar
+- dotare de către beneficiar
+- echipamentele sunt achiziționate de beneficiar
+- mobilierul nu face obiectul
+contract_termination:
+- anularea contractului
+- denunțarea contractului
+- notificare de reziliere
+- reziliere
+- rezilierea contractului
+- încetarea contractului
+purchase_decision:
+- alocare bugetară pentru achiziție
+- aprobare a achiziției
+- aprobarea achiziției
+- decizie de achiziție
+- decizie de cumpărare
+- decizie de investiție
+- hotărâre de achiziție
+research_infrastructure:
+- echipamente de cercetare
+- facilitate centrală
+- finanțare echipamente
+- grant de infrastructură
+- infrastructuri de cercetare
+- infrastructură de cercetare

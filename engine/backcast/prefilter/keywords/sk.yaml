@@ -1,0 +1,100 @@
+# generated once by prefilter/generate.py (cheap tier), reviewed by hand. Edit by hand only.
+instruments:
+- chromatograf
+- elektrónový mikroskop
+- fluorescenčný mikroskop
+- hmotnostný spektrometer
+- konfokálny mikroskop
+- mikro-ct
+- nmr
+- prietokový cytometer
+- röntgenový difraktometer
+- sekvenovacie zariadenie
+- sekvenátor
+- spektrometer
+- čistá miestnosť
+lab_equipment:
+- autokláv
+- biologická bezpečnostná
+- centrifúga
+- digestor
+- inkubátor
+- laboratórne digestoř
+- laboratórny nábytok
+- laboratórny stôl
+- rukavicový box
+- ultranízkoteplotný mraziak
+lab_construction:
+- laboratórna budova
+- laboratórna rekonštrukcia
+- laboratórne priestory
+- laboratórny objekt
+- novostavba laboratórií
+- rekonštrukcia laboratórií
+- stavba laboratórií
+- výskumná budova
+- čistá miestnosť stavba
+medical_devices:
+- angiograf
+- chirurgický robot
+- endoskop
+- lineárny urýchlovač
+- magnetická rezonancia
+- monitor pacienta
+- nemocničné lôžko
+- operačný stôl
+- počítačový tomograf
+- röntgenový prístroj
+- ultrazvuk
+construction_project:
+- novostavba
+- položenie základného kameňa
+- projektová dokumentácia
+- prístavba
+- rekonštrukcia
+- stavebné konanie
+- stavebné povolenie
+- stavebný projekt
+- výstavba budovy
+- územný plán
+equipment_procured_separately:
+- dodá užívateľ
+- mimo predmetu zákazky
+- nie je súčasťou zmluvy
+- nábytok nie je súčasťou
+- obstarávané samostatne
+- samostatne obstarávané
+- vybavenie dodá objednávateľ
+- vybavenie zabezpečí objednávateľ
+- zariadenie obstará objednávateľ
+- zariadenie zabezpečí užívateľ
+contract_termination:
+- odstúpenie od zmluvy
+- odstúpiť od zmluvy
+- predčasné ukončenie
+- ukončenie zmluvného vzťahu
+- ukončenie zmluvy
+- vypovedanie zmluvy
+- výpoveď zmluvy
+- zrušenie zmluvy
+- zánik zmluvy
+purchase_decision:
+- investičné rozhodnutie
+- rozhodnutie o investícii
+- rozhodnutie o kúpe
+- rozhodnutie o nákupe
+- rozhodnutie o obstarávaní
+- rozpočet na obstaranie
+- schválenie investície
+- schválenie nákupu
+- schválenie obstarávania
+research_infrastructure:
+- financovanie vybavenia
+- grant na infraštruktúru
+- infraštruktúrny projekt
+- vedecká infraštruktúra
+- veľká výskumná infraštruktúra
+- výskumná infraštruktúra
+- výskumné vybavenie
+- výskumné zariadenie
+- zdieľané laboratórium

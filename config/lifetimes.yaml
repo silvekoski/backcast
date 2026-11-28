@@ -1,0 +1,28 @@
+# Replacement window per instrument class, in years after the first year that a paper shows the
+# instrument at an organisation. ASSUMPTION: these values are estimates from typical service lives
+# of research equipment, not measured data. The backtest can tune them. The UI must label them as
+# assumptions. Purchase is usually one to two years before the first paper, so the service life
+# is about lifetime_years plus one or two.
+default: 10                 # assumption
+classes:
+  light_microscope: 8       # assumption: widefield and high-content systems, cameras age fast
+  confocal_microscope: 8    # assumption
+  electron_microscope: 12   # assumption: high price, long service contracts
+  mass_spectrometer: 7      # assumption: fast technology cycle
+  chromatography: 8         # assumption
+  nmr: 15                   # assumption: magnets last long, consoles are upgraded
+  xray_diffractometer: 12   # assumption
+  micro_ct: 10              # assumption
+  sequencer: 6              # assumption: fastest cycle of all classes
+  flow_cytometer: 8         # assumption
+  spectrometer: 10          # assumption
+  lab_analyzer: 8           # assumption
+  imaging_mri: 12           # assumption: hospital practice is 10 to 12 years
+  imaging_ct: 9             # assumption: hospital practice is 8 to 10 years
+  imaging_xray: 10          # assumption
+  ultrasound: 7             # assumption
+  radiotherapy: 12          # assumption
+  other: 10                 # assumption
+# An instrument is "aging" when replacement_due_year is no later than the year of the latest
+# confirming paper plus this margin.
+aging_margin_years: 2       # assumption

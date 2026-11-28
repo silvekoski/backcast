@@ -1,0 +1,95 @@
+# generated once by prefilter/generate.py (cheap tier), reviewed by hand. Edit by hand only.
+instruments:
+- citómetr de flujo
+- cromatógraf
+- difractómetr
+- espectrofotómetr
+- espectrómetr
+- microscop confocal
+- microscop electrónic
+- microtomógraf
+- resonancia magnética nuclear
+- sala blanca
+- sala limpia
+- secuenciador
+lab_equipment:
+- agitador magnétic
+- autoclave
+- cabina de bioseguridad
+- caja de guantes
+- campana extractora
+- centrífug
+- congelador ultrabajo
+- incubador
+- mesada de laboratorio
+- mobiliario de laboratorio
+- termociclador
+lab_construction:
+- adecuación de laboratorios
+- construcción de sala limpia
+- edificio de investigación
+- instalaciones de laboratorio
+- nuevo edificio de laboratorios
+- obra de laboratorio
+- reforma de laboratorios
+medical_devices:
+- acelerador lineal
+- cama hospitalaria
+- desfibrilador
+- ecógraf
+- endoscop
+- mesa de quirófano
+- monitor de paciente
+- rayos x
+- resonancia magnética
+- robot quirúrgic
+- tomógraf
+- ultrasonido
+construction_project:
+- ampliación
+- edificio de nueva planta
+- licencia de edificación
+- licencia de obras
+- obra nueva
+- plan urbanístic
+- primera piedra
+- proyecto básico
+- proyecto de construcción
+- reforma
+equipment_procured_separately:
+- adquirid por separado
+- equipamiento de usuario
+- equipamiento por separado
+- equipos de usuario
+- mobiliario por separado
+- no incluido en el contrato
+- procurad por el cliente
+- suministrad por el cliente
+contract_termination:
+- cancelación del contrato
+- denuncia del contrato
+- extinción anticipada
+- extinción del contrato
+- preaviso de terminación
+- rescisión del contrato
+- resolución anticipada
+- resolución del contrato
+- terminación anticipada
+purchase_decision:
+- acuerdo de compra
+- aprobación de adquisición
+- aprobación de la compra
+- autorización de gasto
+- decisión de adquisición
+- decisión de compra
+- decisión de inversión
+- partida presupuestaria para adquisición
+research_infrastructure:
+- ayuda para infraestructura
+- equipamiento científic
+- equipamiento de investigación
+- financiación de equipamiento
+- infraestructura científic
+- infraestructura de investigación
+- instalaciones centrales
+- subvención de infraestructura

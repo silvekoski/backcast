@@ -1,0 +1,101 @@
+# generated once by prefilter/generate.py (cheap tier), reviewed by hand. Edit by hand only.
+instruments:
+- camera bianca
+- citometro a flusso
+- cromatograf
+- diffrattometr
+- diffrattometro a raggi x
+- microscopio confocale
+- microscopio elettronic
+- microtomograf
+- risonanza magnetica nucleare
+- sala bianca
+- sequenziator
+- spettrometr
+- spettrometro di massa
+lab_equipment:
+- arredi di laboratorio
+- autoclav
+- banchi di laboratorio
+- banco da laboratorio
+- cabina di sicurezza biologica
+- camera a guanti
+- cappa a flusso laminare
+- cappa chimica
+- centrifug
+- congelatore a bassa temperatura
+- incubator
+- ultracongelator
+lab_construction:
+- costruzione laboratori
+- edificio di ricerca
+- edificio per laboratori
+- laboratori di ricerca
+- locali laboratorio
+- nuovo laboratorio
+- ristrutturazione laboratori
+- sala bianca
+medical_devices:
+- acceleratore lineare
+- apparecchio radiologico
+- ecograf
+- endoscop
+- letto di degenza
+- letto ospedaliero
+- monitor multiparametrico
+- raggi x
+- risonanza magnetica
+- robot chirurgico
+- tavolo operatorio
+- tomograf
+- tomografia computerizzata
+construction_project:
+- ampliament
+- lavori di costruzione
+- nuova costruzione
+- permesso di costruire
+- piano regolatore
+- piano urbanistico
+- posa della prima pietra
+- progetto definitivo
+- ristrutturazione
+equipment_procured_separately:
+- a carico del committente
+- acquistate separatamente
+- arredi esclusi dall'appalto
+- arredi non compresi
+- attrezzature a carico dell'utente
+- attrezzature fornite separatamente
+- forniture escluse
+- non compreso nel contratto
+contract_termination:
+- cessazione anticipata
+- cessazione del contratto
+- disdetta del contratto
+- preavviso di risoluzione
+- recesso dal contratto
+- revoca dell'aggiudicazione
+- risoluzione anticipata
+- risoluzione del contratto
+- risoluzione dell'accordo
+- scioglimento del contratto
+purchase_decision:
+- approvazione dell'acquisto
+- autorizzazione all'acquisto
+- decisione di acquisto
+- decisione di investimento
+- delibera di acquisizione
+- delibera di acquisto
+- delibera di investimento
+- determina a contrarre
+- stanziamento di bilancio per l'acquisto
+research_infrastructure:
+- apparecchiature scientific
+- attrezzature di ricerca
+- attrezzature scientific
+- finanziamento di attrezzature
+- finanziamento infrastrutturale
+- fondi per attrezzature
+- infrastruttura di ricerca
+- infrastrutture di ricerca
+- piattaforma tecnologica

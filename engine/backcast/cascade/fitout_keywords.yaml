@@ -1,0 +1,15 @@
+# Phrases that say equipment, furniture, AV or lab fittings are bought later by the user, outside the works contract.
+# Lower case. Matched as plain substrings in construction tender documents (CPV 45 and 71).
+fi: [hankitaan erikseen, hankitaan erillisenä, käyttäjän hankin, käyttäjän laitteet, käyttäjälaitteet, irtokalust, laboratoriokalust,
+     ei sisälly urakkaan, eivät sisälly urakkaan, ei kuulu urakkaan, eivät kuulu urakkaan, tilaajan erillishankin, tilaajan hankin,
+     tilaajan toimittam, käyttäjän toimittam, kalusteet ja laitteet]
+sv: [ingår ej i entreprenaden, ingår inte i entreprenaden, lös inredning, lösa inventarier, verksamhetens utrustning, beställarens leverans,
+     brukarens utrustning, anskaffas separat, levereras av beställaren]
+no: [løst inventar, brukerutstyr, inngår ikke i entreprisen, byggherreleveranse, byggherrens leveranse, leveres av byggherre, medisinsk utstyr]
+da: [løst inventar, bygherreleverance, indgår ikke i entreprisen, brugerudstyr, leveres af bygherren]
+de: [nutzerseitige ausstattung, nutzerausstattung, bauseits gestellt, bauseits geliefert, lose möblierung, bewegliche ausstattung, ersteinrichtung,
+     nicht bestandteil dieser ausschreibung]
+en: [not included in the contract, not part of this contract, loose furniture, client supplied, client-supplied, supplied by the client,
+     ff&e, owner furnished, furniture and equipment are not included, procured separately, by the employer under a separate]
+fr: [mobilier hors marché, hors marché, fourni par le maître d'ouvrage, équipements fournis par le maître]
+nl: [losse inventaris, door de opdrachtgever geleverd, gebruikersinventaris, valt buiten de opdracht]

@@ -1,0 +1,102 @@
+# generated once by prefilter/generate.py (cheap tier), reviewed by hand. Edit by hand only.
+instruments:
+- elektronmikroskop
+- fluorescensmikroskop
+- flödescytometer
+- konfokalmikroskop
+- kromatograf
+- kärnmagnetisk resonans
+- ljusmikroskop
+- masspektrometr
+- renrum
+- röntgendiffraktometer
+- sekvenserare
+- spektrometer
+lab_equipment:
+- autoklav
+- biosäkerhetsskåp
+- centrifug
+- dragskåp
+- handskfack
+- inkubator
+- labbmöbler
+- labbänk
+- laboratorieinredning
+- ultralågtemperaturfrys
+lab_construction:
+- forskningsanläggning
+- forskningsbyggnad
+- forskningslokal
+- laboratorieanläggning
+- laboratoriebyggnad
+- laboratoriemiljö
+- laboratorieombyggnad
+- laboratorieutrymme
+- nytt laboratorium
+- renrumsbyggnad
+medical_devices:
+- datortomograf
+- endoskop
+- linjäracceleratör
+- magnetresonanstomograf
+- operationsbord
+- operationsrobot
+- patientmonitor
+- röntgenapparat
+- sjukhussäng
+- ultraljud
+construction_project:
+- bygglov
+- byggprojekt
+- byggstart
+- detaljplan
+- nybyggnad
+- ombyggnad
+- projektplan
+- renovering
+- spadtag
+- tillbyggnad
+equipment_procured_separately:
+- användarutrustning
+- beställarens utrustning
+- köps separat
+- lös inredning
+- lösa inventarier
+- möbler ingår inte
+- tillhandahålls av beställaren
+- upphandlas av beställaren
+- upphandlas separat
+- verksamhetsutrustning
+contract_termination:
+- avbrytande av avtal
+- avslutande av avtal
+- avtal upphör
+- avtalsuppsägning
+- förtida upphörande
+- häva avtal
+- hävning
+- uppsägning
+- uppsägningsbesked
+- uppsägningstid
+purchase_decision:
+- anskaffningsbudget
+- beslut om anskaffning
+- beslut om inköp
+- beslut om investering
+- beslut om upphandling
+- godkännande av upphandling
+- inköpsbeslut
+- investeringsbeslut
+- köpbeslut
+- upphandlingsbeslut
+research_infrastructure:
+- centrallaboratorium
+- forskningsinfrastruktur
+- forskningsinfrastrukturer
+- forskningsplattform
+- forskningsutrustning
+- gemensam forskningsutrustning
+- infrastrukturanslag
+- infrastrukturbidrag
+- utrustningsanslag
+- utrustningsfinansiering

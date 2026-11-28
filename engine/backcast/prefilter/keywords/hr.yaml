@@ -1,0 +1,89 @@
+# generated once by prefilter/generate.py (cheap tier), reviewed by hand. Edit by hand only.
+instruments:
+- citometr
+- difraktometr
+- elektronski mikroskop
+- konfokalni mikroskop
+- kromatograf
+- mikroskop
+- nmr
+- sekvencer
+- spektrometr
+- čista soba
+lab_equipment:
+- autoklav
+- centrifug
+- digestor
+- inkubator
+- laboratorijska klupa
+- laboratorijska oprema
+- laboratorijski namještaj
+- sigurnosni kabinet
+- ultraniskotemperaturni
+lab_construction:
+- adaptacija laboratorija
+- istraživačka zgrada
+- izgradnja laboratorija
+- laboratorijski prostor
+- nova zgrada laboratorija
+- rekonstrukcija laboratorija
+- znanstvena zgrada
+- čista soba
+medical_devices:
+- bolnički krevet
+- endoskop
+- kirurški robot
+- kompjutorska tomografija
+- linearni akcelerator
+- magnetske rezonancije
+- monitor pacijenta
+- operacijski stol
+- rendgenski aparat
+- ultrazvučni
+construction_project:
+- dogradnja
+- građevinska dozvola
+- građevinski projekt
+- idejni projekt
+- izgradnja zgrade
+- kamen temeljac
+- lokacijska dozvola
+- novogradnja
+- rekonstrukcija
+- urbanistički plan
+equipment_procured_separately:
+- nabavlja investitor
+- nabavlja korisnik
+- nabavlja naručitelj
+- namještaj nabavlja
+- nije uključen u ugovor
+- odvojena nabava
+- oprema korisnika
+- opremu nabavlja korisnik
+- zasebna nabava
+contract_termination:
+- izjava o raskidu
+- obavijest o raskidu
+- otkaz ugovora
+- otkazivanje ugovora
+- prestanak ugovora
+- raskid ugovora
+- raskinuti ugovor
+- sporazumni raskid
+purchase_decision:
+- dodjela sredstava za nabavu
+- investicijska odluka
+- odluka o kupnji
+- odluka o nabavi
+- odluka o pokretanju nabave
+- odluka o ulaganju
+- odobrenje nabave
+research_infrastructure:
+- bespovratna sredstva za infrastrukturu
+- financiranje opreme
+- infrastrukturni projekt
+- istraživačka infrastruktura
+- istraživačka oprema
+- oprema za istraživanje
+- zajednička infrastruktura
+- zajednički istraživački centar

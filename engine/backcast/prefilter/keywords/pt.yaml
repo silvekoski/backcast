@@ -1,0 +1,103 @@
+# generated once by prefilter/generate.py (cheap tier), reviewed by hand. Edit by hand only.
+instruments:
+- citómetro de fluxo
+- citômetro de fluxo
+- cromatógrafo
+- difractómetro
+- difratômetro
+- espectrómetro
+- espectrômetro
+- micro-tomografia
+- microscópio confocal
+- microscópio eletrónico
+- microscópio eletrônico
+- ressonância magnética nuclear
+- sala limpa
+- sequenciador
+lab_equipment:
+- agitador magnético
+- autoclave
+- bancada de laboratório
+- cabine de segurança biológica
+- caixa de luvas
+- capela de exaustão
+- centrífuga
+- incubadora
+- mobiliário de laboratório
+- ultracongelador
+lab_construction:
+- construção de laboratórios
+- edifício de investigação
+- edifício de laboratórios
+- instalações laboratoriais
+- laboratórios de investigação
+- obras de laboratório
+- remodelação de laboratórios
+- renovação de laboratórios
+medical_devices:
+- acelerador linear
+- aparelho de raio-x
+- cama hospitalar
+- ecógrafo
+- endoscóp
+- mesa operatória
+- monitor de paciente
+- ressonância magnética
+- robô cirúrgico
+- tomografia computadorizada
+- ultrassom
+construction_project:
+- alvará de obra
+- ampliação
+- empreitada de construção
+- lançamento da primeira pedra
+- licença de construção
+- novo edifício
+- obra de construção
+- plano de pormenor
+- plano de urbanização
+- projeto de execução
+- remodelação
+- renovação
+equipment_procured_separately:
+- adquirido pelo cliente
+- adquirido pelo dono da obra
+- adquirido separadamente
+- equipamento do utilizador
+- equipamento não incluído
+- excluído do contrato
+- fora do âmbito do contrato
+- fornecido pelo utilizador
+- fornecimento separado
+- mobiliário não incluído
+- não incluído no contrato
+contract_termination:
+- aviso de rescisão
+- cancelamento do acordo
+- cancelamento do contrato
+- cessação do contrato
+- denúncia do contrato
+- extinção do contrato
+- rescisão antecipada
+- rescisão do contrato
+- resolução do contrato
+- termo do contrato
+purchase_decision:
+- aprovação da aquisição
+- aprovação da compra
+- aprovação do investimento
+- autorização de despesa
+- decisão de aquisição
+- decisão de compra
+- decisão de investimento
+- deliberação de aquisição
+- dotação orçamental para aquisição
+research_infrastructure:
+- equipamento científico
+- equipamento de investigação
+- financiamento de equipamento
+- financiamento de infraestrutura
+- infraestrutura científica
+- infraestrutura de investigação
+- infraestruturas de investigação
+- plataforma científica

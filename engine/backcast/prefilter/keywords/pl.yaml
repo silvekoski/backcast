@@ -1,0 +1,101 @@
+# generated once by prefilter/generate.py (cheap tier), reviewed by hand. Edit by hand only.
+instruments:
+- chromatograf
+- cytometr przepływowy
+- czysta sala
+- dyfraktometr rentgenowski
+- jądrowy rezonans magnetyczny
+- mikroskop
+- mikroskop elektronowy
+- mikroskop konfokalny
+- mikrotomograf
+- sekwenator
+- spektrometr
+- spektrometr masowy
+lab_equipment:
+- autoklaw
+- digestorium
+- inkubator
+- komora bezpieczeństwa biologicznego
+- komora rękawicowa
+- meble laboratoryjne
+- stół laboratoryjny
+- szafa laboratoryjna
+- termocykler
+- wirówka
+- zamrażarka niskotemperaturowa
+- łaźnia wodna
+lab_construction:
+- budowa czystej sali
+- budowa laboratori
+- budynek badawczy
+- czysta sala
+- modernizacja laboratori
+- nowy budynek laboratoryjny
+- pomieszczenia laboratoryjne
+- remont laboratori
+medical_devices:
+- akcelerator liniowy
+- aparat rtg
+- endoskop
+- monitor pacjenta
+- rezonans magnetyczny
+- robot chirurgiczny
+- stół operacyjny
+- tomograf
+- tomograf komputerowy
+- ultrasonograf
+- łóżko szpitalne
+construction_project:
+- inwestycja budowlana
+- miejscowy plan zagospodarowania
+- modernizacja budynku
+- nowy budynek
+- plan zagospodarowania
+- pozwolenie na budowę
+- projekt budowlany
+- remont
+- rozbudowa
+- wmurowanie kamienia węgielnego
+equipment_procured_separately:
+- dostarczone przez zamawiającego
+- meble nie są objęte
+- sprzęt użytkownika
+- we własnym zakresie zamawiającego
+- wyposażenie dostarczane przez
+- wyposażenie nie wchodzi w zakres
+- wyposażenie użytkownika
+- zakupione przez zamawiającego
+- zamawiający zakupi
+contract_termination:
+- odstąpienie od umowy
+- przedterminowe zakończenie umowy
+- rozwiązania umowy
+- rozwiązanie kontraktu
+- rozwiązanie umowy
+- unieważnienie umowy
+- wypowiedzenie
+- wypowiedzenie umowy
+- zakończenie umowy
+- zerwanie umowy
+purchase_decision:
+- budżet na zakup
+- decyzja inwestycyjna
+- decyzja o inwestycji
+- decyzja o zakupie
+- przydział środków na zakup
+- uchwała o zakupie
+- uchwała w sprawie zakupu
+- zatwierdzenie inwestycji
+- zatwierdzenie zakupu
+research_infrastructure:
+- aparatura badawcza
+- dofinansowanie aparatury
+- dotacja na infrastrukturę
+- finansowanie aparatury
+- finansowanie infrastruktury
+- grant infrastrukturalny
+- infrastruktura badawcza
+- infrastruktury badawczej
+- sprzęt badawczy
+- wspólna aparatura

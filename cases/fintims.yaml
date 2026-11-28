@@ -1,0 +1,57 @@
+# ws8 deep case. Quotes are exact text from the fetched page. Checked by engine/tests/test_ws8_cases.py.
+case_id: fintims
+title: 'A grant names the instrument: FINTIMS, University of Helsinki'
+summary: The Research Council of Finland granted EUR 1,283,533 to the FINTIMS consortium led by the University of Helsinki for a thermal ionisation mass spectrometer and a metal-free clean room (funding 2023 to 2025). Two years after the funding decision, the university tendered the TIMS on TED and awarded it to Isotopx Ltd.
+buyer_name: University of Helsinki
+country: FI
+events:
+- date: '2022-12-13'
+  kind: grant
+  title: Research Council of Finland funding decision for FINTIMS (research.fi API, project 352841)
+  url: https://researchfi-api-production.2.rahtiapp.fi/portalapi/funding/_search?q=FINTIMS&size=20
+  source: research_fi
+  quote: '"fundingApprovalDate":"2022-12-13"'
+  verified: true
+- date: '2022-12-13'
+  kind: grant
+  title: 'FINTIMS research infrastructure funding: University of Helsinki, consortium leader, EUR 1,283,533, 2023 to 2025'
+  url: https://research.fi/en/results/funding/71205
+  source: research_fi
+  quote: Starting year 2023 End year 2025 Granted funding
+  verified: true
+- date: '2022-12-13'
+  kind: grant
+  title: FINTIMS granted amount for the University of Helsinki
+  url: https://research.fi/en/results/funding/71205
+  source: research_fi
+  quote: 1 283 533 €
+  verified: true
+- date: '2024-12-23'
+  kind: tender
+  title: 'Contract notice: Thermal Ionisation Mass Spectrometer (FINTIMS consortium)'
+  url: https://ted.europa.eu/en/notice/-/detail/790608-2024
+  source: ted
+  quote: The FINTIMS consortium (Research Council of Finland, University of Helsinki, Geological Survey of Finland, Finnish Food Authority, Natural Resources Institute Finland) seeks to purchase a Thermal Ionisation Mass Spectrometer (TIMS) specifically equipped with low-noise collectors.
+  notice_ref: ted:FI:790608-2024
+  verified: true
+- date: '2025-01-20'
+  kind: tender
+  title: Change notice to TED 790608-2024 (corrected Appendix 1)
+  url: https://ted.europa.eu/en/notice/-/detail/39841-2025
+  source: ted
+  quote: Corrected version of Appendix 1, where the wording of the scoring for Test 3 and Test 6 has been corrected.
+  notice_ref: ted:FI:39841-2025
+  verified: true
+- date: '2025-06-17'
+  kind: award
+  title: 'Award: TIMS to Isotopx Ltd, EUR 602,757 (winner chosen 25 Mar 2025, notice signed 3 Jun 2025)'
+  url: https://ted.europa.eu/en/notice/-/detail/391708-2025
+  source: ted
+  quote: Isotopx Ltd
+  notice_ref: ted:FI:391708-2025
+  verified: true
+corrections:
+- 'The tender was first published on 23 Dec 2024 (TED 790608-2024). 20 Jan 2025 is a change notice (TED 39841-2025). Source: https://ted.europa.eu/en/notice/39841-2025/xml'
+- '3 Jun 2025 is the issue date of the award notice. TED published it on 17 Jun 2025 (391708-2025). The winner decision date in the notice is 2025-03-25. Winner: Isotopx Ltd, EUR 602,757. Source: https://ted.europa.eu/en/notice/391708-2025/xml'
+- 'The research.fi funding record holds: University of Helsinki, consortium leader, EUR 1,283,533, starting year 2023, end year 2025. The funding approval date is 2022-12-13 (research.fi API). Source: https://research.fi/en/results/funding/71205'
+- The research.fi project page 7461 (FINTIMS, 2022 to 2024, responsible organization Finnish Food Authority) is a partner record, not the grant of the University of Helsinki.

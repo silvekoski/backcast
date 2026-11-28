@@ -1,0 +1,92 @@
+# generated once by prefilter/generate.py (cheap tier), reviewed by hand. Edit by hand only.
+instruments:
+- elektronimikroskoop
+- konfokaalimikroskoop
+- kromatograf
+- massaspektrometr
+- mikroskooppi
+- mikrotomografi
+- puhdastila
+- röntgendiffraktometr
+- sekvensseri
+- spektrometr
+- virtaussytometr
+- ydinmagneettiresonanssi
+lab_equipment:
+- autoklaav
+- biologinen turvakaappi
+- inkubaattor
+- kinnaskaappi
+- laboratoriokalust
+- laboratoriokaluste
+- laboratoriopöytä
+- sentrifug
+- ultrapakastin
+- vetokaappi
+lab_construction:
+- laboratoriokiinteistö
+- laboratorion peruskorja
+- laboratoriorakennu
+- laboratoriorakentam
+- laboratoriotil
+- puhdastilarakentam
+- tutkimusrakennu
+- uusi laboratorio
+medical_devices:
+- endoskoop
+- kirurginen robotti
+- leikkauspöytä
+- lineaarikiihdytin
+- magneettikuvauslaite
+- potilasmonitor
+- röntgenlaite
+- sairaalasäng
+- tietokonetomografi
+- ultraääni
+construction_project:
+- asemakaava
+- ensilapio
+- hankesuunnitelm
+- laajennu
+- maanrakennustyö
+- peruskorja
+- rakennushanke
+- rakennuslupa
+- rakennustyö
+- uudisrakennu
+equipment_procured_separately:
+- erikseen hankit
+- hankitaan erikseen
+- irtokaluste
+- kalusteet eivät sisälly
+- kalustehankint
+- käyttäjän hankkim
+- käyttäjän laitteet
+- tilaajan hankkim
+- tilaajan toimittam
+- tilaajan vastuulla
+contract_termination:
+- irtisanomisilmoitu
+- purkuilmoitu
+- sopimuksen ennenaikai
+- sopimuksen irtisanom
+- sopimuksen peruutu
+- sopimuksen purku
+- sopimuksen päättämi
+purchase_decision:
+- hankinnan hyväksy
+- hankintamääräraha
+- hankintapäätö
+- investointimääräraha
+- investointipäätö
+- määrärahan kohdenta
+- ostopäätö
+research_infrastructure:
+- infrastruktuurirahoitu
+- laiterahoitu
+- tutkimusinfrastruktu
+- tutkimuslaitekeskus
+- tutkimuslaitteiden hankin
+- tutkimuslaitteist
+- yhteiskäyttöinen laite
+- yhteiskäyttölaitteist

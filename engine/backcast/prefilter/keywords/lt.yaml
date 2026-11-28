@@ -1,0 +1,88 @@
+# generated once by prefilter/generate.py (cheap tier), reviewed by hand. Edit by hand only.
+instruments:
+- branduolinio magnetinio rezonanso
+- chromatograf
+- elektronų mikroskop
+- konfokalin mikroskop
+- masių spektrometr
+- mikrotomograf
+- rentgeno difraktometr
+- sekvenatori
+- spektrometr
+- srauto citometr
+- švarioji patalp
+- švariųjų patalp
+lab_equipment:
+- autoklav
+- biologinės saugos spint
+- centrifug
+- inkubator
+- laboratorinių baldų
+- laboratorinių stalų
+- laminarinio srauto
+- pirštinių dėžė
+- traukos spint
+- žemos temperatūros šaldikl
+lab_construction:
+- laboratorijos pastat
+- laboratorijos patalp
+- laboratorijos rekonstrukc
+- laboratorijos renovacij
+- laboratorijų rekonstrukc
+- laboratorijų statyb
+- mokslinių tyrimų pastat
+- švariųjų patalpų statyb
+medical_devices:
+- chirurgin robot
+- endoskop
+- kompiuterinės tomografijos
+- ligoninės lov
+- linijinio greitintuv
+- magnetinio rezonanso tomograf
+- operacinio stal
+- pacientų monitori
+- rentgeno aparat
+- ultragarso aparat
+construction_project:
+- detaliojo planavim
+- kapitalinio remont
+- naujo pastat
+- priestat
+- rekonstrukcij
+- renovacij
+- statybos leidim
+- statybos pradž
+- statybos projekt
+equipment_procured_separately:
+- atskirai perkam
+- baldai neįeina
+- baldų neįeina
+- perka užsakovas
+- perkama atskirai
+- pirks užsakovas
+- užsakovo įrang
+- vartotojo įrang
+- įranga perkama atskirai
+contract_termination:
+- ankstyvo nutraukim
+- nutraukimo pranešim
+- pranešimas apie nutraukim
+- susitarimo nutraukim
+- sutarties atšaukim
+- sutarties nutraukim
+- sutarties pasibaig
+purchase_decision:
+- investicij sprendim
+- investicinis sprendim
+- pirkimo patvirtin
+- pirkimo sprendim
+- sprendim pirk
+research_infrastructure:
+- bendro naudojimo centr
+- infrastruktūros dotacij
+- infrastruktūros finansavim
+- mokslinių tyrimų infrastruktūr
+- mokslinių tyrimų įrang
+- mokslinės įrangos
+- mokslinės įrangos finansavim
+- įrangos finansavim

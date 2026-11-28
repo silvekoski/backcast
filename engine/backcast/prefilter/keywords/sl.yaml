@@ -1,0 +1,94 @@
+# generated once by prefilter/generate.py (cheap tier), reviewed by hand. Edit by hand only.
+instruments:
+- elektronsk mikroskop
+- konfokaln mikroskop
+- kromatograf
+- masni spektrometr
+- mikro-ct
+- nmr
+- pretočn citometer
+- rentgensk difraktometer
+- rentgensk difraktometr
+- sekvenator
+- spektrometer
+- čist prostor
+lab_equipment:
+- avtoklav
+- centrifug
+- digestorij
+- inkubator
+- laboratorijsk miz
+- laboratorijsk oprem
+- laboratorijsk pohištv
+- nizkotemperaturn zamrzoval
+- rokavičn komor
+- varnostn komor
+lab_construction:
+- gradnj laboratorij
+- laboratorijsk objekt
+- laboratorijsk prostor
+- laboratorijsk stavb
+- nov laboratorij
+- prenov laboratorij
+- raziskovaln stavb
+- čist prostor gradnj
+medical_devices:
+- bolniš postelj
+- bolniški monitor
+- endoskop
+- kirurški robot
+- linearn pospeševaln
+- magnetn resonanc
+- operacijsk miz
+- računalniška tomograf
+- rentgensk aparat
+- ultrazvočn
+construction_project:
+- gradben dovoljen
+- gradben projekt
+- nadzidav
+- novogradnj
+- položitev kamna
+- prenov
+- prizidk
+- projektn načrt
+- rekonstrukcij
+- zazidaln načrt
+equipment_procured_separately:
+- dobavi naročnik
+- investitor nabavi
+- ločen nabav
+- nabavi naročnik
+- naročnik nabavi
+- ni predmet pogodb
+- pohištv ni
+- uporabniš oprem
+contract_termination:
+- izredn odpov
+- odpov pogodb
+- odstop od pogodb
+- predčasn odpov
+- prekinitev pogodb
+- prenehan pogodb
+- razdrt pogodb
+- razvez pogodb
+- zaključek pogodb
+purchase_decision:
+- dodelitev sredstev za nabav
+- investicijsk odločitev
+- investicijsk sklep
+- odločitev o nabav
+- odločitev o nakup
+- odobritev nabav
+- potrditev nabav
+- sklep o nabav
+- sklep o nakup
+research_infrastructure:
+- centraln laboratorij
+- financiranj opreme
+- infrastrukturn center
+- infrastrukturn razpis
+- raziskovaln infrastruktur
+- raziskovaln oprem
+- sofinanciranj opreme
+- znanstven oprem

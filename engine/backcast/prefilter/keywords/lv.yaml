@@ -1,0 +1,103 @@
+# generated once by prefilter/generate.py (cheap tier), reviewed by hand. Edit by hand only.
+instruments:
+- elektronmikroskop
+- hromatogrāf
+- kodolmagnētiskā rezonanse
+- kodolmagnētiskās rezonanses
+- konfokāl mikroskop
+- masspektrometr
+- mikrotomogrāf
+- plūsmas citometr
+- rentgendifraktometr
+- sekvenator
+- spektrometr
+- tīrtelp
+lab_equipment:
+- autoklāv
+- bioloģiskās drošības skap
+- centrifug
+- cimdu kast
+- inkubator
+- laboratorijas gald
+- laboratorijas mēbel
+- sterilizator
+- tvaiku skap
+- zemas temperatūras saldētav
+lab_construction:
+- jauna laboratorijas ēk
+- laboratorijas būvniecīb
+- laboratorijas kompleks
+- laboratorijas korpus
+- laboratorijas rekonstrukcij
+- laboratorijas renovācij
+- laboratorijas telpu
+- laboratorijas ēk
+- pētniecības ēk
+- tīrtelpu būvniecīb
+medical_devices:
+- datortomogrāf
+- endoskop
+- lineārais paātrinātāj
+- magnētiskās rezonanses tomogrāf
+- operāciju gald
+- pacienta monitor
+- rentgena aparāt
+- rentgena iekārt
+- slimnīcas gult
+- ultraskaņ
+- ķirurģisk robot
+construction_project:
+- būvatļauj
+- būvdarbu uzsākš
+- būvniecības projekt
+- detālplānojum
+- jauna ēka
+- jaunas ēkas
+- kapitālā remont
+- piebūv
+- projekta plān
+- renovācij
+- teritorijas plānojum
+- ēkas pārbūv
+equipment_procured_separately:
+- aprīkojums nav iekļau
+- atsevišķi iegād
+- lietotāja aprīkojum
+- lietotāja iekārt
+- lietotāju aprīkojum
+- mēbeles nav iekļau
+- mēbeļu iegād
+- nav iekļau līgum
+- pasūtītāj iegād
+contract_termination:
+- atkāpšanās no līgum
+- izbeig līgum
+- līguma atcel
+- līguma darbības beig
+- līguma izbeigš
+- līguma lauz
+- līguma pirmstermiņ
+- līguma pārtrauk
+- līguma termiņš beig
+purchase_decision:
+- iegādei piešķir
+- iegādes apstiprināš
+- iegādes lēmum
+- iegādi apstiprin
+- iepirkuma apstiprināš
+- iepirkuma lēmum
+- iepirkumu apstiprin
+- investīciju lēmum
+- lēmum par iegād
+- pirkum lēmum
+research_infrastructure:
+- aprīkojuma finansējum
+- infrastruktūras finansējum
+- kopīgās lietošanas
+- kopīgās lietošanas centr
+- pētniecības aprīkojum
+- pētniecības aprīkojuma iegād
+- pētniecības iekārt
+- pētniecības infrastruktūr
+- zinātniskā aprīkojum
+- zinātniskās infrastruktūr

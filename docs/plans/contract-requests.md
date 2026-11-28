@@ -18,3 +18,8 @@
 - `SupplierProfile.award_name_patterns` added. ws6: move the patterns into the YAML files.
 - `complete(..., extra=None)` added. The cheap and vision tiers now send `reasoning: {"enabled": false}` by default.
 - `ui/src/types/backcast.ts` regenerated.
+
+## ws5 part 2 (3D twin)
+
+- Request: add `quote: str | None` and `signal_id: str | None` to `TwinEvent`, or export the signals that twin items cite (for example `buildings/<id>/signals.json` as `list[Signal]`). Twin items cite `constr-*` signal ids. These are not in `chains.json` or `cards.json`, so the room panel shows the ids without their quotes.
+- Workaround until then: the panel shows each event title, date and link from `events.json`. It shows a `quote` key on an event when the export has one.

@@ -1,0 +1,85 @@
+# generated once by prefilter/generate.py (cheap tier), reviewed by hand. Edit by hand only.
+instruments:
+- elektronmikroskoop
+- konfokaalmikroskoop
+- kromatograaf
+- massispektromeet
+- mikro-kt
+- puhtaruum
+- röntgendifraktomeet
+- sekvenaator
+- spektromeet
+- tuumamagnetresonants
+- voolutsütomeet
+lab_equipment:
+- autoklaav
+- bioohutuskapp
+- inkubaator
+- kindakast
+- laborimööbel
+- laboritööpink
+- sügavkülmik
+- tsentrifuug
+- tõmbekapp
+- ultramadal temperatuur
+lab_construction:
+- laboratoorium ehitus
+- laboriehitus
+- laborihoone
+- laboriremont
+- laboriruum
+- puhtaruumi ehitus
+- teadushoone
+medical_devices:
+- endoskoop
+- haigevoodi
+- kirurgiline robot
+- kompuutertomograaf
+- lineaarkiirendi
+- magnetresonantstomograaf
+- operatsioonilaud
+- patsiendimonitor
+- röntgenaparaat
+- ultraheliaparaat
+construction_project:
+- detailplaneering
+- ehitusalustamis
+- ehitusluba
+- ehitusprojekt
+- laiendus
+- põhiprojekt
+- rekonstrueerimis
+- renoveerimis
+- uushoone ehitus
+equipment_procured_separately:
+- eraldi hangit
+- kasutaja seadmed
+- lepingus ei sisaldu
+- mööbel ei sisaldu
+- sisustus ei sisaldu
+- tellija hangitav
+- tellija poolt hangit
+contract_termination:
+- ennetähtaegne lõpetam
+- erakorraline lõpetam
+- lepingu lõpetam
+- lepingu lõppe
+- lepingu ülesütlem
+- lepingust taganem
+- ülesütlemisteat
+purchase_decision:
+- hanke kinnitam
+- hankeotsus
+- investeerimisotsus
+- ostmise otsus
+- ostuotsus
+- soetamise otsus
+research_infrastructure:
+- infrastruktuuri toetus
+- seadmete toetus
+- teadusinfrastruktuur
+- teadusseadm
+- teadustaristu
+- tuumikseadmestik
+- uurimisseadm
+- uurimistaristu

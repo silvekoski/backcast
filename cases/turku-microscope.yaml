@@ -1,0 +1,43 @@
+# ws8 deep case. Quotes are exact text from the fetched page. Checked by engine/tests/test_ws8_cases.py.
+case_id: turku-microscope
+title: 'Installed base and incumbent: University of Turku widefield microscope'
+summary: The University of Turku bought a widefield microscope through an EU tender in 2016 (TED 2016/S 120-212960). In May 2026 it published a voluntary ex-ante transparency notice for a Nikon iLas2 upgrade of the same Nikon Ti2 system, direct to BergmanLabora AB. After about 10 years, the work went to the incumbent with no open competition.
+buyer_name: Turun yliopisto (University of Turku)
+country: FI
+events:
+- date: '2016-06-24'
+  kind: tender
+  title: 'Contract notice: widefield microscope for the Cell Imaging Core, Turku Centre for Biotechnology'
+  url: https://ted.europa.eu/en/notice/-/detail/212960-2016
+  source: ted
+  quote: University of Turku intends to purchase a high-quality light microscope.
+  notice_ref: ted:FI:212960-2016
+  verified: true
+- date: '2026-05-08'
+  kind: award
+  title: 'VEAT: upgrade to the existing widefield microscope, bought through the 2016 EU tender'
+  url: https://ted.europa.eu/en/notice/-/detail/318596-2026
+  source: ted
+  quote: 'The existing Nikon Ti2-based microscope system was originally purchased following an EU-wide tendering process: HILMA 2016-0016596, TED 2016/S 120-212960.'
+  notice_ref: ted:FI:318596-2026
+  verified: true
+- date: '2026-05-08'
+  kind: award
+  title: 'VEAT: the upgrade is funded by a Research Council of Finland FIRI grant'
+  url: https://ted.europa.eu/en/notice/-/detail/318596-2026
+  source: ted
+  quote: The purchase is funded by Research Council of Finland, FIRI-grant 26081267.
+  notice_ref: ted:FI:318596-2026
+  verified: true
+- date: '2026-05-08'
+  kind: award
+  title: 'VEAT contractor: BergmanLabora AB, EUR 218,026'
+  url: https://ted.europa.eu/en/notice/-/detail/318596-2026
+  source: ted
+  quote: BergmanLabora AB
+  notice_ref: ted:FI:318596-2026
+  verified: true
+corrections:
+- 'BergmanLabora AB is confirmed on TED: the VEAT 318596-2026 names BergmanLabora AB as the contractor, total value EUR 218,026. Source: https://ted.europa.eu/en/notice/318596-2026/xml'
+- The 2016 contract award notice (the original supplier of the Nikon Ti2 system) was not found in the TED API, so the original supplier is not verified.
+- TED 318596-2026 is not in the dataset (hf_notices).

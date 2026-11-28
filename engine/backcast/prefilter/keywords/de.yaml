@@ -1,0 +1,108 @@
+# generated once by prefilter/generate.py (cheap tier), reviewed by hand. Edit by hand only.
+instruments:
+- chromatograph
+- durchflusszytometer
+- elektronenmikroskop
+- kernspinresonanz
+- konfokalmikroskop
+- massenspektrometr
+- mikro-ct
+- nmr
+- reinraum
+- röntgendiffraktometer
+- sequenzierer
+- spektrometer
+- zytometer
+lab_equipment:
+- abzugshaube
+- autoklav
+- brutschrank
+- handschuhbox
+- laborausstattung
+- laborgeräte
+- labormöbel
+- labortisch
+- sicherheitswerkbank
+- ultratiefkühl
+- zentrifuge
+lab_construction:
+- forschungsgebäude
+- laborflächen
+- laborgebäude
+- laborneubau
+- laborräume
+- laborsanierung
+- labortrakt
+- laborumbau
+- neubau laboratorium
+- reinraumbau
+medical_devices:
+- computertomograph
+- endoskop
+- kernspintomograph
+- krankenhausbett
+- linearbeschleuniger
+- mrt-gerät
+- operationsroboter
+- operationstisch
+- patientenmonitor
+- röntgengerät
+- ultraschallgerät
+construction_project:
+- baugenehmigung
+- baumaßnahme
+- bauvorhaben
+- bebauungsplan
+- erweiterung
+- generalsanierung
+- neubau
+- projektplan
+- sanierung
+- spatenstich
+- umbau
+equipment_procured_separately:
+- beistellung
+- eigenbeschaffung
+- mobiliar nicht enthalten
+- möblierung nicht enthalten
+- nicht im leistungsumfang
+- nutzerausstattung
+- nutzergeräte
+- separat beschafft
+- vom auftraggeber beschafft
+- vom bauherrn beschafft
+contract_termination:
+- außerordentliche kündigung
+- fristlose kündigung
+- kündigung
+- kündigungsschreiben
+- rücktritt vom vertrag
+- vertragsaufhebung
+- vertragsauflösung
+- vertragsbeendigung
+- vertragsende
+- vertragskündigung
+- vorzeitige vertragsbeendigung
+purchase_decision:
+- beschaffungsbeschluss
+- beschaffungsbeschluss gemeinderat
+- beschaffungsentscheidung
+- genehmigung der beschaffung
+- haushaltsmittel für die beschaffung
+- investitionsbeschluss
+- investitionsentscheidung
+- kaufbeschluss
+- kaufentscheidung
+- mittelfreigabe
+- vergabeentscheidung
+research_infrastructure:
+- forschungseinrichtung
+- forschungsgeräte
+- forschungsgroßgerät
+- forschungsinfrastruktur
+- forschungsinfrastrukturen
+- geräteförderung
+- gerätezentrum
+- großgerät
+- großgeräteinitiative
+- infrastrukturförderung

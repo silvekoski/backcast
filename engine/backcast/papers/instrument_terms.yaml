@@ -1,0 +1,72 @@
+# Instrument terms for the paper prefilter (ws3). Used when ws2 has no list "instruments"
+# in engine/backcast/prefilter/keywords/en.yaml. Regular expressions, case insensitive.
+
+# brand -> name variants. The key is the canonical brand name in installed_base.
+brands:
+  Nikon: ['nikon']
+  Zeiss: ['zeiss']
+  Leica: ['leica']
+  Olympus: ['olympus', 'evident scientific']
+  Andor: ['andor']
+  Hamamatsu: ['hamamatsu']
+  Yokogawa: ['yokogawa']
+  3i: ['intelligent imaging innovations']
+  Bruker: ['bruker']
+  JEOL: ['jeol']
+  Hitachi: ['hitachi']
+  Thermo Fisher: ['thermo fisher', 'thermo scientific', 'thermofisher', 'thermo electron', 'thermo finnigan', '\bfei\b']
+  Agilent: ['agilent']
+  Waters: ['waters (corp|corporation|xevo|acquity|synapt)', 'waters, milford', '\bacquity\b', '\bxevo\b', '\bsynapt\b']
+  Shimadzu: ['shimadzu']
+  SCIEX: ['sciex']
+  Illumina: ['illumina']
+  Oxford Nanopore: ['oxford nanopore', '\bminion\b', '\bpromethion\b', '\bgridion\b']
+  Pacific Biosciences: ['pacific biosciences', '\bpacbio\b']
+  BD: ['bd biosciences', 'becton dickinson', 'facscanto', 'facsaria', 'facsymphony', 'lsrfortessa', 'lsr fortessa', 'facscalibur', '\baccuri\b']
+  Beckman Coulter: ['beckman coulter', 'beckman', '\bcytoflex\b']
+  Cytek: ['cytek']
+  Miltenyi: ['miltenyi', 'macsquant']
+  Bio-Rad: ['bio-rad', 'biorad']
+  PerkinElmer: ['perkinelmer', 'perkin elmer', 'revvity', '\bopera phenix\b']
+  Molecular Devices: ['molecular devices', 'imagexpress']
+  Malvern: ['malvern']
+  Rigaku: ['rigaku']
+  Malvern Panalytical: ['panalytical']
+  Horiba: ['horiba']
+  Renishaw: ['renishaw']
+  Tescan: ['tescan']
+  Oxford Instruments: ['oxford instruments']
+  Siemens: ['siemens (healthineers|medical|magnetom)', '\bmagnetom\b', 'siemens healthcare']
+  GE: ['ge healthcare', 'general electric']
+  Philips: ['philips (healthcare|medical|ingenia|achieva)', '\bingenia\b', '\bachieva\b']
+  Canon: ['canon medical']
+  Varian: ['varian']
+  Elekta: ['elekta']
+  Abbott: ['abbott']
+  Roche: ['roche diagnostics', '\bcobas\b', 'lightcycler']
+  Sysmex: ['sysmex']
+  10x Genomics: ['10x genomics', 'chromium controller']
+  Fluidigm: ['fluidigm', 'standard biotools', 'helios mass cytometer', 'hyperion']
+
+# product class (docs/PLAYBOOK_SPEC.md) -> terms that name the instrument type
+classes:
+  light_microscope: ['microscope', 'microscopy', 'widefield', 'wide-field', 'stereomicroscope', 'eclipse', 'axio', 'high-content']
+  confocal_microscope: ['confocal', 'spinning disk', 'spinning-disk', 'two-photon', 'multiphoton', 'lsm ?\d{3}', 'stellaris', 'sp8', 'airyscan']
+  electron_microscope: ['electron microscop', '\btem\b', '\bsem\b', 'cryo-em', 'cryo-electron', 'krios', 'talos', 'glacios']
+  mass_spectrometer: ['mass spectromet', 'orbitrap', 'q exactive', 'timstof', '\blc-ms', '\bgc-ms', 'maldi', 'icp-ms', 'triple quad']
+  chromatography: ['hplc', 'uplc', 'uhplc', 'chromatograph', 'fplc', '\bakta\b']
+  nmr: ['\bnmr\b', 'nuclear magnetic resonance']
+  xray_diffractometer: ['diffractometer', 'x-ray diffraction', '\bxrd\b', 'saxs']
+  micro_ct: ['micro-ct', 'microct', '\bµct\b', 'skyscan', 'computed tomography scanner']
+  sequencer: ['sequencer', 'novaseq', 'nextseq', 'miseq', 'hiseq', 'nanopore', 'sequel']
+  flow_cytometer: ['flow cytomet', 'cytometer', 'cell sorter', 'facs', 'fortessa', 'cytoflex', 'accuri', 'macsquant', 'novocyte', 'attune', 'aurora']
+  spectrometer: ['spectrometer', 'spectrophotometer', 'raman', 'ftir', 'plate reader', 'fluorometer']
+  imaging_mri: ['\bmri\b', 'magnetic resonance imaging', 'mr scanner', '\d(\.\d)? ?t scanner']
+  imaging_ct: ['\bct scanner', 'pet/ct', 'pet-ct', 'spect']
+  lab_analyzer: ['analy[sz]er']
+
+# OpenAlex boolean query: title, abstract or full text names an instrument brand
+openalex_query: >-
+  (Nikon OR Zeiss OR Leica OR Olympus OR Bruker OR JEOL OR "Thermo Fisher" OR "Thermo Scientific" OR
+  Agilent OR Shimadzu OR SCIEX OR Illumina OR "Oxford Nanopore" OR "BD Biosciences" OR "Beckman Coulter" OR
+  Cytek OR Hamamatsu OR Andor OR PerkinElmer OR Rigaku OR PANalytical OR Hitachi OR Siemens OR Philips)

@@ -1,0 +1,82 @@
+# generated once by prefilter/generate.py (cheap tier), reviewed by hand. Edit by hand only.
+instruments:
+- chromatograf
+- elektronový mikroskop
+- hmotnostní spektrometr
+- jaderná magnetická rezonance
+- konfokální mikroskop
+- mikro-ct
+- nmr
+- průtokový cytometr
+- rentgenový difraktometr
+- sekvenátor
+- spektrometr
+- čistý pokoj
+lab_equipment:
+- autokláv
+- biobezpečnostní skříň
+- centrifug
+- digestoř
+- inkubátor
+- laboratorní nábytek
+- laboratorní stůl
+- rukavicový box
+- sterilizátor
+- ultranízkoteplotní mraz
+lab_construction:
+- laboratorní prostory
+- nová laboratorní budova
+- rekonstrukce laboratoří
+- stavba laboratoří
+- výstavba laboratoří
+- výzkumná budova
+medical_devices:
+- chirurgický robot
+- endoskop
+- lineární urychlovač
+- magnetická rezonance
+- monitor pacienta
+- nemocniční lůžk
+- operační stůl
+- počítačová tomografie
+- rentgenový přístroj
+- ultrazvuk
+construction_project:
+- novostavba
+- projektová dokumentace
+- přístavba
+- rekonstrukce
+- stavební povolení
+- stavební projekt
+- zahájení stavby
+- územní plán
+equipment_procured_separately:
+- dodá objednatel
+- nábytek není součástí
+- pořizuje objednatel
+- samostatně pořizované vybavení
+- uživatelské vybavení
+- vybavení pořizuje objednatel
+- vybavení zajišťuje objednatel
+contract_termination:
+- odstoupení od smlouvy
+- předčasné ukončení
+- ukončení smlouvy
+- vypovězení smlouvy
+- výpověď smlouvy
+- zrušení smlouvy
+- zánik smlouvy
+purchase_decision:
+- investiční rozhodnutí
+- rozhodnutí o nákupu
+- rozhodnutí o pořízení
+- schválení nákupu
+- schválení pořízení
+- schválení zakázky
+research_infrastructure:
+- financování vybavení
+- infrastrukturní grant
+- výzkumná infrastruktura
+- výzkumné infrastruktury
+- výzkumné vybavení
+- vědecká infrastruktura

@@ -1,0 +1,92 @@
+# generated once by prefilter/generate.py (cheap tier), reviewed by hand. Edit by hand only.
+instruments:
+- atomkraftmikroskop
+- elektronmikroskop
+- flowcytometr
+- kernemagnetisk
+- konfokalmikroskop
+- kromatograf
+- massespektrometr
+- mikro-ct
+- renrum
+- røntgendiffraktom
+- sekventer
+- spektrometr
+lab_equipment:
+- autoklav
+- biosikkerhedsskab
+- centrifug
+- handskekasse
+- inkubator
+- laboratoriebænk
+- laboratoriemøbel
+- laboratorieudstyr
+- stinkskab
+- træksskab
+- ultralavtemp
+lab_construction:
+- forskningsbygning
+- laboratoriearealer
+- laboratoriebyggeri
+- laboratoriebygning
+- laboratorieombygning
+- laboratorierenovering
+- renrumsbyggeri
+medical_devices:
+- ct-skanner
+- endoskop
+- hospitalsseng
+- kirurgisk robot
+- linearacceleratør
+- mr-skanner
+- operationsbord
+- patientmonitor
+- respirator
+- røntgenapparat
+- ultralyd
+construction_project:
+- byggeprojekt
+- byggetilladelse
+- første spadestik
+- lokalplan
+- nybygning
+- ombygning
+- projektplan
+- renovering
+- tilbygning
+- totalrenovering
+equipment_procured_separately:
+- brugerudstyr
+- bygherreindkøb
+- bygherreleveret
+- indkøbt af bygherre
+- leveres af bygherren
+- løst inventar
+- særskilt indkøb
+contract_termination:
+- aftaleophævelse
+- annullering af aftale
+- førtidig afslutning
+- hævelse af kontrakt
+- kontraktophævelse
+- kontraktophør
+- ophørsvarsel
+- opsigelse af kontrakt
+purchase_decision:
+- anlægsbevilling
+- anskaffelsesbeslutning
+- anskaffelsesbevilling
+- godkendelse af anskaffelse
+- godkendelse af indkøb
+- indkøbsbeslutning
+- investeringsbeslutning
+- købsbeslutning
+research_infrastructure:
+- forskningsfacilitet
+- forskningsinfrastruktur
+- forskningsudstyr
+- fællesfacilitet
+- infrastrukturmidler
+- kernefacilitet
+- udstyrsbevilling
+- udstyrsmidler

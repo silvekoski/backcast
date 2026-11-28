@@ -1,0 +1,83 @@
+# generated once by prefilter/generate.py (cheap tier), reviewed by hand. Edit by hand only.
+instruments:
+- elektronmikroszkóp
+- konfokális mikroszkóp
+- kromatográf
+- mikro-ct
+- nmr
+- röntgendiffraktométer
+- spektrométer
+- szekvenáló
+- tisztatér
+- tömegspektrométer
+- áramlási citométer
+lab_equipment:
+- autokláv
+- biztonsági fülke
+- centrifuga
+- inkubátor
+- kesztyűs box
+- laborbútor
+- laborpad
+- ultraalacsony hőmérsékletű fagyasztó
+- vegyifülke
+lab_construction:
+- kutatóépület
+- laboratórium felújítás
+- laboratóriumi felújítás
+- laboratóriumi helyiség
+- tisztatér kialakítás
+- új laboratóriumi épület
+medical_devices:
+- betegmonitor
+- ct készülék
+- endoszkóp
+- kórházi ágy
+- lineáris gyorsító
+- mri készülék
+- műtőasztal
+- röntgenberendezés
+- sebészeti robot
+- ultrahang
+construction_project:
+- alapkőletétel
+- bővítés
+- felújítás
+- projektterv
+- szabályozási terv
+- építkezés
+- építési engedély
+- építési projekt
+- új épület
+equipment_procured_separately:
+- bútorzat beszerzés
+- felhasználói berendezés
+- külön beszerz
+- külön beszerzett
+- megrendelő által beszerz
+contract_termination:
+- felmondási nyilatkozat
+- megállapodás megszüntetése
+- szerződés felbontása
+- szerződés felmondása
+- szerződés megszüntetése
+- szerződés megszűnik
+- szerződésbontás
+- szerződésfelmondás
+purchase_decision:
+- beruházási döntés
+- beszerzés engedélyez
+- beszerzés jóváhagy
+- beszerzési döntés
+- beszerzési határozat
+- beszerzésre vonatkozó döntés
+- képviselő-testületi határozat beszerzés
+- vásárlási döntés
+research_infrastructure:
+- eszközfinanszírozás
+- infrastruktúra-támogatás
+- kutatási berendezés
+- kutatási eszköz
+- kutatási infrastruktúr
+- kutatóeszköz
+- közös használatú laboratórium

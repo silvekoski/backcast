@@ -1,0 +1,9 @@
+# Manual buyer -> OpenAlex institution links, for names that a fuzzy match cannot join.
+# Each Finnish wellbeing services county (hyvinvointialue) below runs a university hospital.
+# The link is public knowledge (the county owns the hospital), not a guess from the name.
+FI-15675350: {openalex: I2800394112, note: "HUS-yhtymä runs Helsinki University Hospital"}
+FI-32213262: {openalex: I2799272722, note: "Pohjois-Pohjanmaan hyvinvointialue runs Oulu University Hospital"}
+FI-32210651: {openalex: I2801970007, note: "Varsinais-Suomen hyvinvointialue runs Turku University Hospital"}
+FI-32213086: {openalex: I4210126318, note: "Pirkanmaan hyvinvointialue runs Tampere University Hospital"}
+FI-32213166: {openalex: I4210092991, note: "Pohjois-Savon hyvinvointialue runs Kuopio University Hospital"}
+NL-31644435: {openalex: I4210151833, note: "Stichting Amsterdam UMC is Amsterdam UMC"}

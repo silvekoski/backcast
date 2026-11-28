@@ -1,0 +1,99 @@
+# generated once by prefilter/generate.py (cheap tier), reviewed by hand. Edit by hand only.
+instruments:
+- atomic force microscop
+- cell sorter
+- chromatograph
+- clean room
+- confocal microscop
+- cryo-electron microscop
+- electron microscop
+- flow cytometer
+- mass spectrometr
+- micro-ct
+- nmr
+- sequencer
+- spectrometer
+- x-ray diffractom
+lab_equipment:
+- autoclave
+- biosafety cabinet
+- centrifug
+- fume hood
+- glove box
+- incubator
+- lab bench
+- lab furniture
+- laboratory freezer
+- laminar flow
+- pipett
+- ultra-low freezer
+lab_construction:
+- clean room construction
+- laboratory construction
+- laboratory fit-out
+- laboratory premises
+- laboratory refurbishment
+- laboratory renovation
+- new laboratory building
+- research building
+medical_devices:
+- ct scanner
+- defibrillator
+- dialysis machine
+- endoscop
+- hospital bed
+- linear accelerator
+- mri scanner
+- operating table
+- patient monitor
+- surgical robot
+- ultrasound
+- x-ray unit
+construction_project:
+- building permit
+- building project
+- construction project
+- extension
+- groundbreaking
+- major renovation
+- new building
+- project plan
+- renovation
+- zoning plan
+equipment_procured_separately:
+- client-furnished
+- furnished by the owner
+- furniture is not included
+- not included in the contract
+- owner-furnished
+- procured by the client
+- procured separately
+- purchased separately
+- user equipment
+contract_termination:
+- cancellation of agreement
+- contract cancellation
+- contract termination
+- early termination
+- notice of termination
+- premature termination
+- terminated early
+- termination of agreement
+purchase_decision:
+- acquisition funding
+- approval of procurement
+- decision to invest
+- decision to procure
+- decision to purchase
+- investment decision
+- procurement decision
+- purchase approval
+research_infrastructure:
+- core facilit
+- equipment funding
+- infrastructure grant
+- large research infrastructure
+- major research instrument
+- research equipment
+- research facilit
+- research infrastructure

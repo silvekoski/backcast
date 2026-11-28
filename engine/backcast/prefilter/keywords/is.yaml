@@ -1,0 +1,84 @@
+# generated once by prefilter/generate.py (cheap tier), reviewed by hand. Edit by hand only.
+instruments:
+- flæðisfrumuteljari
+- gasskiljun
+- hreinrými
+- kjarnasegulómun
+- konfókal
+- litrófsmæl
+- massagreini
+- rafeindasmásjá
+- raðgreini
+- röntgenbrotsmæl
+- smásjá
+- vökvaskiljun
+- örtölvusneiðmynd
+lab_equipment:
+- autóklaf
+- djúpfrysti
+- hanskakassi
+- rannsóknabekk
+- rannsóknahúsgögn
+- ræktunarskáp
+- skilvind
+- sogskáp
+- öryggisskáp
+lab_construction:
+- endurbygging rannsóknastofu
+- hreinrýmisbygging
+- rannsóknabygging
+- rannsóknarhús
+- rannsóknarhúsnæði
+- rannsóknastofubygg
+- rannsóknastofuhús
+medical_devices:
+- línuhraðal
+- röntgentæki
+- segulómtæki
+- sjúklingavakt
+- sjúkrarúm
+- skurðarborð
+- skurðvélmenni
+- sneiðmyndatæki
+- speglunartæki
+- ómskoðunartæki
+construction_project:
+- byggingarframkvæmd
+- byggingarleyfi
+- deiliskipulag
+- endurbót
+- nýbygging
+- skóflustung
+- verkefnisáætlun
+- viðbygging
+equipment_procured_separately:
+- búnaður notanda
+- húsgögn eru ekki innifalin
+- innbúnað
+- keypt sérstaklega
+- lausabúnað
+- notendabúnað
+- verkkaupi kaupir
+contract_termination:
+- riftun samnings
+- samningi lýkur
+- slit samnings
+- uppsagnarbréf
+- uppsagnarfrest
+- uppsögn samnings
+purchase_decision:
+- fjárfestingarákvörðun
+- fjárveiting til kaupa
+- heimild til kaupa
+- innkaupaákvörðun
+- kaupákvörðun
+- samþykkt innkaupa
+- ákvörðun um kaup
+research_infrastructure:
+- innviðastyrk
+- kjarnaaðstaða
+- rannsóknabúnað
+- rannsóknainnvið
+- rannsóknatæk
+- tækjakaup
+- tækjastyrk

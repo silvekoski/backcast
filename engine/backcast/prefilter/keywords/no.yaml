@@ -1,0 +1,119 @@
+# generated once by prefilter/generate.py (cheap tier), reviewed by hand. Edit by hand only.
+instruments:
+- elektronmikroskop
+- fluorescensmikroskop
+- kjernemagnetisk
+- konfokalmikroskop
+- kromatograf
+- massespektrometer
+- mikro-ct
+- renrom
+- røntgendiffraktom
+- røntgendiffraktometer
+- sekvenserer
+- sekvenseringsinstrument
+- spektrometer
+- strømningscytometer
+lab_equipment:
+- autoklav
+- avtrekksskap
+- biosikkerhetsskap
+- hanskeboks
+- inkubator
+- laboratoriebenk
+- laboratoriefryser
+- laboratoriemøbler
+- laboratorieutstyr
+- pipetteringsrobot
+- sentrifuge
+- ultralavtemperatur
+- vakuumpumpe
+lab_construction:
+- forskningsbygg
+- forskningsbygning
+- laboratorieanlegg
+- laboratoriebygg
+- laboratoriebygget
+- laboratoriebygning
+- laboratorielokaler
+- laboratorierehabilitering
+- laboratorierenovering
+- laboratorium ombygg
+- laboratoriumsbygg
+- renromsbygging
+medical_devices:
+- datatomograf
+- endoskop
+- lineærakselerator
+- magnetresonans
+- medisinteknisk
+- operasjonsbord
+- operasjonsrobot
+- pasientmonitor
+- røntgenapparat
+- røntgenutstyr
+- strålebehandling
+- sykehusseng
+- ultralyd
+construction_project:
+- byggeplan
+- byggeprosjekt
+- byggestart
+- byggetillatelse
+- nybygg
+- ombygging
+- prosjektplan
+- reguleringsplan
+- rehabilitering
+- renovering
+- spadestikk
+- tilbygg
+equipment_procured_separately:
+- anskaffes av byggherre
+- anskaffes separat
+- bruker anskaffer
+- brukerinnredning
+- brukerutstyr
+- byggherreutstyr
+- inventar ikke inkludert
+- kjøpes separat
+- leveres av byggherren
+- løsøre
+- møbler ikke inkludert
+- utstyr av byggherre
+contract_termination:
+- avbestilling
+- avslutning av kontrakt
+- avtaleoppsigelse
+- heve kontrakt
+- hevet kontrakt
+- heving
+- kontraktsopphør
+- kontraktsoppsigelse
+- opphør av avtale
+- oppsigelse
+- oppsigelse av kontrakt
+- terminering
+purchase_decision:
+- anskaffelsesbeslutning
+- anskaffelsesvedtak
+- beslutning om kjøp
+- bevilgning til anskaffelse
+- godkjenning av anskaffelse
+- innkjøpsbeslutning
+- investeringsbeslutning
+- investeringsvedtak
+- kjøpsbeslutning
+- kjøpsvedtak
+- vedtak om innkjøp
+research_infrastructure:
+- forskningsinfrastruktur
+- forskningsinfrastrukturer
+- forskningsutstyr
+- infrastrukturmidler
+- infrastrukturstøtte
+- infrastrukturtilskudd
+- kjernefasilitet
+- kjerneinfrastruktur
+- utstyrsfinansiering
+- utstyrsmidler

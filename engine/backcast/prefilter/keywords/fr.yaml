@@ -1,0 +1,96 @@
+# generated once by prefilter/generate.py (cheap tier), reviewed by hand. Edit by hand only.
+instruments:
+- chromatographe
+- cytomètre
+- cytomètre en flux
+- diffractomètre
+- micro-tomographe
+- microscope confocal
+- microscope électronique
+- rmn
+- salle blanche
+- spectromètre
+- spectrométrie de masse
+- séquenceur
+lab_equipment:
+- autoclave
+- boîte à gants
+- centrifugeuse
+- congélateur ultra
+- enceinte de sécurité biologique
+- hotte aspirante
+- hotte chimique
+- incubateur
+- mobilier de laboratoire
+- paillasse de laboratoire
+- réfrigérateur de laboratoire
+- stérilisateur
+lab_construction:
+- bâtiment de recherche
+- bâtiment laboratoire
+- construction de laboratoire
+- construction de salle blanche
+- locaux de laboratoire
+- nouveau bâtiment de laboratoire
+- réhabilitation de laboratoire
+- rénovation de laboratoire
+medical_devices:
+- accélérateur linéaire
+- appareil de radiographie
+- endoscope
+- irm
+- lit d'hôpital
+- moniteur multiparamétrique
+- radiothérapie
+- robot chirurgical
+- table d'opération
+- tomodensitomètre
+- échographe
+- échographie
+construction_project:
+- avant-projet
+- extension
+- mise en chantier
+- nouveau bâtiment
+- permis de construire
+- plan local d'urbanisme
+- pose de la première pierre
+- projet de construction
+- réhabilitation de bâtiment
+- rénovation
+equipment_procured_separately:
+- acquis séparément
+- fournis par le maître d'ouvrage
+- lot hors marché
+- marché séparé
+- mobilier non compris
+- non compris dans le marché
+- à la charge du maître d'ouvrage
+- équipements de l'utilisateur
+contract_termination:
+- annulation du contrat
+- dénonciation du contrat
+- fin anticipée du contrat
+- préavis de résiliation
+- rupture du contrat
+- résiliation
+- résiliation anticipée
+- résilier le marché
+purchase_decision:
+- approbation du marché
+- autorisation d'acquisition
+- crédits d'acquisition
+- décision d'achat
+- décision d'acquisition
+- décision d'investissement
+- délibération d'acquisition
+research_infrastructure:
+- financement d'équipements
+- infrastructure de recherche
+- installation scientifique
+- plateau technique
+- plateforme de recherche
+- plateforme scientifique
+- plateforme technologique
+- équipement de recherche
+- équipements scientifiques
