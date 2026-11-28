@@ -1,0 +1,107 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+/* The type of emilkowal.ski: Inter as there, free stand-ins for its licensed Berkeley Mono and Klim serifs. */
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/fredoka";
+@import "@fontsource-variable/jetbrains-mono";
+@import "@fontsource-variable/newsreader/wght-italic.css";
+
+/* Theme: always light. Cool lavender-tinted neutrals and blue-violet accents to match the 3D icons; the blue primary stays. */
+:root {
+  color-scheme: light;
+  --background: #ffffff;
+  --foreground: #1c1a33;
+  --card: #ffffff;
+  --muted: #f3f2fb;
+  --muted-foreground: #67638a;
+  --border: #e5e2f4;
+  --primary: #4a90f0;
+  --primary-foreground: #ffffff;
+  --good: #2f8a3e;
+  --warn: #b44a0d;
+  --bad: #d23f31;
+  --chart: #4a90f0;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-ring: var(--primary);
+  --color-good: var(--good);
+  --color-warn: var(--warn);
+  --color-bad: var(--bad);
+  --color-chart: var(--chart);
+  --font-sans: "Inter Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --font-rounded: "Fredoka Variable", "Inter Variable", system-ui, sans-serif;
+  --font-serif: "Newsreader Variable", Georgia, serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+/* The composer's halo: a faint accent ring plus a soft accent shadow under it. glow-soft is the quieter card version. */
+@utility glow {
+  border-color: color-mix(in oklch, var(--primary) 30%, var(--border));
+  box-shadow:
+    0 0 0 4px color-mix(in oklch, var(--primary) 6%, transparent),
+    0 12px 40px -12px color-mix(in oklch, var(--primary) 35%, transparent);
+}
+@utility glow-soft {
+  border-color: color-mix(in oklch, var(--primary) 16%, var(--border));
+  box-shadow:
+    0 0 0 3px color-mix(in oklch, var(--primary) 4%, transparent),
+    0 10px 30px -14px color-mix(in oklch, var(--primary) 28%, transparent);
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    /* A faint wash of the accent behind the header, as in the reference. */
+    background:
+      radial-gradient(40rem 20rem at 30% -8rem, color-mix(in oklch, var(--primary) 10%, transparent), transparent 70%) no-repeat,
+      radial-gradient(36rem 18rem at 75% -8rem, color-mix(in oklch, #8b6cf6 8%, transparent), transparent 70%) no-repeat,
+      var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    font-feature-settings: "cv11", "ss01";
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.02em;
+  }
+  em {
+    font-family: var(--font-serif);
+  }
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+  summary {
+    cursor: pointer;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+

@@ -97,6 +97,7 @@ def complete(
     images: list[Path] | None = None,
     max_tokens: int = 1500,
     demo: bool = False,
+    extra: dict | None = None,
 ) -> T | str | None:
     """One LLM call with cache, budget check and ledger. Returns a model instance, text, or None on failure."""
     model = model_for(tier)
@@ -126,6 +127,9 @@ def complete(
     messages = ([{"role": "system", "content": system}] if system else []) + [{"role": "user", "content": content}]
     body: dict[str, Any] = {"model": model, "messages": messages, "max_tokens": max_tokens,
                             "temperature": 0, "usage": {"include": True}}
+    if tier in ("cheap", "vision"):
+        body["reasoning"] = {"enabled": False}  # extraction needs no reasoning tokens, this halves the cost
+    body.update(extra or {})
     if schema:
         body["response_format"] = {"type": "json_schema", "json_schema": {
             "name": schema.__name__, "strict": True, "schema": _strict(schema.model_json_schema())}}

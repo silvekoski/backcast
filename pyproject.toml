@@ -48,7 +48,6 @@ packages = ["engine/backcast"]
 
 [tool.pytest.ini_options]
 testpaths = ["engine/tests"]
-markers = ["needs_data: test needs the gated dataset or built tables (skipped in CI)"]
 pythonpath = ["engine"]
 
 [tool.uv]

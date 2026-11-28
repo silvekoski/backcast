@@ -23,3 +23,14 @@ The PromptHack deadline is 2026-11-29 13:00 UTC. The build started at 22:10 UTC 
 
 ## D6. Dataset access
 The token account had no access to the gated dataset. The dataset uses automatic approval, so the lead sent the access form for the account (hackathon and research use, no outreach). Access came at once.
+
+## D7. Floor plan source for the 3D twin
+The twin uses the floor plans of Sähkötalo (Tampere University, Hervanta campus). Noodi is the new extension of this building. The plans come from a public planning document of the City of Tampere (zoning plan 8757, building history survey, 2020). The document states no open license. We use the derived images for research and the demo, with attribution on the Buildings page and in CREDITS.md.
+Reason: the spec needs a real public floor plan and prefers the Noodi case. No floor plan of Noodi itself is public.
+
+## D8. Deft is not available
+No browser profile on this machine has a signed-in Deft account. Without an account, the Rewrite mode returns no text. The lead does a manual plain-English pass on every marketing text instead, with the same checks (facts unchanged, limits, no em dashes, nothing new claimed). Each `submission/copy/<name>.deft.md` file states that it is a manual pass.
+Reason: the user is not available to sign in, and creating an account would need their personal details.
+
+## D9. Cheap tier without reasoning tokens
+The cheap and vision tiers send `reasoning: {"enabled": false}`. One extraction call then uses about 40 output tokens instead of 500 to 1,500.

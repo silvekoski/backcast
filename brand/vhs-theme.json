@@ -1,0 +1,23 @@
+{
+  "name": "Backcast Light",
+  "black": "#1c1a33",
+  "red": "#d23f31",
+  "green": "#2f8a3e",
+  "yellow": "#b44a0d",
+  "blue": "#2f74e0",
+  "magenta": "#8059e8",
+  "cyan": "#0b7f80",
+  "white": "#4f4b70",
+  "brightBlack": "#67638a",
+  "brightRed": "#b8322a",
+  "brightGreen": "#247a33",
+  "brightYellow": "#8a5d00",
+  "brightBlue": "#4a90f0",
+  "brightMagenta": "#8b6cf6",
+  "brightCyan": "#139a74",
+  "brightWhite": "#8a86a8",
+  "background": "#ffffff",
+  "foreground": "#1c1a33",
+  "selection": "#dbe9fc",
+  "cursor": "#4a90f0"
+}

@@ -282,6 +282,7 @@ export type Buyer1 = string;
 export type Date2 = string;
 export type Title5 = string;
 export type KnownWins = KnownWin[];
+export type AwardNamePatterns = string[];
 export type Sources1 = string[];
 export type Synthetic1 = boolean;
 export type TotalUsd = number;
@@ -892,6 +893,7 @@ export interface SupplierProfile {
   product_lines: ProductLines;
   countries_served?: CountriesServed;
   known_wins?: KnownWins;
+  award_name_patterns?: AwardNamePatterns;
   sources?: Sources1;
   synthetic?: Synthetic1;
 }

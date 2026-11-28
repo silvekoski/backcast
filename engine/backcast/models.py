@@ -58,6 +58,7 @@ class Notice(BaseModel):
     is_framework: bool | None = None
     lots_json: str = "[]"
     awards_json: str = "[]"
+    stub: bool = False                  # link-only dataset row with no own date or title
 
 
 class Buyer(BaseModel):
@@ -334,6 +335,7 @@ class SupplierProfile(BaseModel):
     product_lines: list[ProductLine]
     countries_served: list[str] = []
     known_wins: list[KnownWin] = []
+    award_name_patterns: list[str] = []  # regexes over normalized award company names
     sources: list[str] = []
     synthetic: bool = False
 

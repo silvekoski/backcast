@@ -1,0 +1,227 @@
+supplier_id: sup-instruments
+company: Carl Zeiss Microscopy (ZEISS Research Microscopy Solutions)
+website: https://www.zeiss.com/microscopy/en/home.html
+hq_country: DE
+description: >-
+  ZEISS Research Microscopy Solutions makes light, confocal, light sheet, scanning electron, FIB-SEM and
+  3D X-ray microscopes for research and industry. It sells directly through national subsidiaries such as
+  Carl Zeiss Oy (Finland), Carl Zeiss AB (Sweden), Carl Zeiss AS (Norway) and Carl Zeiss A/S (Denmark).
+product_lines:
+  - line_id: zeiss-sem
+    name: Field emission and routine scanning electron microscopes
+    product_class: electron_microscope
+    models: [GeminiSEM 360, GeminiSEM 460, GeminiSEM 560, Sigma 360, Sigma 560, EVO 10, EVO 15, EVO 25]
+    key_specs:
+      - Gemini field emission electron optics
+      - sub-nanometer resolution (GeminiSEM)
+      - low-kV resolution 1.5 nm at 500 V (Sigma 560)
+      - variable pressure mode for non-conductive samples
+      - EDS, EBSD and WDS analytics ports
+    use_cases: [surface imaging, EDS elemental analysis, EBSD analysis, in situ heating and tensile tests, serial block-face imaging]
+    departments: [electron microscopy core facility, materials science, physics, chemistry, geology, nanotechnology, biology]
+    cpv_codes: ["38511000", "38511100"]
+    keywords:
+      en: [scanning electron microscope, electron microscope, FE-SEM, FESEM, SEM, SEM/EDS]
+      fi: [elektronimikroskooppi, pyyhkäisyelektronimikroskooppi, elektronimikroskopia]
+      sv: [svepelektronmikroskop, elektronmikroskop]
+      de: [Rasterelektronenmikroskop, Elektronenmikroskop, REM]
+      da: [scanningelektronmikroskop, elektronmikroskop]
+      "no": [sveipeelektronmikroskop, elektronmikroskop]
+      nl: [elektronenmicroscoop]
+      fr: [microscope électronique à balayage, MEB]
+    spec_heavy: true
+  - line_id: zeiss-fibsem
+    name: Focused ion beam scanning electron microscopes
+    product_class: electron_microscope
+    models: [Crossbeam 350, Crossbeam 550, Crossbeam 750, Crossbeam Samplefab]
+    key_specs:
+      - focused ion beam scanning electron microscope (FIB-SEM)
+      - Gemini electron optics with Ion-sculptor FIB column
+      - sub-20 nm TEM lamellae (Crossbeam 750)
+      - variable pressure SEM (Crossbeam 350)
+    use_cases: [TEM lamella preparation, site-specific cross-sectioning, FIB-SEM tomography, nanofabrication, failure analysis]
+    departments: [electron microscopy core facility, materials science, semiconductor research, nanotechnology, structural biology]
+    cpv_codes: ["38511000", "38511100", "38512100"]
+    keywords:
+      en: [FIB-SEM, focused ion beam, dual beam, ion beam]
+      fi: [ionisuihku, FIB-SEM]
+      sv: [jonstråle, FIB-SEM]
+      de: [Ionenfeinstrahl, FIB-REM, Zweistrahl]
+      nl: [focused ion beam]
+      fr: [faisceau d'ions focalisé, double faisceau]
+    spec_heavy: true
+  - line_id: zeiss-confocal
+    name: Confocal laser scanning microscopes
+    product_class: confocal_microscope
+    models: [LSM 910, LSM 990, LSM Airyscan, LSM Lightfield 4D, LSM Spectral Multiplex]
+    key_specs:
+      - Airyscan super-resolution down to 90 nm
+      - spectral detection from 380 to 900 nm in one scan
+      - volumetric imaging in a single snap (LSM Lightfield 4D)
+    use_cases: [live cell imaging, multi-fluorescence imaging, tissue imaging, super-resolution imaging, materials topography]
+    departments: [imaging core facility, cell biology, neuroscience, biomedicine, developmental biology]
+    cpv_codes: ["38515200", "38513100"]
+    keywords:
+      en: [confocal, laser scanning microscope, super-resolution]
+      fi: [konfokaalimikroskooppi, konfokaali, superresoluutio]
+      sv: [konfokalmikroskop, konfokal]
+      de: [Konfokalmikroskop, konfokal, Laser-Scanning-Mikroskop]
+      da: [konfokalmikroskop]
+      "no": [konfokalmikroskop]
+      nl: [confocale microscoop]
+      fr: [microscope confocal]
+    spec_heavy: true
+  - line_id: zeiss-widefield
+    name: Widefield light microscopes (upright and inverted)
+    product_class: light_microscope
+    models: [Axio Observer, Axio Imager, Axioscope, Axiolab, Axiovert, Axio Examiner, Primostar 3, Primovert, Apotome 3]
+    key_specs:
+      - inverted and upright stands
+      - Apotome 3 optical sectioning down to 180 nm
+      - fixed stage for patch-clamp (Axio Examiner)
+    use_cases: [fluorescence imaging of fixed and living cells, cell culture observation, slide scanning, metallography, teaching]
+    departments: [cell biology, pathology, materials science, teaching laboratory, imaging core facility]
+    cpv_codes: ["38518100", "38513100", "38515200", "38516000"]
+    keywords:
+      en: [inverted microscope, fluorescence microscope, widefield, light microscope, upright microscope, slide scanner]
+      fi: [käänteismikroskooppi, fluoresenssimikroskooppi, valomikroskooppi, mikroskooppi]
+      sv: [inverterat mikroskop, fluorescensmikroskop, ljusmikroskop, mikroskop]
+      de: [inverses Mikroskop, Fluoreszenzmikroskop, Lichtmikroskop, Mikroskop]
+      da: [fluorescensmikroskop, mikroskop]
+      nl: [fluorescentiemicroscoop, microscoop]
+      fr: [microscope à fluorescence, microscope inversé]
+    spec_heavy: true
+  - line_id: zeiss-lightsheet
+    name: Light sheet fluorescence microscopes
+    product_class: light_microscope
+    models: [Lightsheet 7, Lattice Lightsheet 7]
+    key_specs:
+      - light sheet fluorescence microscopy (LSFM)
+      - long-term volumetric imaging of living cells
+      - multiview imaging of living and cleared specimens
+    use_cases: [imaging whole living model organisms, subcellular dynamics over hours and days, cleared tissue imaging]
+    departments: [imaging core facility, developmental biology, neuroscience, cell biology]
+    cpv_codes: ["38515200"]
+    keywords:
+      en: [light sheet, light-sheet, lightsheet, lattice light sheet]
+      fi: [valolevymikroskooppi, valolevy]
+      sv: [ljusarksmikroskop]
+      de: [Lichtblattmikroskop, Lichtscheibenmikroskop, Light-Sheet]
+      fr: [microscope à feuille de lumière]
+    spec_heavy: true
+  - line_id: zeiss-xrm
+    name: 3D X-ray microscopes and microCT
+    product_class: micro_ct
+    models: [Versa XRM, Ultra XRM, Context microCT, CrystalCT]
+    key_specs:
+      - submicron resolution non-destructive 3D X-ray imaging
+      - laboratory microCT platform (Context microCT)
+      - crystallographic imaging (CrystalCT)
+    use_cases: [non-destructive 3D characterization of materials, microstructure analysis, battery and geology research, biological specimens in 3D]
+    departments: [materials science, geology, engineering, biology, paleontology]
+    cpv_codes: ["38582000", "33115000"]
+    keywords:
+      en: [micro-CT, microCT, X-ray microscope, X-ray microscopy, computed tomography, XRM]
+      fi: [mikrotomografia, mikro-CT, röntgenmikroskooppi, tietokonetomografia]
+      sv: [mikrodatortomografi, röntgenmikroskop, mikro-CT]
+      de: [Mikro-CT, Röntgenmikroskop, Computertomograph]
+      fr: [microtomographe, micro-tomographie]
+    spec_heavy: true
+countries_served: [FI, SE, "NO", DK, NL, PT, DE]
+sources:
+  - https://www.zeiss.com/microscopy/en/products/sem-fib-sem.html
+  - https://www.zeiss.com/microscopy/en/products/sem-fib-sem/sem/geminisem-family.html
+  - https://www.zeiss.com/microscopy/en/products/sem-fib-sem/sem/sigma.html
+  - https://www.zeiss.com/microscopy/en/products/sem-fib-sem/sem/evo.html
+  - https://www.zeiss.com/microscopy/en/products/sem-fib-sem/fib-sem/crossbeam.html
+  - https://www.zeiss.com/microscopy/en/products/light-microscopes/confocal-microscopes.html
+  - https://www.zeiss.com/microscopy/en/products/light-microscopes/widefield-microscopes.html
+  - https://www.zeiss.com/microscopy/en/products/light-microscopes/light-sheet-microscopes.html
+  - https://www.zeiss.com/microscopy/en/products/x-ray-microscopy.html
+known_wins:
+- notice_ref: ted:FI:760550-2026
+  url: https://ted.europa.eu/en/notice/-/detail/760550-2026
+  buyer: Tampere University Foundation sr
+  date: '2026-11-03'
+  title: Suomi – Laboratoriolaitteet, optiset ja tarkkuuslaitteet (lukuun ottamatta silmälaseja) – Fast 3D live cell imaging microscope
+- notice_ref: ted:FI:196740-2025
+  url: https://ted.europa.eu/en/notice/-/detail/196740-2025
+  buyer: University of Helsinki
+  date: '2025-03-27'
+  title: Finland – Scanning electron microscopes – Zeiss GeminiSEM 460 with Volutome
+- notice_ref: ted:NO:248506-2026
+  url: https://ted.europa.eu/en/notice/-/detail/248506-2026
+  buyer: UNIVERSITETET I BERGEN
+  date: '2026-04-13'
+  title: Norway – Electron microscopes – ANSK-25-0606 Field emission scanning electroscope (FESEM)
+- notice_ref: ted:SE:682086-2026
+  url: https://ted.europa.eu/en/notice/-/detail/682086-2026
+  buyer: Chalmers Tekniska Högskola Aktiebolag
+  date: '2026-10-05'
+  title: Sweden – Scanning electron microscopes – SEM
+- notice_ref: ted:SE:481379-2026
+  url: https://ted.europa.eu/en/notice/-/detail/481379-2026
+  buyer: Göteborgs universitet
+  date: '2026-07-13'
+  title: Sweden – Laboratory, optical and precision equipments (excl. glasses) – Serial Block-Face Scanning Electron Microscope (SBF-SEM)
+- notice_ref: ted:SE:850188-2025
+  url: https://ted.europa.eu/en/notice/-/detail/850188-2025
+  buyer: Uppsala universitet
+  date: '2025-12-22'
+  title: Sweden – Tomography devices – X-ray microcomputed tomography system to the Ångström laboratory
+- notice_ref: ted:SE:415654-2025
+  url: https://ted.europa.eu/en/notice/-/detail/415654-2025
+  buyer: Lunds universitet
+  date: '2025-06-27'
+  title: 'Sweden – Software package and information systems – Upgrade 4D Imaging Lab: Zeiss Versa XRM'
+- notice_ref: ted:SE:99623-2026
+  url: https://ted.europa.eu/en/notice/-/detail/99623-2026
+  buyer: Lunds universitet
+  date: '2026-02-11'
+  title: Sweden – Microscopes – Confocal microscope
+- notice_ref: ted:FI:785171-2025
+  url: https://ted.europa.eu/en/notice/-/detail/785171-2025
+  buyer: Helsingin yliopisto
+  date: '2025-11-26'
+  title: Finland – Microscopes – Yhdistetty konfokaali- ja valokenttämikroskooppi
+- notice_ref: ted:FI:669421-2024
+  url: https://ted.europa.eu/en/notice/-/detail/669421-2024
+  buyer: University of Helsinki
+  date: '2024-11-05'
+  title: Finland – Microscopes – High-speed Super-resolution Light Microscope with Structured Illumination (SIM) and Single Molecule Localization (SMLM)
+- notice_ref: ted:FI:576769-2025
+  url: https://ted.europa.eu/en/notice/-/detail/576769-2025
+  buyer: Turun yliopisto
+  date: '2025-09-04'
+  title: Finland – Laboratory, optical and precision equipments (excl. glasses) – Whole Slide Scanner
+- notice_ref: ted:FI:722863-2023
+  url: https://ted.europa.eu/en/notice/-/detail/722863-2023
+  buyer: University of Oulu
+  date: '2023-11-28'
+  title: Finland – Inverted microscopes – Inverted Microscope
+- notice_ref: ted:DK:133372-2024
+  url: https://ted.europa.eu/en/notice/-/detail/133372-2024
+  buyer: Aarhus Universitet
+  date: '2024-03-05'
+  title: Denmark – Microscopes – 2023-0593104 - 1 (One) Confocal Microscope
+- notice_ref: ted:DK:216324-2024
+  url: https://ted.europa.eu/en/notice/-/detail/216324-2024
+  buyer: Danmarks Tekniske Universitet - DTU
+  date: '2024-04-12'
+  title: Denmark – Laboratory, optical and precision equipments (excl. glasses) – Confocal Inverted Microscope
+- notice_ref: tenderned:NL:415266
+  url: https://www.tenderned.nl/aankondigingen/overzicht/415266
+  buyer: Technische Universiteit Delft
+  date: '2026-03-11'
+  title: Focused Ion Beam Scanning Electron Microscope
+- notice_ref: tenderned:NL:414805
+  url: https://www.tenderned.nl/aankondigingen/overzicht/414805
+  buyer: Universiteit Utrecht
+  date: '2026-03-08'
+  title: Supply, installation and maintenance of a  Confocal microscope for the Faculty of Science of the Utrecht University
+- notice_ref: ted:PT:575672-2026
+  url: https://ted.europa.eu/en/notice/-/detail/575672-2026
+  buyer: Universidade de Aveiro
+  date: '2026-08-20'
+  title: Portugal – Microscópios de fluorescência – CP n.º 241 - AAC/CICECO - 06/26 - Aquisição conjunta de 1 (um) Sistema de Microscopia de Fluorescência de iluminação por plano seletivo (SPIM) e de componentes
+    para atualização do sistema de microscopia confocal LSM900 para o Laboratório Associado CICECO - Instituto de Materiais de Aveiro da Universidade de Aveiro

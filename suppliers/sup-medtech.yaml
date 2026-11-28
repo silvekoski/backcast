@@ -1,0 +1,162 @@
+supplier_id: sup-medtech
+company: Philips (Koninklijke Philips N.V., Philips Healthcare)
+website: https://www.philips.co.uk/healthcare
+hq_country: NL
+description: >-
+  Philips makes medical imaging systems (CT, MRI, ultrasound and image-guided therapy) and patient
+  monitoring systems for hospitals. It bids directly through national companies such as Philips Oy
+  (Finland) and Philips Belgium.
+product_lines:
+  - line_id: philips-igt
+    name: Image-guided therapy and angiography systems (Azurion)
+    product_class: imaging_xray
+    models: [Azurion, Azurion biplane, Azurion with FlexArm, IntraSight Interventional Applications Platform]
+    key_specs:
+      - biplane system for neuro interventions with SmartCT
+      - ceiling-mounted FlexArm
+      - FORS 3D device visualization
+    use_cases: [coronary angiography, coronary intervention, neuro intervention, hybrid operating room, minimally invasive procedures]
+    departments: [cardiology, cath lab, interventional radiology, neuroradiology, vascular surgery, heart and lung centre]
+    cpv_codes: ["33111700", "33111000", "33115100"]
+    keywords:
+      en: [angiography, angiographic, cath lab, catheterization laboratory, hybrid operating room, interventional X-ray]
+      fi: [angiografialaite, angiografialaitteisto, angiografia, koronaariangiografia, katetrilaboratorio, hybridileikkaussali]
+      sv: [angiografi, angiografisystem, hybridsal]
+      de: [Angiographie, Angiographieanlage, Herzkatheterlabor, Hybrid-OP]
+      da: [angiografi, angiografiudstyr]
+      nl: [angiografie, hybride röntgenzaal, hybride operatiekamer]
+      fr: [angiographie, salle hybride]
+      pl: [angiograf]
+    spec_heavy: true
+  - line_id: philips-ct
+    name: CT systems, including CT for radiotherapy planning
+    product_class: imaging_ct
+    models: [Spectral CT, IQon Spectral CT, CT radiotherapy systems]
+    key_specs:
+      - detector-based spectral CT
+      - AI image reconstruction
+      - CT systems built for radiation oncology
+    use_cases: [diagnostic CT scanning, low-dose imaging, radiotherapy planning]
+    departments: [radiology, emergency, radiation oncology, diagnostic centre]
+    cpv_codes: ["33115100", "33115200", "33115000"]
+    keywords:
+      en: [computed tomography, CT scanner, CT system, spectral CT]
+      fi: [tietokonetomografia, tietokonetomografialaite, TT-laite, TT-simulaattori]
+      sv: [datortomografi, DT-system, CT-system]
+      de: [Computertomograph, Computertomographie, CT-Gerät]
+      da: [CT-scanner]
+      nl: [CT-scanner]
+      fr: [scanner, tomodensitomètre]
+      pl: [tomograf komputerowy]
+    spec_heavy: true
+  - line_id: philips-mri
+    name: MRI systems (1.5T and 3T, BlueSeal)
+    product_class: imaging_mri
+    models: [MR 1.5T, MR 3T, BlueSeal]
+    key_specs:
+      - 1.5T and 3T field strengths
+      - BlueSeal sealed magnet with 7 liters of helium
+      - helium-free MR operations
+    use_cases: [diagnostic MR exams, cardiac MRI, pediatric MRI]
+    departments: [radiology, MR department, neuroradiology]
+    cpv_codes: ["33113100", "33113000", "33111610"]
+    keywords:
+      en: [magnetic resonance, MRI, MR scanner, MR system]
+      fi: [magneettikuvauslaite, magneettikuvauslaitteisto, magneettikuvaus]
+      sv: [magnetkamera, MR-kamera, magnetresonans]
+      de: [Magnetresonanztomograph, MRT, Kernspintomograph]
+      da: [MR-skanner]
+      nl: [MRI-scanner, magnetischeresonantiescanner]
+      fr: [IRM, imagerie par résonance magnétique]
+      pl: [rezonans magnetyczny]
+    spec_heavy: true
+  - line_id: philips-monitoring
+    name: Patient monitoring (IntelliVue, PIC iX)
+    product_class: patient_monitor
+    models: [IntelliVue Patient Monitoring 6000 Series, IntelliVue MX monitors, PIC iX central station]
+    key_specs:
+      - bedside and transport monitoring
+      - central station surveillance (PIC iX)
+      - fetal and maternal monitors
+    use_cases: [bedside monitoring, central station monitoring, intra-hospital transport, monitoring during MRI]
+    departments: [intensive care, operating room, anaesthesia, emergency, step-down unit, general ward]
+    cpv_codes: ["33195100", "33195000"]
+    keywords:
+      en: [patient monitor, patient monitoring, vital signs monitor, central station]
+      fi: [potilasmonitori, potilasmonitorit, potilasvalvontalaite, potilasvalvonta, valvontamonitori]
+      sv: [patientövervakning, patientmonitor]
+      de: [Patientenmonitor, Patientenüberwachung, Überwachungsmonitor]
+      da: [patientmonitor, patientovervågning]
+      "no": [pasientmonitor, pasientovervåking]
+      nl: [patiëntmonitor, patiëntbewaking]
+      pl: [kardiomonitor, monitor pacjenta]
+    spec_heavy: true
+  - line_id: philips-ultrasound
+    name: Ultrasound systems
+    product_class: ultrasound
+    models: [Flash 5100 POC, Compact Ultrasound System 5000 Series]
+    key_specs:
+      - compact vertical design for point of care
+      - xMatrix transducer technology
+    use_cases: [point of care imaging, echocardiography, obstetrics and gynecology imaging, general imaging]
+    departments: [cardiology, emergency, obstetrics and gynecology, radiology, point of care]
+    cpv_codes: ["33112000", "33112100", "33112200"]
+    keywords:
+      en: [ultrasound, ultrasonography, echocardiography]
+      fi: [ultraäänilaite, ultraääni, sydänultraääni]
+      sv: [ultraljud, ultraljudsapparat]
+      de: [Ultraschall, Ultraschallgerät, Sonographie]
+      da: [ultralyd]
+      "no": [ultralyd]
+      nl: [echografie, echoapparaat]
+      fr: [échographe, échographie]
+      pl: [aparat USG, ultrasonograf]
+    spec_heavy: true
+countries_served: [FI, BE, PL, ES, IT]
+sources:
+  - https://www.philips.co.uk/healthcare/solutions/image-guided-therapy
+  - https://www.philips.co.uk/healthcare/solutions/computed-tomography
+  - https://www.philips.co.uk/healthcare/solutions/magnetic-resonance
+  - https://www.philips.co.uk/healthcare/solutions/patient-monitoring
+  - https://www.philips.co.uk/healthcare/solutions/ultrasound
+known_wins:
+- notice_ref: ted:FI:539794-2026
+  url: https://ted.europa.eu/en/notice/-/detail/539794-2026
+  buyer: HUS-yhtymä
+  date: '2026-08-04'
+  title: Suomi – Tietokonetomografialaitteet – Angiografialaitteistot (1+3 kpl) HUS Sydän- ja keuhkokeskukseen vuosille 2026-2030
+- notice_ref: ted:FI:559310-2026
+  url: https://ted.europa.eu/en/notice/-/detail/559310-2026
+  buyer: Kymenlaakson hyvinvointialueen tuki- ja kiinteistöpalvelut Oy
+  date: '2026-08-12'
+  title: Suomi – Lääketieteelliset laitteet – Kardiologinen angiografialaite
+- notice_ref: ted:FI:564133-2026
+  url: https://ted.europa.eu/en/notice/-/detail/564133-2026
+  buyer: Päijät-Hämeen hyvinvointialue
+  date: '2026-08-14'
+  title: 'Suomi – Lääketieteelliset laitteet – Jälki-ilmoitus: Koronaariangiografialaitteisto'
+- notice_ref: ted:FI:570790-2026
+  url: https://ted.europa.eu/en/notice/-/detail/570790-2026
+  buyer: Sansia Oy
+  date: '2026-08-18'
+  title: Suomi – Erilaiset lääkintälaitteet ja -tuotteet – Potilasvalvontalaite MRI, Pohjois-Savon hyvinvointialue
+- notice_ref: ted:FI:694194-2026
+  url: https://ted.europa.eu/en/notice/-/detail/694194-2026
+  buyer: HUS-yhtymä
+  date: '2026-10-08'
+  title: Suomi – Tietokonetomografialaitteet – Tietokonetomografialaitteet (1+4 kpl) HUS Diagnostiikkakeskukseen vuosille 2026-2028
+- notice_ref: ted:FI:793937-2026
+  url: https://ted.europa.eu/en/notice/-/detail/793937-2026
+  buyer: Etelä-Savon hyvinvointialue
+  date: '2026-11-16'
+  title: 'Suomi – Monitorit – Jälki-ilmoitus: potilasmonitorien suorahankinta Mikkelin keskussairaalan teho- ja valvontaosastolle'
+- notice_ref: ted:BE:601628-2026
+  url: https://ted.europa.eu/en/notice/-/detail/601628-2026
+  buyer: AZ Sint-Jan Brugge AV
+  date: '2026-09-01'
+  title: België – Magnetischeresonantiescanners – Levering, plaatsing, indienststelling en opleiding in het kader van de upgrade en update van het MRI-systeem Ingenia Elition X 3T
+- notice_ref: ted:BE:750609-2026
+  url: https://ted.europa.eu/en/notice/-/detail/750609-2026
+  buyer: AZ Sint-Jan Brugge AV
+  date: '2026-10-29'
+  title: België – Röntgenapparatuur – Levering, indienststelling, opleiding en onderhoud van een hybride röntgenzaal voor de dienst Cathlab met verplicht plaatsbezoek

@@ -1,3 +1,7 @@
+import pytest
+
+pytestmark = pytest.mark.pure
+
 from backcast.db.store import connect, delete_part, read_rows, write_table
 from backcast.models import Buyer
 
