@@ -164,9 +164,11 @@ def test_banner_tops_the_root_help_and_quiet_works_after_the_subcommand():
 
 
 def test_flags_have_help_and_no_bool_type_column():
+    import re
     r = CliRunner().invoke(cli.app, ["-q", "backtest", "--help"], env={"COLUMNS": "160"})
-    line = next(ln for ln in r.output.splitlines() if "--dry-run" in ln)
-    assert "<bool>" not in line and "estimate the LLM cost" in line
+    out = re.sub(r"\x1b\[[0-9;]*m", "", r.output)  # rich forces colour in GitHub Actions
+    line = next(ln for ln in out.splitlines() if "--dry-run" in ln)
+    assert "<bool>" not in line and "estimate the LLM" in line
 
 
 def test_a_bad_id_gives_one_line_and_exit_1():

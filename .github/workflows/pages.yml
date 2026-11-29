@@ -25,7 +25,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p ui/dist/video
-          cp site/video/index.html ui/dist/video/index.html 2>/dev/null || true
+          cp -r site/video/. ui/dist/video/
           gh release download --repo "$GITHUB_REPOSITORY" --pattern 'backcast.mp4' --dir ui/dist/video || echo "no release video yet"
           gh release download --repo "$GITHUB_REPOSITORY" --pattern 'backcast.srt' --dir ui/dist/video || true
           gh release download --repo "$GITHUB_REPOSITORY" --pattern 'deck.pdf' --dir ui/dist || true
