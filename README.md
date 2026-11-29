@@ -25,6 +25,21 @@ Backcast finds what a public buyer will buy before the tender is published. The 
 
 A signal is a dated public event with a URL and an exact quote. A playbook is a readable YAML rule: a trigger, a link to a buyer, a time window and the expected item. Lead time is the number of days from the signal public date to the tender.
 
+## How the engine works
+
+1. Sources and prefilter. Backcast reads the dataset, older TED notices, research.fi grants, CORDIS projects, OpenAlex methods sections, council minutes and public floor plans. Deterministic filters (CPV code, buyer type, keyword lists in every dataset language) let under 5% of candidate items reach an LLM.
+2. Extraction. Claude Haiku reads only that shortlist, with structured output that pydantic checks and a cache, so a rerun costs nothing.
+3. Tender detective. It starts from a real tender and searches 36 months back. Deterministic features rank the candidates, and a Claude Sonnet judge accepts or rejects each one with a reason and an exact quote.
+4. Playbook factory. It mines patterns from training chains and also proposes new angles. A playbook is YAML. Its trigger makes no LLM call and uses a small safe expression language.
+5. Backtest gate. Weekly as-of dates replay tenders the factory never saw, with all TED notices of the same buyers as the hit universe. A playbook goes live only with 5 distinct tenders from 3 buyers, precision of at least 0.10, a median lead of 180 days, a win over B1 prior information notices and B2 contract clock, both test folds, and precision of at least 1.2 times the base rate.
+6. Signal desk and MCP. Each week the live playbooks run on new data. Each prediction is matched to a product line of a supplier, at most 20 cards a week, each with a brief. An MCP server gives Viran's Claude 12 tools to list, run and backtest playbooks and to explain each signal.
+
+### Why this design
+
+- No black box. Every flag is a readable rule plus a dated, quoted public source.
+- Deterministic first. Filters, links, triggers and scores are code and YAML. LLMs only extract, judge and propose, so the same input gives the same output, at USD 0.04 per hit.
+- The machine finds new angles by itself, and the gate rejects every angle that does not beat the official early notices and chance.
+
 ## Architecture
 
 ```mermaid
