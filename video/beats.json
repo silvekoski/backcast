@@ -1,0 +1,454 @@
+{
+ "about": "Source of the video script. Edit this file, not script.json. `npm run bind` fills each {{placeholder}} from the export files and writes script.json (the rows the template reads) and script.draft.md (the text for the plain-English pass). Spec 15.3: 8 parts, one clip per scene, every number from a repo file. Set frozen to true only after the Deft pass: the voice step refuses a script that is not frozen.",
+ "frozen": false,
+ "data": {
+  "backtest": "../ui/public/data/backtest.json",
+  "cases": "../ui/public/data/cases.json",
+  "config": "../config.yaml"
+ },
+ "values": {
+  "turku_award_month": {
+   "file": "cases",
+   "path": "[case_id=turku-microscope].events[kind=award].date|min",
+   "say": "month_year"
+  },
+  "turku_years": {
+   "file": "cases",
+   "between": [
+    "[case_id=turku-microscope].events[kind=tender].date|min",
+    "[case_id=turku-microscope].events[kind=award].date|min"
+   ],
+   "say": "years"
+  },
+  "call_to_start_days": {
+   "value": "77",
+   "src": "docs/SPEC.md 1.2",
+   "confirm": "No repo file has this number yet. Add its public source, then delete this note."
+  },
+  "single_bid_share": {
+   "value": "one in four",
+   "src": "docs/SPEC.md 1.2",
+   "confirm": "No repo file has this number yet. Add its public source, then delete this note."
+  },
+  "noodi_announce_month": {
+   "file": "cases",
+   "path": "[case_id=noodi].events[kind=press].date|min",
+   "say": "month_year"
+  },
+  "noodi_gap_months": {
+   "file": "cases",
+   "between": [
+    "[case_id=noodi].events[kind=press].date|min",
+    "[case_id=noodi].events[kind=tender].date|min"
+   ],
+   "say": "months"
+  },
+  "hits": {
+   "file": "backtest",
+   "path": "overall.hits",
+   "say": "int"
+  },
+  "precision": {
+   "file": "backtest",
+   "path": "overall.precision",
+   "say": "pct"
+  },
+  "median_lead_days": {
+   "file": "backtest",
+   "path": "overall.median_lead_days",
+   "say": "int"
+  },
+  "b1_median_days": {
+   "file": "backtest",
+   "path": "baselines[baseline=B1].median_lead_days",
+   "say": "int"
+  },
+  "b2_median_days": {
+   "file": "backtest",
+   "path": "baselines[baseline=B2].median_lead_days",
+   "say": "int"
+  },
+  "llm_cost_total": {
+   "file": "backtest",
+   "path": "llm_cost_total_usd",
+   "say": "usd"
+  },
+  "cost_per_hit": {
+   "file": "backtest",
+   "path": "cost_per_hit_usd",
+   "say": "usd"
+  },
+  "n_live": {
+   "file": "backtest",
+   "path": "n_live",
+   "say": "int"
+  },
+  "desk_cap": {
+   "file": "config",
+   "path": "desk.cap_per_supplier_week",
+   "say": "int"
+  }
+ },
+ "beats": [
+  {
+   "part": 0,
+   "id": "s00",
+   "seconds": 2.5,
+   "enter": "logo",
+   "enterVolume": 0.4,
+   "show": "Intro card: brand/backcast.svg.",
+   "src": []
+  },
+  {
+   "part": 1,
+   "id": "s01",
+   "text": "In {{turku_award_month}}, the University of Turku gave a microscope upgrade directly to one supplier. There was no open competition.",
+   "show": "The TED notice 318596-2026 (VEAT) in the Cases page, Turku case.",
+   "src": [
+    "ui/public/data/cases.json (turku-microscope)"
+   ]
+  },
+  {
+   "part": 1,
+   "id": "s02",
+   "text": "The microscope came from an EU tender about {{turku_years}} years earlier. When a tender is public, the race is often over.",
+   "show": "The 2016 contract notice next to the 2026 VEAT on a timeline.",
+   "src": [
+    "ui/public/data/cases.json (turku-microscope)"
+   ]
+  },
+  {
+   "part": 1,
+   "id": "s03",
+   "text": "From the call for tenders to the contract start, the median time is {{call_to_start_days}} days. And {{single_bid_share}} EU contracts gets a single bid.",
+   "show": "Two numbers on cards.",
+   "src": [
+    "docs/SPEC.md 1.2 (public source to confirm)"
+   ],
+   "sfx": [
+    {
+     "word": "{{call_to_start_days}}",
+     "sound": "ping",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "part": 2,
+   "id": "s04",
+   "text": "The buyer writes the specification months earlier, often with the first supplier who talks to them.",
+   "show": "A tender document with its specification section.",
+   "src": [
+    "docs/SPEC.md 1.2"
+   ]
+  },
+  {
+   "part": 2,
+   "id": "s05",
+   "text": "Viran helps companies win public contracts in three steps: Collect, Match and Qualify. Backcast adds a step before them. Anticipate.",
+   "show": "The four steps on a rail, Anticipate lights up first.",
+   "src": [
+    "docs/SPEC.md 1.1"
+   ],
+   "sfx": [
+    {
+     "word": "Anticipate",
+     "sound": "pop"
+    }
+   ]
+  },
+  {
+   "part": 2,
+   "id": "s06",
+   "text": "We did not find one signal. We built a machine that finds and proves signals.",
+   "show": "The pitch line, word by word.",
+   "src": [
+    "docs/SPEC.md 1.5",
+    "engine/backcast/models.py ExportMeta.pitch"
+   ],
+   "sfx": [
+    {
+     "word": "built",
+     "sound": "hit",
+     "volume": 0.35
+    }
+   ]
+  },
+  {
+   "part": 3,
+   "id": "s07",
+   "text": "Everything runs from one command line, and every step leaves a trace.",
+   "show": "Tape term-banner: backcast --version with the ASCII logo.",
+   "src": [
+    "video/tapes/banner.tape"
+   ],
+   "sfx": [
+    {
+     "at": 0,
+     "sound": "type"
+    }
+   ]
+  },
+  {
+   "part": 3,
+   "id": "s08",
+   "text": "The tender detective starts from a real tender, here biosafety cabinets for Noodi in Tampere. It searches back in time for the first public signal.",
+   "show": "Tape term-detect: backcast detect --tender ted:FI:340043-2026.",
+   "src": [
+    "cases/noodi.yaml (ted:FI:340043-2026)",
+    "video/tapes/detect.tape"
+   ],
+   "sfx": [
+    {
+     "at": 0,
+     "sound": "type"
+    }
+   ]
+  },
+  {
+   "part": 3,
+   "id": "s09",
+   "text": "The playbook factory turns these chains into rules. A dry run shows the cost before any model call.",
+   "show": "Tape term-factory: backcast factory run --dry-run with the cost estimate.",
+   "src": [
+    "video/tapes/factory.tape"
+   ],
+   "sfx": [
+    {
+     "at": 0,
+     "sound": "type"
+    }
+   ]
+  },
+  {
+   "part": 3,
+   "id": "s10",
+   "text": "The backtest checks each rule on tenders it did not learn from. Only rules that beat the baselines go live.",
+   "show": "Tape term-backtest: the results table.",
+   "src": [
+    "video/tapes/backtest.tape",
+    "ui/public/data/backtest.json"
+   ],
+   "sfx": [
+    {
+     "at": 0,
+     "sound": "type"
+    }
+   ]
+  },
+  {
+   "part": 4,
+   "id": "s11",
+   "text": "Here is the proof. Tampere University announced the building in {{noodi_announce_month}}. The first equipment tender for Noodi came {{noodi_gap_months}} months later.",
+   "show": "Take R7-cases: the Noodi replay on the Cases page.",
+   "src": [
+    "ui/public/data/cases.json (noodi)"
+   ]
+  },
+  {
+   "part": 4,
+   "id": "s12",
+   "text": "The time slider replays each public signal on its real date, with the link and the exact quote.",
+   "show": "Take R7-cases: the slider moves, the events appear.",
+   "src": [
+    "ui/public/data/cases.json (noodi)"
+   ]
+  },
+  {
+   "part": 4,
+   "id": "s13",
+   "text": "Each rule is a playbook a person can read: a trigger, a time window, the expected purchase, and the checks it passed.",
+   "show": "Takes R3-playbooks and R3b-playbook: the list, then the YAML, the note and the gate checks.",
+   "src": [
+    "ui/public/data/playbooks.json"
+   ]
+  },
+  {
+   "part": 4,
+   "id": "s14",
+   "text": "In the test period, Backcast saw {{hits}} tenders before publication, at {{precision}} precision, with a median lead time of {{median_lead_days}} days.",
+   "show": "Take R4-backtest: the KPI tiles.",
+   "src": [
+    "ui/public/data/backtest.json (overall)"
+   ],
+   "sfx": [
+    {
+     "word": "{{hits}}",
+     "sound": "ping",
+     "volume": 0.25
+    },
+    {
+     "word": "{{median_lead_days}}",
+     "sound": "ping",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "part": 4,
+   "id": "s15",
+   "text": "The prior information notices give a median of {{b1_median_days}} days. The contract clock gives {{b2_median_days}} days.",
+   "show": "Take R4-backtest: the baseline table and the lead time chart with lines at 180 and 365 days.",
+   "src": [
+    "ui/public/data/backtest.json (baselines B1, B2)"
+   ]
+  },
+  {
+   "part": 4,
+   "id": "s16",
+   "text": "The funnel shows each step and its cost: {{llm_cost_total}} for the full run, and {{cost_per_hit}} for each hit.",
+   "show": "Take R5-funnel: the funnel chart and the cost per stage. Tape term-budget for the spend.",
+   "src": [
+    "ui/public/data/backtest.json (llm_cost_total_usd, cost_per_hit_usd)",
+    "ui/public/data/funnel.json"
+   ],
+   "sfx": [
+    {
+     "word": "{{cost_per_hit}}",
+     "sound": "ping",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "part": 5,
+   "id": "s17",
+   "text": "A new building is a strong signal. Every new room needs new equipment.",
+   "show": "Take R9-twin-replay: the twin from above, the time slider.",
+   "src": [
+    "ui/public/data/buildings/"
+   ]
+  },
+  {
+   "part": 5,
+   "id": "s18",
+   "text": "Backcast reads the floor plan and builds a 3D model. Each room gets the purchases that similar rooms needed in past tenders.",
+   "show": "Take R9-twin-replay: rooms light up when their signals arrive.",
+   "src": [
+    "ui/public/data/buildings/",
+    "engine/backcast/cascade/room_purchase_map.json"
+   ]
+  },
+  {
+   "part": 5,
+   "id": "s19",
+   "text": "Click a room to see its evidence: the tender, the date and the quote from the source.",
+   "show": "Take R10-twin-room: a room click opens the evidence panel.",
+   "src": [
+    "ui/public/data/buildings/"
+   ],
+   "sfx": [
+    {
+     "word": "Click",
+     "sound": "click"
+    }
+   ]
+  },
+  {
+   "part": 5,
+   "id": "s20",
+   "text": "Or walk through the building, and see which rooms still wait for their equipment.",
+   "show": "Take R11-twin-walk: the walk-through.",
+   "src": [
+    "ui/public/data/buildings/"
+   ]
+  },
+  {
+   "part": 6,
+   "id": "s21",
+   "text": "For a supplier, Backcast makes a short weekly list: at most {{desk_cap}} signals, each matched to a real product line.",
+   "show": "Take R1-signals: the queue for one supplier and week.",
+   "src": [
+    "config.yaml (desk.cap_per_supplier_week)",
+    "ui/public/data/cards.json"
+   ]
+  },
+  {
+   "part": 6,
+   "id": "s22",
+   "text": "The brief tells the sales team who to contact, what the buyer paid before, what is installed, and what to say.",
+   "show": "Take R2-signal: the signal detail with its chain and brief.",
+   "src": [
+    "ui/public/data/cards.json"
+   ]
+  },
+  {
+   "part": 7,
+   "id": "s23",
+   "text": "Viran's own Claude can run all of this, because Backcast is also an MCP server.",
+   "show": "Tape term-mcp: Claude Code starts with the backcast server.",
+   "src": [
+    "video/tapes/mcp.tape"
+   ],
+   "sfx": [
+    {
+     "at": 0,
+     "sound": "type"
+    }
+   ]
+  },
+  {
+   "part": 7,
+   "id": "s24",
+   "text": "Claude lists the playbooks, explains a signal with its sources, and runs a playbook. Each tool call is on screen.",
+   "show": "Tape term-mcp: list_playbooks, explain_signal, run_playbook.",
+   "src": [
+    "video/tapes/mcp.tape"
+   ]
+  },
+  {
+   "part": 8,
+   "id": "s25",
+   "text": "{{n_live}} live playbooks. {{hits}} tenders seen before they were published. A median lead time of {{median_lead_days}} days.",
+   "show": "Three numbers on cards. Takes R8-about at the end.",
+   "src": [
+    "ui/public/data/backtest.json (n_live, overall)"
+   ],
+   "sfx": [
+    {
+     "word": "{{n_live}}",
+     "sound": "ping",
+     "volume": 0.25
+    },
+    {
+     "word": "{{hits}}",
+     "sound": "ping",
+     "volume": 0.25
+    },
+    {
+     "word": "{{median_lead_days}}",
+     "sound": "ping",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "part": 8,
+   "id": "s26",
+   "text": "We did not find one signal. We built a machine that finds and proves signals.",
+   "show": "The pitch line.",
+   "src": [
+    "docs/SPEC.md 1.5"
+   ],
+   "sfx": [
+    {
+     "word": "built",
+     "sound": "hit",
+     "volume": 0.35
+    }
+   ]
+  },
+  {
+   "part": 8,
+   "id": "s27",
+   "text": "Backcast. The code and the demo are open on GitHub.",
+   "hold": 60,
+   "enter": "logo",
+   "enterVolume": 0.5,
+   "show": "End card: the SVG logo, the demo and repo addresses.",
+   "src": [
+    "video/video.config.json (url, repo)"
+   ]
+  }
+ ]
+}

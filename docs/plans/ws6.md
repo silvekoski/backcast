@@ -29,3 +29,35 @@
 - Every known win notice_ref exists in hf_notices or in the TED API.
 - product_match ranks the right line for 6 hand-written cases.
 - LLM spend stays under USD 0.5.
+
+# ws6 part 2: signal desk and briefs
+
+## Inputs
+
+- Tables `signals`, `buyers`, `notices`, `installed_base`. Playbooks in `playbooks/live`, else `playbooks/candidate`.
+- Contract clock windows from `backtest/baselines.py`. Roadmap events from `cases/fi-roadmap.yaml`.
+- Supplier profiles through `adapters/supplier_store.py`.
+
+## Outputs
+
+- `desk/engine.py`: deterministic playbook runner and seed playbooks (used only when no playbook file exists).
+- `desk/roadmap.py`: forward predictions for 2026 and 2027 from the FIRI roadmap.
+- `desk/run.py`: `desk_run`, `get_signals`, `get_brief`, `write_cards_export`.
+- `brief/build.py`: contacts, price intel, installed base, pitch (cheap tier), bid notes.
+- `adapters/*.py`: ContractEndSource, GrantSource, OrgMapper, PriceAdvisor (SupplierProfileStore exists).
+- Table parts `predictions/desk` and `funnel_runs/desk`. Files `data/desk/cards.json`, `ui/public/data/cards.json`, `ui/public/data/suppliers.json`.
+
+## Steps
+
+1. Run playbooks on the signals of the latest ISO week (as of the last day of that week).
+2. Match each prediction to the product lines of each supplier.
+3. Rank, dedupe, review (rules first, then the cheap tier), cap at 20.
+4. Write briefs for the cards that pass the cap.
+5. Write the funnel and the exports.
+
+## Checks
+
+- Unit tests for the rule evaluator, the safe expression parser, ranking, dedupe and cap.
+- No card uses a signal with a public date after the as-of date.
+- No contact comes from a notice.
+- Desk LLM spend stays under USD 1.5.

@@ -1,0 +1,32 @@
+# ws5 part 2 decisions (3D twin page)
+
+1. **Plain three.js, no React Three Fiber.** The engine is one class in `ui/src/twin/engine.ts`. It imports `three/webgpu`. `WebGPURenderer` uses WebGPU when the browser has it and WebGL 2 otherwise. The twin chunk loads only on the Buildings page (768 kB, 216 kB gzip).
+2. **One canvas texture per floor.** Each floor canvas holds the paper, the room tints by state and the soft wall shadow. It also holds the item contact shadows, the ink and the room names. It is repainted only when a room state, the hover or the selection changes. The check `stats().floorTextures === floors` passes.
+3. **Shadows are baked.** The wall shadow is the walls layer in black, blurred and offset toward the bottom left (the Stoa sheet-painter method). The sun light comes from the top right to match. A blurred square under the stack is the ground shadow. No shadow map is used, so the view stays light on laptops.
+4. **Walls from the walls layer.** The walls image is sampled at one cell per 2 pixels. A cell with alpha above 100 is a wall. Runs per row merge down into boxes, and one `InstancedMesh` per floor draws them (2,690 boxes for the three Noodi floors). The same cell grid is the collision map in walk mode.
+5. **Scale.** The plans have no scale (`meters_per_unit` is null). The twin uses 0.2 m per pixel, which makes the 7.2 m column grid about 36 px. It uses `meters_per_unit` when the export has it. Floors of different image sizes are centered on one another.
+6. **Floors.** One floor shows with the floors under it at their real elevations. "All" spreads the floors apart (16% of the plan size per floor) so a 3D view shows each one. The start floor is the one with the most published tenders (floor 1 for Noodi).
+7. **Camera.** `OrbitControls` with `zoomToCursor`. From above, the polar angle is locked at zero and a left drag pans. In 3D a left drag orbits and a right drag pans. A room panel shifts the projection with `setViewOffset`, so the scene centers in the free part of the view.
+8. **Hit test.** On each frame the engine projects four plan points around the view target, solves the plan-to-screen homography and inverts it (Stoa studio method). The pointer maps to a plan point, and the smallest room that holds it wins. The check maps two room centroids back to the same rooms.
+9. **Items.** Each item class has a recipe of boxes, cylinders and tori. The recipes cover the lab equipment, the microscopes, the instruments, the RF chamber and the cleanroom. They also cover benches, office furniture, IT racks, AV screens and the medical classes. The class `other` is a crate. Items show at 4 times real size in the overview and 1.25 times in walk mode, so they read from above.
+10. **States.** Predicted is a transparent lavender ghost. Signal public is a faint body with blue edges. Tender published is solid with a pulsing blue accent and a halo on the floor. Awarded is solid with a green accent and an HTML label with the winner. An item with no date at all counts as predicted from the start.
+11. **Replay range.** From the first dated fact (events and item dates) to the last one. The default date is the end of the range. With `autoplay=1` the date starts at the start of the range.
+12. **Evidence.** The panel joins item `signal_ids` with `chains.json` and `cards.json`. The Noodi items cite `constr-*` signals that are in neither file, so the panel shows the ids and the dated, linked events from `events.json`. Events after the slider date are faded. A contract request asks for quotes in the twin export.
+13. **WebGPU device loss.** Headless Chromium 157 on SwiftShader destroys a WebGPU device a few frames after it starts, even for a bare clear pass. The engine then rebuilds on WebGL 2. In that same headless run Chromium also refuses WebGL afterwards, so the page shows a clear error. For recordings, run headless Chromium without `--enable-unsafe-webgpu`. Then it uses WebGL 2 directly.
+14. **Headless speed.** The WebGL 2 path on SwiftShader renders at about 4 frames per second. For smooth takes, drive time with Playwright `page.clock` and take one screenshot per step. Everything in the twin runs on `performance.now()` and `requestAnimationFrame`.
+15. **Scripting.** URL: `#/buildings?b=<id>&mode=replay|room|walk|photo&t=YYYY-MM-DD&room=<room_id>&floor=all|1|2|3&autoplay=1&renderer=webgl`. `window.__twin` has `ready`, `backend`, `setDate`, `setMode`, `setFloor`, `setView("top"|"orbit")`, `flyTo`, `openRoom(roomId, tab)`, `playReplay(seconds)`, `walk(keyCodes, ms)`, `look(yaw, pitch)`, `roomAtScreen`, `screenOfRoom` and `stats()`. `floor` and the extra calls are additions to the brief, for the deck and the video.
+16. **Building id.** `?b=`, then the route segment, then `meta.json` `default_building`, then the first id in `buildings/index.json`. `ui/public/data/buildings/index.json` is new: `["tuni-sahkotalo-noodi"]`.
+
+## Copied code (for CREDITS.md)
+
+- `ui/src/twin/homography.ts`: copied from `refs/junction-2026/stoa-desk-studio/src/app/hud/homography.ts`. MIT License, Copyright (c) 2026 Pixel Point. Only the `Point` import changed.
+- Methods taken without copied code:
+  - the tinted layer and the offset blurred wall shadow (`stoa-desk/src/features/desk/sheet-painter.ts`, MIT),
+  - the smallest-room hit rule (`stoa-desk-studio`, MIT),
+  - walk input, the interact key, the minimap and the controls overlay (`yard-simulation`). No yard-simulation code or asset is in the app.
+- No 3D assets: every item is procedural.
+
+## Issues for the lead
+
+- **App.tsx crash on navigation.** `useEffect(() => window.scrollTo(0, 0), [path])` returns a Promise in Chromium 157 (`window.scrollTo` now returns a Promise). React calls the Promise as a cleanup on the next route change and throws "destroy is not a function". In dev it fails on the first render (StrictMode). Fix: `useEffect(() => { window.scrollTo(0, 0); }, [path]);`. I did not edit App.tsx because it is not in my brief.
+- The ws7 smoke test opens each route in a new page, so it does not see this crash.

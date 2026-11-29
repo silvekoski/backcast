@@ -34,3 +34,16 @@ Reason: the user is not available to sign in, and creating an account would need
 
 ## D9. Cheap tier without reasoning tokens
 The cheap and vision tiers send `reasoning: {"enabled": false}`. One extraction call then uses about 40 output tokens instead of 500 to 1,500.
+
+## Workstream decisions
+Each workstream records its own decisions in `docs/decisions/<ws>.md`: ws1 (data), ws2 (sources and detective), ws3 (papers), ws4 (factory and backtest), ws5 (blueprints and twin), ws6 (desk and briefs), ws7 (interfaces), ws8 (cases and QA), ws9 (brand and copy), ws10 (video), ws11 (deck and cover).
+
+## D10. Cover upload on the PromptHack website
+No agent-browser session or profile on this machine holds a PromptHack sign-in (a new session goes to the sign-in page). The PromptHack MCP server sets every text field and the links. The cover photo can only go up on the website, so it stays as one manual step for the user: upload `submission/cover.png` at the edit page.
+
+## D11. Source of the two hook facts
+"77 days" and "1 in 4" come from the Viran challenge brief, with its own data note (TED calls and awards, Dec 2025 to Nov 2026). The exact text is in `docs/sources/viran-brief.md`. Every material that uses them cites "Viran challenge brief".
+Reason: the dataset bid counts for TED lots look unreliable (median 1 bid per lot), so we do not recompute the share ourselves.
+
+## D12. What the materials lead with
+The judges' notes say: "We don't judge dashboards or tooling." The video, the deck and the description lead with the new angles, the dated proof (signal public on date X, tender on date Y) and the readable playbooks. The UI appears as the place where that proof is visible, not as the product.

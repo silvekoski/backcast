@@ -1,0 +1,547 @@
+import { Camera01, CursorClick01, HelpCircle, PauseCircle, PlayCircle, User01 } from "@untitledui/icons";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Spinner } from "@/components/ui/spinner";
+import { dataUrl } from "@/lib/data";
+import { date as fmtDate, human } from "@/lib/format";
+import { asset, cn } from "@/lib";
+import type { ChainExport, SignalCard, Signal, SupplierProfile, TwinBuilding, TwinEvent, TwinItem, TwinRoom } from "@/types/backcast";
+import { C, STATE_COLOR, TwinEngine, type FloorSel } from "./engine";
+import { FactsPanel, StateBadge, type FactsTab } from "./FactsPanel";
+import { dateRange, dayToMs, itemState, msToDay, RANK, roomState, type ItemState } from "./model";
+
+export type Mode = "replay" | "room" | "walk" | "photo";
+const MODES: { id: Mode; label: string; icon: typeof User01 }[] = [
+  { id: "replay", label: "Replay", icon: PlayCircle },
+  { id: "room", label: "Room", icon: CursorClick01 },
+  { id: "walk", label: "Walk", icon: User01 },
+  { id: "photo", label: "Photo", icon: Camera01 },
+];
+
+export interface TwinParams {
+  mode?: Mode;
+  t?: string;
+  room?: string;
+  autoplay?: boolean;
+  webgl?: boolean;
+  floor?: FloorSel;
+}
+
+export interface TwinApi {
+  ready: boolean;
+  backend: string;
+  setDate(d: string): void;
+  setMode(m: Mode): void;
+  setFloor(f: FloorSel): void;
+  setView(v: "top" | "orbit"): void;
+  flyTo(roomId: string): Promise<void>;
+  openRoom(roomId: string, tab?: FactsTab): Promise<void>;
+  playReplay(seconds?: number): Promise<void>;
+  walk(keys: string[], ms: number): Promise<void>;
+  look(yaw: number, pitch?: number): void;
+  roomAtScreen(x: number, y: number): string | null;
+  screenOfRoom(roomId: string): { x: number; y: number } | null;
+  stats(): Record<string, unknown>;
+}
+
+declare global {
+  interface Window {
+    __twin?: TwinApi;
+  }
+}
+
+const KIND_COLOR: Record<string, string> = { award: C.good, tender: C.primary, signal: "#8f88cc", construction: C.muted, prior_info: "#8f88cc" };
+
+interface Props {
+  building: TwinBuilding;
+  items: TwinItem[];
+  events: TwinEvent[];
+  chains: ChainExport[];
+  cards: SignalCard[];
+  suppliers: SupplierProfile[];
+  params: TwinParams;
+}
+
+export function Twin({ building, items, events, chains, cards, suppliers, params }: Props) {
+  const hostRef = useRef<HTMLDivElement>(null);
+  const labelsRef = useRef<HTMLDivElement>(null);
+  const tipRef = useRef<HTMLDivElement>(null);
+  const miniRef = useRef<HTMLCanvasElement>(null);
+  const engineRef = useRef<TwinEngine | null>(null);
+  const [range] = useState(() => dateRange(items, events));
+  const [day, setDay] = useState(() => (params.t && /^\d{4}-\d{2}-\d{2}$/.test(params.t) ? params.t : params.autoplay ? range[0] : range[1]));
+  const [mode, setModeState] = useState<Mode>(params.mode ?? "replay");
+  const [view, setView] = useState<"top" | "orbit">("top");
+  const [floor, setFloor] = useState<FloorSel>(() => {
+    const r = building.rooms.find((x) => x.room_id === params.room);
+    if (r) return r.floor;
+    if (params.floor === "all" || building.floors.some((f) => f.floor === params.floor)) return params.floor!;
+    // Start on the floor with the most published tenders.
+    const count = new Map<number, number>();
+    for (const i of items) {
+      const f = building.rooms.find((x) => x.room_id === i.room_id)?.floor;
+      if (f != null && i.timeline.tender_published) count.set(f, (count.get(f) ?? 0) + 1);
+    }
+    return [...count].sort((a, b) => b[1] - a[1])[0]?.[0] ?? building.floors[0]?.floor ?? 1;
+  });
+  const [selected, setSelected] = useState<{ roomId: string; itemId?: string; tab: FactsTab } | null>(null);
+  const [hover, setHover] = useState<TwinRoom | null>(null);
+  const [status, setStatus] = useState<{ ready: boolean; backend?: string; error?: string }>({ ready: false });
+  const [help, setHelp] = useState(false);
+  const [locked, setLocked] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  const [webgl, setWebgl] = useState(!!params.webgl);
+  const prevMode = useRef<Mode>("replay");
+  const play = useRef<{ stop: boolean } | null>(null);
+
+  const byRoom = useMemo(() => {
+    const m = new Map<string, TwinItem[]>();
+    for (const i of items) m.set(i.room_id, [...(m.get(i.room_id) ?? []), i]);
+    return m;
+  }, [items]);
+  const signals = useMemo(() => {
+    const m = new Map<string, Signal>();
+    for (const c of chains) for (const s of c.signals) m.set(s.signal_id, s);
+    for (const c of cards) for (const s of c.signals ?? []) m.set(s.signal_id, s);
+    return m;
+  }, [chains, cards]);
+  const rState = useCallback((id: string): ItemState => roomState(byRoom.get(id) ?? [], day), [byRoom, day]);
+
+  const openRoom = useCallback((room: TwinRoom, itemId?: string, tab: FactsTab = "items") => {
+    setSelected({ roomId: room.room_id, itemId, tab });
+  }, []);
+
+  // ---------- engine ----------
+  useEffect(() => {
+    const host = hostRef.current;
+    const labels = labelsRef.current;
+    if (!host || !labels) return;
+    setStatus({ ready: false });
+    const engine = new TwinEngine(host, labels, building, items, (f) => dataUrl(`buildings/${building.building_id}/${f}`), {
+      hover: (room, x, y) => {
+        setHover((h) => (h?.room_id === room?.room_id ? h : room));
+        if (tipRef.current) tipRef.current.style.transform = `translate(${x + 14}px, ${y + 14}px)`;
+      },
+      select: (room, itemId, tab) => openRoom(room, itemId, tab),
+      lock: setLocked,
+      lost: () => setWebgl(true),
+    }, { webgl, floor, day });
+    engineRef.current = engine;
+    engine.ready.then(
+      () => setStatus({ ready: true, backend: engine.backend }),
+      (e: unknown) => setStatus({ ready: false, error: e instanceof Error ? e.message : String(e) }),
+    );
+    return () => {
+      engine.dispose();
+      engineRef.current = null;
+    };
+    // The engine is built once per building. Later changes go through its methods.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [building, items, webgl]);
+
+  useEffect(() => {
+    engineRef.current?.setDate(day);
+  }, [day, status.ready]);
+  useEffect(() => {
+    if (status.ready) engineRef.current?.setFloor(floor);
+  }, [floor, status.ready]);
+  useEffect(() => {
+    engineRef.current?.setSelected(selected?.roomId ?? null);
+  }, [selected?.roomId, status.ready]);
+  useEffect(() => {
+    // 22rem panel plus its 0.75rem margin.
+    engineRef.current?.setInset(selected && mode !== "walk" && mode !== "photo" ? 364 : 0);
+  }, [selected, mode, status.ready]);
+  useEffect(() => {
+    const e = engineRef.current;
+    if (!e || !status.ready) return;
+    if (mode === "walk") {
+      e.minimap = miniRef.current;
+      e.setView("walk");
+    } else if (mode === "photo") {
+      // Wait for the full-screen layout, then frame the shot.
+      const t = setTimeout(() => void e.photo().then(() => setView("orbit")), 80);
+      return () => clearTimeout(t);
+    } else e.setView(view);
+  }, [mode, view, status.ready]);
+
+  const setMode = useCallback(
+    (m: Mode) => {
+      setModeState((cur) => {
+        if (m === "photo" && cur !== "photo") prevMode.current = cur;
+        return m;
+      });
+      setHelp(false);
+      if (m === "room" && !selected) {
+        // Open the room with the highest state and the most items.
+        const best = [...building.rooms].sort((a, b) => RANK[rState(b.room_id)] - RANK[rState(a.room_id)] || (byRoom.get(b.room_id)?.length ?? 0) - (byRoom.get(a.room_id)?.length ?? 0))[0];
+        if (best) {
+          openRoom(best);
+          void engineRef.current?.flyTo(best.room_id);
+        }
+      }
+    },
+    [selected, building.rooms, rState, byRoom, openRoom],
+  );
+
+  const playReplay = useCallback(
+    (seconds = 16) =>
+      new Promise<void>((done) => {
+        if (play.current) play.current.stop = true;
+        const token = { stop: false };
+        play.current = token;
+        setPlaying(true);
+        const a = dayToMs(range[0]);
+        const b = dayToMs(range[1]);
+        const t0 = performance.now();
+        const tick = () => {
+          if (token.stop) return done();
+          const t = Math.min(1, (performance.now() - t0) / (seconds * 1000));
+          setDay(msToDay(a + (b - a) * t));
+          if (t < 1) requestAnimationFrame(tick);
+          else {
+            play.current = null;
+            setPlaying(false);
+            done();
+          }
+        };
+        requestAnimationFrame(tick);
+      }),
+    [range],
+  );
+  const stopReplay = () => {
+    if (play.current) play.current.stop = true;
+    play.current = null;
+    setPlaying(false);
+  };
+
+  // URL params and the scripting API, once the engine is ready.
+  const api = useRef<TwinApi | null>(null);
+  api.current = {
+    ready: status.ready,
+    backend: status.backend ?? "",
+    setDate: (d) => setDay(d),
+    setMode,
+    setFloor,
+    setView: (v) => {
+      setView(v);
+      if (mode === "walk" || mode === "photo") setModeState("replay");
+    },
+    flyTo: (id) => engineRef.current?.flyTo(id) ?? Promise.resolve(),
+    openRoom: (id, tab = "items") => {
+      const room = building.rooms.find((r) => r.room_id === id);
+      if (!room) return Promise.resolve();
+      openRoom(room, undefined, tab);
+      return engineRef.current?.flyTo(id) ?? Promise.resolve();
+    },
+    playReplay,
+    walk: (keys, ms) => engineRef.current?.hold(keys, ms) ?? Promise.resolve(),
+    look: (yaw, pitch) => engineRef.current?.look(yaw, pitch),
+    roomAtScreen: (x, y) => engineRef.current?.roomAtScreen(x, y) ?? null,
+    screenOfRoom: (id) => engineRef.current?.screenOfRoom(id) ?? null,
+    stats: () => engineRef.current?.stats() ?? {},
+  };
+  const applied = useRef(false);
+  useEffect(() => {
+    if (!status.ready || applied.current) return;
+    applied.current = true; // a WebGL 2 rebuild keeps the current state, it does not replay the URL
+    const room = building.rooms.find((r) => r.room_id === params.room);
+    if (room) {
+      if (params.mode !== "walk") openRoom(room);
+      void engineRef.current?.flyTo(room.room_id, false);
+    } else if (params.mode === "room") setMode("room");
+    if (params.autoplay) void playReplay();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [status.ready]);
+  useEffect(() => {
+    // A proxy keeps window.__twin on the latest callbacks without re-binding.
+    window.__twin = new Proxy({} as TwinApi, { get: (_, k) => api.current?.[k as keyof TwinApi] });
+    return () => {
+      delete window.__twin;
+    };
+  }, []);
+
+  // ---------- keys ----------
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.target as HTMLElement | null)?.closest?.("input, textarea, select")) return;
+      if (e.code === "F1") {
+        e.preventDefault();
+        setHelp((h) => !h);
+      } else if (e.code === "KeyP" && !e.metaKey && !e.ctrlKey) {
+        setModeState((m) => {
+          if (m === "photo") return prevMode.current === "photo" ? "replay" : prevMode.current;
+          prevMode.current = m;
+          return "photo";
+        });
+      } else if (e.code === "Escape") {
+        setModeState((m) => (m === "photo" ? (prevMode.current === "photo" ? "replay" : prevMode.current) : m));
+        setHelp(false);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  const room = selected ? building.rooms.find((r) => r.room_id === selected.roomId) : undefined;
+  const floorName = (f: number) => building.floors.find((x) => x.floor === f)?.name ?? `Floor ${f}`;
+  const photo = mode === "photo";
+  const span = dayToMs(range[1]) - dayToMs(range[0]) || 1;
+  const pos = (d: string) => Math.max(0, Math.min(1, (dayToMs(d) - dayToMs(range[0])) / span));
+  const totalDays = Math.round(span / 86_400_000);
+  const dayIndex = Math.round(pos(day) * totalDays);
+  const counts = useMemo(() => {
+    const c: Record<ItemState, number> = { hidden: 0, predicted: 0, signal: 0, tender: 0, awarded: 0 };
+    for (const i of items) c[itemState(i, day)]++;
+    return c;
+  }, [items, day]);
+
+  return (
+    <div
+      className={cn(
+        "relative overflow-hidden bg-[#eeecf8] select-none",
+        photo ? "fixed inset-0 z-[60]" : "h-[calc(100dvh-12.5rem)] min-h-[520px] rounded-2xl border",
+      )}
+    >
+      <div ref={hostRef} className="absolute inset-0" />
+      <div ref={labelsRef} className={cn("pointer-events-none absolute inset-0 overflow-hidden", photo && "hidden")} />
+
+      {!status.ready && (
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-[#eeecf8]">
+          <img src={asset("backcast.svg")} alt="Backcast" className="h-7 w-auto" />
+          {status.error ? (
+            <div className="flex max-w-md flex-col items-center gap-1 text-center text-sm">
+              <p className="text-bad">The 3D view needs WebGPU or WebGL 2, and this browser did not start either.</p>
+              <code className="text-muted-foreground font-mono text-xs">{status.error}</code>
+            </div>
+          ) : (
+            <div className="text-muted-foreground flex items-center gap-2 text-sm">
+              <Spinner /> Loading the floor plans
+            </div>
+          )}
+        </div>
+      )}
+
+      {status.ready && !photo && (
+        <>
+          {/* Hovered room */}
+          <div
+            ref={tipRef}
+            className={cn("pointer-events-none absolute top-0 left-0 z-20 rounded-lg border bg-white/95 px-2.5 py-1.5 text-sm shadow-md", (!hover || mode === "walk") && "hidden")}
+          >
+            {hover && (
+              <>
+                <div className="font-medium">{hover.label}</div>
+                <div className="text-muted-foreground flex items-center gap-1.5 text-xs">
+                  {human(hover.room_type)}
+                  {rState(hover.room_id) !== "hidden" && <StateBadge state={rState(hover.room_id)} />}
+                </div>
+              </>
+            )}
+          </div>
+
+          {/* Modes */}
+          <div className="absolute top-3 left-3 z-30 flex flex-wrap items-center gap-2">
+            <div role="tablist" aria-label="Twin mode" className="flex gap-1 rounded-xl border bg-white/90 p-1 shadow-sm backdrop-blur">
+              {MODES.map((m) => (
+                <button
+                  key={m.id}
+                  role="tab"
+                  aria-selected={mode === m.id}
+                  onClick={() => setMode(m.id)}
+                  title={m.id === "photo" ? "Photo mode (P)" : undefined}
+                  className={cn(
+                    "text-muted-foreground hover:text-foreground flex h-8 cursor-pointer items-center gap-1.5 rounded-lg px-2.5 text-sm font-medium [&_svg]:size-4",
+                    mode === m.id && "bg-primary hover:text-primary-foreground text-white shadow-sm",
+                  )}
+                >
+                  <m.icon aria-hidden />
+                  {m.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* View and floors */}
+          <div className="absolute top-3 right-3 z-30 flex items-center gap-2">
+            {mode !== "walk" && (
+              <div className="flex gap-1 rounded-xl border bg-white/90 p-1 shadow-sm backdrop-blur" aria-label="Camera">
+                {(["top", "orbit"] as const).map((v) => (
+                  <button
+                    key={v}
+                    aria-pressed={view === v}
+                    onClick={() => setView(v)}
+                    className={cn("text-muted-foreground hover:text-foreground h-8 cursor-pointer rounded-lg px-2.5 text-sm font-medium", view === v && "bg-muted text-foreground")}
+                  >
+                    {v === "top" ? "Top" : "3D"}
+                  </button>
+                ))}
+              </div>
+            )}
+            <div className="flex gap-1 rounded-xl border bg-white/90 p-1 shadow-sm backdrop-blur" aria-label="Floors">
+              {(mode === "walk" ? [] : (["all"] as FloorSel[])).concat(building.floors.map((f) => f.floor)).map((f) => (
+                <button
+                  key={String(f)}
+                  aria-pressed={floor === f}
+                  title={f === "all" ? "All floors, spread apart" : floorName(f)}
+                  onClick={() => setFloor(f)}
+                  className={cn("text-muted-foreground hover:text-foreground h-8 min-w-8 cursor-pointer rounded-lg px-2 text-sm font-medium", floor === f && "bg-muted text-foreground")}
+                >
+                  {f === "all" ? "All" : f}
+                </button>
+              ))}
+            </div>
+            <Button variant="outline" size="icon" className="size-10 bg-white/90" onClick={() => setHelp((h) => !h)} aria-label="Controls (F1)" title="Controls (F1)">
+              <HelpCircle />
+            </Button>
+          </div>
+
+          {/* Room facts */}
+          {room && (
+            <div className="absolute top-16 right-3 bottom-28 z-30 flex">
+              <FactsPanel
+                room={room}
+                floorName={floorName(room.floor)}
+                items={byRoom.get(room.room_id) ?? []}
+                events={events}
+                day={day}
+                tab={selected!.tab}
+                onTab={(tab) => setSelected((s) => s && { ...s, tab })}
+                focusItem={selected?.itemId}
+                signals={signals}
+                chains={chains}
+                suppliers={suppliers}
+                onClose={() => setSelected(null)}
+              />
+            </div>
+          )}
+
+          {/* Walk HUD */}
+          {mode === "walk" && (
+            <>
+              <div className="absolute top-16 left-3 z-20 rounded-xl border bg-white/90 p-2 shadow-sm">
+                <canvas ref={miniRef} width={168} height={260} className="block" aria-label="Minimap with rooms colored by state" />
+                <div className="text-muted-foreground mt-1 text-[11px]">{floorName(typeof floor === "number" ? floor : 1)}</div>
+              </div>
+              {locked ? (
+                <div className="pointer-events-none absolute top-1/2 left-1/2 z-20 size-2 -translate-1/2 rounded-full border-2 border-white bg-[#1c1a33]/70" />
+              ) : (
+                <div className="pointer-events-none absolute top-1/2 left-1/2 z-20 -translate-1/2 rounded-xl border bg-white/90 px-3 py-2 text-sm shadow-sm">
+                  Click to look around. Press F1 for the controls.
+                </div>
+              )}
+            </>
+          )}
+          {mode !== "walk" && view === "top" && !room && (
+            <div className="text-muted-foreground pointer-events-none absolute top-16 left-3 z-20 rounded-lg bg-white/80 px-2 py-1 text-xs">
+              Drag to pan. Wheel to zoom. Click a room for its facts.
+            </div>
+          )}
+
+          {/* Controls overlay (F1) */}
+          {help && (
+            <div className="absolute inset-0 z-40 flex items-center justify-center bg-[#1c1a33]/20" onClick={() => setHelp(false)}>
+              <Card className="w-[26rem] max-w-[90%] p-5" onClick={(e) => e.stopPropagation()}>
+                <h3 className="font-rounded mb-3 text-lg font-medium">Controls</h3>
+                <dl className="grid grid-cols-[8rem_1fr] gap-x-3 gap-y-1.5 text-sm">
+                  {(
+                    [
+                      ["Drag", "Pan from above, orbit in 3D"],
+                      ["Right drag", "Turn from above, pan in 3D"],
+                      ["Wheel", "Zoom at the pointer"],
+                      ["Click a room", "Open its facts"],
+                      ["W A S D", "Walk"],
+                      ["Mouse", "Look (click to capture, Esc to release)"],
+                      ["Shift", "Sprint"],
+                      ["E", "Inspect the item or room in front"],
+                      ["Ring on the floor", "Opens the chain of a room with a published tender"],
+                      ["P", "Photo mode (hides the controls)"],
+                      ["F1", "This overlay"],
+                    ] as const
+                  ).map(([k, v]) => (
+                    <div key={k} className="contents">
+                      <dt className="font-mono text-xs leading-5">{k}</dt>
+                      <dd>{v}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </Card>
+            </div>
+          )}
+
+          {/* Legend */}
+          <div className="absolute bottom-[5.75rem] left-3 z-20 flex flex-wrap gap-x-3 gap-y-1 rounded-lg bg-white/85 px-2.5 py-1.5 text-xs shadow-sm">
+            {(["predicted", "signal", "tender", "awarded"] as const).map((s) => (
+              <span key={s} className="flex items-center gap-1.5">
+                <span
+                  className={cn("size-2.5 rounded-sm", s === "predicted" && "opacity-50", s === "signal" && "border-2 bg-transparent")}
+                  style={s === "signal" ? { borderColor: STATE_COLOR[s] } : { background: STATE_COLOR[s] }}
+                />
+                {human(STATE_LABEL_SHORT[s])} <span className="text-muted-foreground font-mono">{counts[s]}</span>
+              </span>
+            ))}
+          </div>
+
+          {/* Time slider and event strip */}
+          <div className="absolute right-3 bottom-3 left-3 z-30 flex items-center gap-3 rounded-2xl border bg-white/92 px-3 py-2 shadow-sm backdrop-blur">
+            <Button
+              variant="outline"
+              size="icon"
+              className="size-10"
+              onClick={() => (playing ? stopReplay() : void playReplay())}
+              aria-label={playing ? "Pause the replay" : "Play the replay"}
+            >
+              {playing ? <PauseCircle /> : <PlayCircle />}
+            </Button>
+            <div className="w-28 shrink-0">
+              <div className="font-mono text-sm font-medium tabular-nums">{day}</div>
+              <div className="text-muted-foreground text-[11px]">{fmtDate(day)}</div>
+            </div>
+            <div className="relative min-w-0 flex-1 pt-4">
+              <div className="absolute inset-x-0 top-0 h-4">
+                {events.map((e, k) => (
+                  <button
+                    key={k}
+                    title={`${e.date}: ${e.title}`}
+                    aria-label={`${e.date}: ${e.title}`}
+                    onClick={() => setDay(e.date)}
+                    className={cn("absolute top-0 h-3.5 w-1.5 -translate-x-1/2 cursor-pointer rounded-full transition-opacity", e.date > day && "opacity-30")}
+                    style={{ left: `${pos(e.date) * 100}%`, background: KIND_COLOR[e.kind] ?? C.muted }}
+                  />
+                ))}
+              </div>
+              <input
+                type="range"
+                min={0}
+                max={totalDays}
+                value={dayIndex}
+                onChange={(e) => {
+                  stopReplay();
+                  setDay(msToDay(dayToMs(range[0]) + Number(e.target.value) * 86_400_000));
+                }}
+                aria-label="Date"
+                className="accent-primary block w-full cursor-pointer"
+              />
+              <div className="text-muted-foreground flex justify-between font-mono text-[10px]">
+                <span>{range[0]}</span>
+                <span>{range[1]}</span>
+              </div>
+            </div>
+            <Badge className="hidden shrink-0 lg:inline-flex" title="Graphics backend">
+              {status.backend}
+            </Badge>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+const STATE_LABEL_SHORT: Record<Exclude<ItemState, "hidden">, string> = {
+  predicted: "predicted",
+  signal: "signal public",
+  tender: "tender published",
+  awarded: "awarded",
+};

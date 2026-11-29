@@ -61,7 +61,7 @@ function page(seg: string[]): ReactNode {
 export function App() {
   const path = useRoute();
   const seg = path.split("?")[0]!.split("/").filter(Boolean);
-  useEffect(() => window.scrollTo(0, 0), [path]);
+  useEffect(() => { window.scrollTo(0, 0); }, [path]);
 
   // Hidden presentation routes render without the app shell.
   if (seg[0] === "deck") return <Deck />;

@@ -1,0 +1,28 @@
+{
+  "title": "Backcast",
+  "url": "silvekoski.github.io/backcast",
+  "fps": 30,
+  "width": 1920,
+  "height": 1080,
+  "voAt": 6,
+  "tail": 18,
+  "wordsPerMinute": 135,
+  "voice": {
+    "provider": "elevenlabs",
+    "voiceId": "lFlVeySAnvqZnJlprb7g",
+    "model": "eleven_v4"
+  },
+  "music": {
+    "prompt": "Calm, minimal, warm electronic bed, soft pulses, no vocals",
+    "volume": 0.12,
+    "duck": 0.55
+  },
+  "sfx": {
+    "sceneStart": "whoosh",
+    "sceneStartVolume": 0.22,
+    "volume": 0.3,
+    "typing": "type",
+    "typingVolume": 0.18
+  },
+  "repo": "github.com/silvekoski/backcast"
+}

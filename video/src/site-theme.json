@@ -1,0 +1,50 @@
+{
+  "source": "http://127.0.0.1:5181/",
+  "measured": "2026-11-28",
+  "title": "Backcast",
+  "url": "127.0.0.1:5181",
+  "dark": false,
+  "colors": {
+    "bg": "#FFFFFF",
+    "panel": "#FFFFFF",
+    "panel2": "#F3F2FB",
+    "line": "#E5E2F4",
+    "line2": "#D1CEE1",
+    "text": "#1C1A33",
+    "sub": "#67638A",
+    "dim": "#B4B3BC",
+    "accent": "#4A90F0",
+    "amber": "#B44A0D",
+    "red": "#D23F31",
+    "good": "#2F8A3E"
+  },
+  "fonts": {
+    "display": "\"Fredoka Variable\", \"Inter Variable\", system-ui, sans-serif",
+    "text": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", system-ui, sans-serif",
+    "mono": "\"JetBrains Mono Variable\", ui-monospace, SFMono-Regular, Menlo, monospace",
+    "faces": [
+      {
+        "family": "Inter Variable",
+        "file": "fonts/Inter_Variable-0.woff2",
+        "weight": "100 900",
+        "style": "normal"
+      },
+      {
+        "family": "JetBrains Mono Variable",
+        "file": "fonts/JetBrains_Mono_Variable-1.woff2",
+        "weight": "100 800",
+        "style": "normal"
+      },
+      {
+        "family": "Fredoka Variable",
+        "file": "fonts/Fredoka_Variable.woff2",
+        "weight": "300 700",
+        "style": "normal"
+      }
+    ]
+  },
+  "radius": 16,
+  "glow": 1,
+  "logo": "backcast.svg",
+  "checked": "Hand fixes against brand/tokens.json: sub = mutedForeground, display = Fredoka (font.use.display), radius = 2xl (card), amber/red/good = warn/bad/good, logo = brand/backcast.svg as it is."
+}

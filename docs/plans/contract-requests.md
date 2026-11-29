@@ -23,3 +23,15 @@
 
 - Request: add `quote: str | None` and `signal_id: str | None` to `TwinEvent`, or export the signals that twin items cite (for example `buildings/<id>/signals.json` as `list[Signal]`). Twin items cite `constr-*` signal ids. These are not in `chains.json` or `cards.json`, so the room panel shows the ids without their quotes.
 - Workaround until then: the panel shows each event title, date and link from `events.json`. It shows a `quote` key on an event when the export has one.
+
+## ws7 part 2: `store.build_duckdb()` fails on DuckDB 2.0.1
+
+- `src.execute(...).arrow()` raises AttributeError: DuckDB 2 removed `.arrow()`. The fix is `.to_arrow_table()` (one word in `db/store.py`).
+- Workaround until then: `api.py` catches the error and builds the same file with `ATTACH` and `CREATE TABLE out.<name> AS SELECT * FROM <name>`.
+
+## ws4 (2026-11-29)
+
+- `Window`: add `anchor_from: str | None = None`, a dotted path to the date that the window counts from (default: the signal public date). With an anchor, negative offsets are allowed. The K11 contract end playbook needs it (`details.contract_end`, -365 to -91 days). Workaround: the runtime reads it from the raw YAML and the writer keeps it.
+- `BacktestResult`: add `base_rate: float | None` and `lift: float | None` (R18 check). Workaround: the numbers are in docs/BACKTEST.md, `backtest_runs.config_json` and data/backtest/last_run.json.
+- `BacktestReport`: add `baseline_results: list[BacktestResult]` (B1 and B2 through the same harness: hits, false alarms, precision). Workaround: they are in the table `backtest_results` with `slice_kind = "baseline"` and in docs/BACKTEST.md.
+- docs/PLAYBOOK_SPEC.md: link fields are expressions in the same language as `score.add[].when` (a dotted path still works). `fields.buyer_types` is a filter when it is not empty.
