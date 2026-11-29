@@ -113,7 +113,8 @@ function CaseDetail({ c }: { c: Case }) {
   };
 
   const first = events[0];
-  const tender = events.find((e) => e.kind === "tender");
+  // The outcome comes after the first signal. In the Turku case the first event is the 2016 tender (the installed base) and the outcome is the 2026 direct award.
+  const outcome = events.slice(1).find((e) => e.kind === "tender" || e.kind === "award");
   const cursor = playing ? events[shown - 1]?.date : undefined;
 
   return (
@@ -151,7 +152,7 @@ function CaseDetail({ c }: { c: Case }) {
               ["Country", c.country],
               ["Lead time", c.lead_days != null ? `${c.lead_days} days from the first signal to the tender` : "n/a"],
               ["First event", first ? date(first.date) : "n/a"],
-              ["Tender", tender ? date(tender.date) : "n/a"],
+              outcome ? [human(outcome.kind), date(outcome.date)] : ["Tender", "n/a"],
               ["Events", String(events.length)],
               [
                 "Playbooks",

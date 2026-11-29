@@ -4,7 +4,8 @@ const dateLong = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "shor
 
 export const NA = "n/a";
 export const pct = (n: number | null | undefined) => (n == null ? NA : fmtPct(n));
-export const days = (n: number | null | undefined) => (n == null ? NA : `${fmtNum(Math.round(n))} days`);
+// Medians of an even count end in .5: show them as the reports and the deck do, not rounded.
+export const days = (n: number | null | undefined) => (n == null ? NA : `${fmtNum(n)} days`);
 export const num = (n: number | null | undefined) => (n == null ? NA : fmtNum(n));
 export const usd = (n: number | null | undefined) => {
   if (n == null) return NA;
@@ -39,5 +40,8 @@ export const noticeUrl = (ref: string) => {
   const m = /^ted:[A-Z]{2}:(\d+-\d{4})$/.exec(ref);
   return m ? `https://ted.europa.eu/en/notice/-/detail/${m[1]}` : null;
 };
+/** A title as exported, with an ellipsis where the export cut it. */
+// shortcut: the connectors cut titles at 200 characters with no mark, so a title of exactly 200 is taken as cut. Drop this when the export marks the cut.
+export const clipped = (s: string) => (s.length === 200 ? `${s.trimEnd()}…` : s);
 /** "1 signal", "2 signals" */
 export const plural = (n: number, word: string) => `${fmtNum(n)} ${word}${n === 1 ? "" : "s"}`;

@@ -2,7 +2,7 @@ Manual plain-English pass (Deft not available, see docs/DECISIONS.md D8).
 
 # Deck copy (final)
 
-Place: the `#/deck` route, 12 slides at 1920x1080 (spec 15.4). Source: `ui/src/deck/deck.draft.md`, rewritten by hand with the spec 0.7 checks.
+Place: the `#/deck` route, 12 slides at 1920x1080 (spec 15.4). Draft: `deck.draft.md` (a copy of `ui/src/deck/deck.draft.md`), rewritten by hand with the spec 0.7 checks.
 The deck loads this file first (`ui/src/deck/copy.ts`). A change needs a new build.
 
 Rules: keep each `### key` heading and each `{{placeholder}}`. The deck fills the placeholders from `ui/public/data/*.json` at runtime.
@@ -48,7 +48,7 @@ A playbook is a readable rule: a trigger, a time window and the item to expect. 
 Results against the baselines
 
 ### results.body
-The live playbooks made {{hits}} hits on {{hit_tenders}} distinct tenders, with {{false_alarms}} false alarms and {{pending}} pending. Precision is {{precision}}. The median lead time is {{median_lead_days}} days per hit. B1 and B2 missed {{hits_missed_by_baselines}} of these hits.
+The live playbooks made {{hits}} hits on {{hit_tenders}} distinct tenders, with {{false_alarms}} false alarms and {{pending}} pending. Precision is {{precision}}. The median lead time is {{median_lead_days}} days per hit. B1 and B2 missed {{hits_missed_by_baselines}} of the {{hit_tenders}} hit tenders.
 
 ### results.limits
 Known limits: the dataset covers about one year, so many windows are still open. A false alarm can still be a real tender on a national portal. Many playbooks were tested on the same period, so one of them can pass the gate by luck.
@@ -177,3 +177,6 @@ Team "bob the builder": silvekoski.
   - factory.body said a playbook goes live when "it beats B1 and B2 on test tenders, in both folds". The gate checks `beats_baselines` once over the whole test period. The fold check only needs at least 1 hit and precision of at least 0.1 in each fold (`config.yaml` gate, `docs/BACKTEST.md` gate line). It now says "beats B1 and B2 on test tenders and works in both folds".
   - funnel.body now says why the chart has more signals (11,819) than items read by an LLM (3,774). The prefilter stage counts rule-only signals plus LLM items (11,825, `funnel.json` system run), so 8,051 signals come from rules alone. The slide moves the LLM count to the line under the chart.
   - mcp.explain is now a list with the same six parts, so the card fills the left column. `explain_signal` in `engine/backcast/mcp_server.py` returns these parts.
+- Final review fixes (2026-11-29):
+  - results.body said "B1 and B2 missed {{hits_missed_by_baselines}} of these hits". That number counts distinct hit tenders (`engine/backcast/backtest/metrics.py`), so it read as 27 of 55 hits. It now says "of the {{hit_tenders}} hit tenders" (27 of 42).
+  - The draft is now also in `submission/copy/deck.draft.md` (spec 15.8 item 6). `ui/src/deck/copy.ts` loads this deft file first, so the deck does not change.

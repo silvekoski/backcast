@@ -34,9 +34,10 @@ Download the gated dataset `viran-ai/win-before-the-tender-drops` into `data/raw
 ```bash
 HF_TOKEN=... uvx --from huggingface_hub hf download viran-ai/win-before-the-tender-drops \
   --repo-type dataset --local-dir data/raw/hf
+mv data/raw/hf/data/*.parquet data/raw/hf/
 ```
 
-After the download, `data/raw/hf/notices.parquet` and `data/raw/hf/documents.parquet` must exist.
+The dataset keeps its files in a `data/` folder, so the `mv` line moves them to the paths in `config.yaml`. After this step, `data/raw/hf/notices.parquet` and `data/raw/hf/documents.parquet` must exist.
 
 Then build the tables. Each step writes Parquet files in `data/tables/`. Each command that can call an LLM has `--dry-run`, which prints the item count and the cost estimate and calls no LLM.
 

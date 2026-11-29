@@ -45,7 +45,7 @@ function Report({ r, suppliers }: { r: BacktestReport; suppliers: SupplierProfil
     <>
       <p className="text-muted-foreground text-sm">
         Run <span className="font-mono">{r.run_id}</span>. Train {date(r.train_period[0])} to {date(r.train_period[1])}. Test {date(r.test_period[0])} to {date(r.test_period[1])}.{" "}
-        {num(r.n_tenders)} tenders in the dataset, {num(r.n_tenders_test)} in the test period, {num(r.n_countries)} countries, {num(r.n_addressable)} addressable. Playbooks: {r.n_live}{" "}
+        {num(r.n_tenders)} tenders in the dataset. {num(r.n_tenders_test)} test tenders (dataset plus TED API notices of the same buyers), {num(r.n_countries)} countries, {num(r.n_addressable)} addressable. Playbooks: {r.n_live}{" "}
         live, {r.n_proposed_live} proposed live, {r.n_candidate} candidate, {r.n_retired} retired.
       </p>
 

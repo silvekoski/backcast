@@ -19,3 +19,7 @@ dist/
 ui/dist/
 .DS_Store
 docs/SPEC.md
+*.tsbuildinfo
+# Generated ElevenLabs voice clips and music: rebuilt by video/vo/, kept out of git like the recordings.
+video/public/vo/*.mp3
+video/public/music.mp3

@@ -3,7 +3,7 @@ import { Empty, ExtLink, Facts, Loaded, Quote, Section, SyntheticBadge, Table } 
 import { Badge } from "@/components/ui/badge";
 import { PageHeader } from "@/components/ui/page-header";
 import { dataOr, useData } from "@/lib/data";
-import { date, daysBetween, eur, human, NA, noticeUrl, prose } from "@/lib/format";
+import { clipped, date, daysBetween, eur, human, NA, noticeUrl, prose } from "@/lib/format";
 import { Link } from "@/lib/router";
 import type { Brief, ChainExport, PlaybookExport, SignalCard, SupplierProfile } from "@/types/backcast";
 import { queueOf } from "./Signals";
@@ -80,7 +80,7 @@ function Detail({ card, rank, playbooks, chains, suppliers }: { card: SignalCard
                         <SyntheticBadge item={s} />
                         {i > 0 && <span className="text-muted-foreground">+{daysBetween(signals[i - 1]!.public_date, s.public_date)} days</span>}
                       </div>
-                      <p className="text-sm font-medium">{s.title}</p>
+                      <p className="text-sm font-medium">{clipped(s.title)}</p>
                       <Quote text={s.quote} lang={s.language} en={s.quote_en} />
                       <div className="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
                         <span>Source: {s.source}</span>
@@ -100,7 +100,7 @@ function Detail({ card, rank, playbooks, chains, suppliers }: { card: SignalCard
                         <Badge tone="good">Tender published</Badge>
                         {signals[0] && <span className="text-muted-foreground">{daysBetween(signals[0].public_date, chain.chain.tender_published)} days after the first signal</span>}
                       </div>
-                      <p className="text-sm font-medium">{chain.chain.tender_title}</p>
+                      <p className="text-sm font-medium">{clipped(chain.chain.tender_title)}</p>
                       <ExtLink href={noticeUrl(chain.chain.tender_ref)} className="font-mono text-xs">
                         Notice {chain.chain.tender_ref}
                       </ExtLink>
@@ -165,7 +165,7 @@ function Detail({ card, rank, playbooks, chains, suppliers }: { card: SignalCard
             <Section title="Matched chain">
               <Facts
                 items={[
-                  ["Tender", chain.chain.tender_title],
+                  ["Tender", clipped(chain.chain.tender_title)],
                   ["Published", date(chain.chain.tender_published)],
                   ["Earliest lead in the chain", chain.chain.earliest_lead_days != null ? `${chain.chain.earliest_lead_days} days` : NA],
                 ]}
@@ -249,7 +249,7 @@ function BriefView({ brief }: { brief: Brief }) {
                   <tr key={i}>
                     <td className="whitespace-nowrap">{date(a.date)}</td>
                     <td>{a.buyer}</td>
-                    <td>{a.title}</td>
+                    <td>{clipped(a.title)}</td>
                     <td>{a.company ?? NA}</td>
                     <td className="n whitespace-nowrap">{a.value_eur != null ? eur(a.value_eur) : a.value_tier}</td>
                     <td>

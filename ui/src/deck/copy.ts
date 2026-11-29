@@ -27,3 +27,10 @@ export const paragraphs = (s: string) => s.split(/\n\s*\n/).map((p) => p.trim())
 
 /** Fill {{placeholders}}. A missing value stays visible as {{name}}, so the export check catches it. */
 export const fill = (s: string, vars: Record<string, string>) => s.replace(/\{\{(\w+)\}\}/g, (all, k: string) => vars[k] ?? all);
+
+/** "- Label: url" lines of a copy block as [label, url] pairs. */
+export const linkLines = (s: string) =>
+  s.split("\n").flatMap((l) => {
+    const m = l.match(/^-\s*([^:]+):\s*(\S+)$/);
+    return m ? [[m[1]!, m[2]!] as [string, string]] : [];
+  });

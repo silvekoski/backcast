@@ -68,9 +68,10 @@ Keys live only in `.env`. `OPENROUTER_API_KEY` is needed only for the steps that
 ```bash
 HF_TOKEN=... uvx --from huggingface_hub hf download viran-ai/win-before-the-tender-drops \
   --repo-type dataset --local-dir data/raw/hf
+mv data/raw/hf/data/*.parquet data/raw/hf/
 ```
 
-After the download, `data/raw/hf/notices.parquet` and `data/raw/hf/documents.parquet` exist.
+The dataset keeps its files in a `data/` folder, so the `mv` line moves them to the paths in `config.yaml`. After this step, `data/raw/hf/notices.parquet` and `data/raw/hf/documents.parquet` exist.
 
 ### Reproduce the data, the backtest and the deep cases
 
@@ -95,7 +96,7 @@ Run the commands in this order from the repository root. Each command that can c
 | `uv run backcast case run noodi` | A deep case: checks each quote against the fetched source and prints the lead time. Also `fintims`, `turku-microscope`, `fi-roadmap`. Quotes from the dataset also need `data/raw/hf` | none |
 | `uv run backcast export ui` | Static JSON for the UI in `ui/public/data/` | none |
 
-The ledger total of the build run is USD 4.5758 of the USD 30 budget. The rest (USD 0.0890) went to keyword lists, supplier profile drafts, the hit matcher and a smoke test. Non-demo calls stop at USD 27. The LLM client caches every call, so a repeated call costs nothing. The cache lives in `data/`, which is not in git. A rebuild from a fresh clone sends new calls, and model output can differ a little from the published run.
+The ledger total of the build run is USD 4.5758 of the USD 30 budget (`spent_usd` in `ui/public/data/budget.json`). The rest (USD 0.0890) went to keyword lists, supplier profile drafts, the hit matcher and a smoke test. `docs/BACKTEST.md` shows USD 4.5757 because the backtest ran before the last desk calls (USD 0.0002). Non-demo calls stop at USD 27. The LLM client caches every call, so a repeated call costs nothing. The cache lives in `data/`, which is not in git. A rebuild from a fresh clone sends new calls, and model output can differ a little from the published run.
 
 Read-only commands that call no LLM: `uv run backcast budget`, `uv run backcast funnel`, `uv run backcast brief rfi:79869 --supplier sup-instruments`.
 
@@ -119,21 +120,21 @@ Open the address that Vite prints (port 5173 when it is free). The UI reads the 
 
 ## Results
 
-Copied from [docs/BACKTEST.md](docs/BACKTEST.md), run `bt-20261129-050905`. Train period 2025-06-01 to 2026-05-31. Test period 2026-06-01 to 2026-11-26. The UI and `ui/public/data/backtest.json` show the same numbers.
+From [docs/BACKTEST.md](docs/BACKTEST.md), run `bt-20261129-050905`. Train period 2025-06-01 to 2026-05-31. Test period 2026-06-01 to 2026-11-26. Percentages have at most one decimal, as in the UI and the deck. `ui/public/data/backtest.json` holds the exact values.
 
 - Test tenders: 37,303 (dataset 5,101, the rest TED API notices of the same buyers).
-- Hits: 55 predictions on 42 distinct tenders. False alarms: 28. Pending: 156. Precision: 0.6627.
-- Median lead time: 471 days. Share of hits with 365 days or more: 67%. Share under 180 days: 14%.
-- Hits that B1 and B2 missed: 27. Recall on the addressable set: 0.0202.
+- Hits: 55 predictions on 42 distinct tenders. False alarms: 28. Pending: 156. Precision: 66.3%.
+- Median lead time: 471 days. Share of hits with 365 days or more: 67.3%. Share under 180 days: 14.5%.
+- Hits that B1 and B2 missed: 27. Recall on the addressable set: 2%.
 
 Backcast against the baselines (test tenders):
 
 | Baseline | Tenders covered | Median lead (days) | 365 days or more | Under 180 days |
 |---|---:|---:|---:|---:|
 | B0: Call for tenders | 37,303 | 0 | 0% | 100% |
-| B1: Prior information notices | 1,572 | 152 | 22% | 56% |
-| B2: Contract clock | 998 | 166 | 14% | 56% |
-| Backcast playbooks (live) | 42 | 504.5 | 74% | 17% |
+| B1: Prior information notices | 1,572 | 152 | 21.6% | 55.9% |
+| B2: Contract clock | 998 | 166 | 14% | 56.4% |
+| Backcast playbooks (live) | 42 | 504.5 | 73.8% | 16.7% |
 
 This table counts distinct tenders, with the best lead time of each tender. The median of 471 days above counts hit predictions.
 
@@ -141,13 +142,13 @@ The 5 live playbooks on the test period (26 playbooks tested):
 
 | Playbook | Origin | Hits | Distinct tenders | False alarms | Pending | Precision | Median lead | Lift | Chance p |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| pb-aging-instrument-fleet-replacement v4 | proposed | 5 | 5 | 1 | 6 | 0.8333 | 498 | 4.27 | 0.0014 |
-| pb-k16-instrument-aging v4 | human | 10 | 8 | 10 | 35 | 0.5 | 390 | 2.25 | 0.0059 |
-| pb-k7-grant-names-instrument v4 | human | 18 | 18 | 12 | 78 | 0.6 | 435.5 | 1.3 | 0.088 |
-| pb-m-pin-names-equipment v6 | mined | 15 | 12 | 0 | 20 | 1 | 558 | 1.67 | 0.00047 |
-| pb-new-method-needs-instrument-class v4 | proposed | 7 | 6 | 5 | 17 | 0.5833 | 471 | 1.44 | 0.17 |
+| pb-aging-instrument-fleet-replacement v4 | proposed | 5 | 5 | 1 | 6 | 83.3% | 498 | 4.27 | 0.0014 |
+| pb-k16-instrument-aging v4 | human | 10 | 8 | 10 | 35 | 50% | 390 | 2.25 | 0.0059 |
+| pb-k7-grant-names-instrument v4 | human | 18 | 18 | 12 | 78 | 60% | 435.5 | 1.3 | 0.088 |
+| pb-m-pin-names-equipment v6 | mined | 15 | 12 | 0 | 20 | 100% | 558 | 1.67 | 0.00047 |
+| pb-new-method-needs-instrument-class v4 | proposed | 7 | 6 | 5 | 17 | 58.3% | 471 | 1.44 | 0.17 |
 
-Lift is precision divided by the base rate of the same buyers and class. LLM cost per hit: USD 0.0414.
+Lift is precision divided by the base rate of the same buyers and class. LLM cost per hit: USD 0.0414 (top-level `cost_per_hit_usd` in `ui/public/data/backtest.json`: all signal extraction and factory spend divided by the 55 test hits). The smaller `overall.cost_per_hit_usd` (USD 0.0110) counts only the extraction cost of the signals that the 5 live playbooks read.
 
 ## Deep cases
 
@@ -167,7 +168,7 @@ The Turku case has no lead time because it shows the incumbent effect, not an ea
 
 - The dataset covers about one year. Of all 26 tested playbooks, 1,628 predictions are pending because their window is still open on 2026-11-26. 156 of them come from the 5 live playbooks. Pending is never a false alarm.
 - 26 playbooks were tested on the same test period of about six months, so one can pass the gate by luck. After a Bonferroni correction, 2 of the 5 live playbooks keep a chance p-value under 0.05 (0.012 and 0.037).
-- 35 of the 55 hits are in Finland. Recall on the addressable tenders is 0.0202.
+- 35 of the 55 hits are in Finland. Recall on the addressable tenders is 2%.
 - 19 of the 55 hits share a product class with the prediction. The others match on buyer, CPV and words.
 - A false alarm can be a real tender on a national portal that is neither in the dataset nor on TED. National copies of TED notices are not removed, so distinct tender counts can be too high.
 - The construction playbooks behind the Noodi chain are still candidates. Their lift over the base rate is 0.46 and 0.58, below the gate of 1.2.

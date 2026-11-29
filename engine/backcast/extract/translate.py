@@ -113,6 +113,9 @@ def apply(store: dict) -> dict:
 
 
 def main(argv: list[str]) -> None:
+    if "-h" in argv or "--help" in argv:  # never start the paid step when someone only asks for help
+        print(__doc__)
+        return
     store = json.loads(STORE.read_text()) if STORE.exists() else {}
     retry = "--retry-copies" in argv
     quotes = todo(store, retry)

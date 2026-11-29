@@ -3,8 +3,8 @@ import { FunnelChart } from "@/components/charts";
 import { TwinShot } from "@/cover/TwinShot";
 import { asset, cn } from "@/lib";
 import type { SignalCard } from "@/types/backcast";
-import { date, daysBetween, eur, human, num, pct } from "@/lib/format";
-import { copyBlocks, copyText, fill } from "./copy";
+import { date, eur, human, noticeUrl, num, pct } from "@/lib/format";
+import { copyBlocks, copyText, fill, linkLines } from "./copy";
 import { days, type DeckData } from "./data";
 import { Big, Caption, Md, Slide } from "./Slide";
 
@@ -208,74 +208,54 @@ function FactorySlide({ d, n, total }: P) {
   );
 }
 
-const KIND: Record<string, string> = {
-  signal: "Signal",
-  tender: "Tender",
-  award: "Award",
-  construction: "Construction",
-  prior_info: "Prior information notice",
-  grant: "Grant",
-  paper: "Paper",
-  press: "Press",
-};
+// The Noodi chain that the description, the release notes and the video name, so every material shows one lead time.
+const PROOF_CHAIN = "chain:ted:FI:340043-2026";
 
 function ProofSlide({ d, n, total }: P) {
   const t = copyFor(d);
-  // The case with the longest lead from its first event to its first tender. lead_days wins when the export has it.
-  const chains = d.cases.flatMap((x) => {
-    const ev = [...x.events].sort((a, b) => a.date.localeCompare(b.date));
-    const tender = ev.find((e) => e.kind === "tender");
-    return tender && ev[0] !== tender ? [{ c: x, events: ev, lead: x.lead_days ?? daysBetween(ev[0]!.date, tender.date) }] : [];
-  });
-  const best = chains.sort((a, b) => b.lead - a.lead)[0];
-  const c = best?.c;
-  const events = best?.events ?? [];
-  // Four steps a reader can follow in full: the first event of each kind before the first tender, then that tender.
-  const tender = events.find((e) => e.kind === "tender");
-  const before = events.filter((e, i) => e !== tender && events.findIndex((x) => x.kind === e.kind) === i && e.date <= (tender?.date ?? e.date));
-  const shown = [...before.slice(0, 3), ...(tender ? [tender] : [])];
-  // Quotes in English only: a signal quote in another language shows the English text of its signal row next to it.
-  const sig = (id: string | null | undefined) => d.signals.find((s) => s.signal_id === id);
-  const host = (url: string) => new URL(url).hostname.replace(/^www\./, "");
+  const x = d.chains.find((e) => e.chain.chain_id === PROOF_CHAIN);
+  const c = x?.chain;
+  // Accepted signals, oldest first, one per date: the shortest quote, so the chain fits the card. A signal shows its quote, the tender its title.
+  const sigs = (x?.signals ?? [])
+    .filter((s) => x?.links.some((l) => l.accepted && l.signal_id === s.signal_id))
+    .sort((a, b) => a.public_date.localeCompare(b.public_date) || a.quote.length - b.quote.length)
+    .filter((s, i, a) => a.findIndex((o) => o.public_date === s.public_date) === i);
+  const shown = [
+    ...sigs.map((s) => ({ date: s.public_date, tender: false, url: s.url, text: `"${s.quote}"`, en: s.quote_en !== s.quote ? s.quote_en : null })),
+    ...(c ? [{ date: c.tender_published, tender: true, url: noticeUrl(c.tender_ref), text: c.tender_title, en: null }] : []),
+  ];
+  const host = (url: string | null) => (url ? new URL(url).hostname.replace(/^www\./, "") : "");
   const o = d.bt.overall;
   return (
     <Slide n={n} total={total} title={t("proof.title")}>
       <div className="grid min-h-0 flex-1 grid-cols-[1.45fr_1fr] gap-[64px]">
         <div className="bg-card glow-soft flex min-h-0 flex-col rounded-[32px] border p-[40px]">
-          {c && best ? (
+          {c && sigs.length ? (
             <>
               <div className="flex items-baseline justify-between gap-[24px]">
-                <span className="font-rounded text-[40px] leading-tight font-medium">{clip(c.title.split(": ").pop()?.replace(/\s*\(.*\)$/, ""), 60)}</span>
-                <span className="text-primary shrink-0 font-mono text-[30px] font-semibold tabular-nums">{num(best.lead)} days</span>
+                <span className="font-rounded text-[40px] leading-tight font-medium">{clip(d.building?.name ?? c.tender_title, 60)}</span>
+                <span className="text-primary shrink-0 font-mono text-[30px] font-semibold tabular-nums">{num(c.earliest_lead_days)} days</span>
               </div>
               <div className="text-muted-foreground mt-[4px] text-[22px]">
                 {clip(c.buyer_name, 70)}, {c.country}
               </div>
               <ol className="mt-[24px] flex flex-col gap-[16px] border-l-4 pl-[28px]">
-                {shown.map((e, i) => {
-                  const s = e.kind === "signal" ? sig(e.signal_id) : undefined;
-                  return (
+                {shown.map((e, i) => (
                     <li key={i} className="relative">
-                      <span className={cn("absolute top-[10px] -left-[40px] size-[20px] rounded-full border-4 border-white", e.kind === "tender" ? "bg-primary" : "bg-[#b9b3e6]")} />
+                      <span className={cn("absolute top-[10px] -left-[40px] size-[20px] rounded-full border-4 border-white", e.tender ? "bg-primary" : "bg-[#b9b3e6]")} />
                       <div className="flex items-baseline gap-[16px] text-[26px]">
                         <span className="text-muted-foreground w-[170px] shrink-0 font-mono text-[22px] tabular-nums">{date(e.date)}</span>
-                        <span className={cn("font-semibold", e.kind === "tender" && "text-primary")}>{KIND[e.kind] ?? human(e.kind)}</span>
+                        <span className={cn("font-semibold", e.tender && "text-primary")}>{e.tender ? "Tender" : "Signal"}</span>
                         <span className="text-muted-foreground ml-auto font-mono text-[18px]">{host(e.url)}</span>
                       </div>
-                      <div className="ml-[186px] text-[26px] leading-snug text-pretty">{e.title.replace(/\s*\(.*\)$/, "")}</div>
-                      {s && (
-                        <div className="text-muted-foreground mt-[4px] ml-[186px] text-[22px] leading-snug text-pretty">
-                          <p className="font-serif italic">"{s.quote}"</p>
-                          {s.quote_en !== s.quote && <p>In English: "{s.quote_en}"</p>}
-                        </div>
-                      )}
+                      <div className={cn("ml-[186px] text-[26px] leading-snug text-pretty", !e.tender && "font-serif italic")}>{e.text}</div>
+                      {e.en && <p className="text-muted-foreground mt-[4px] ml-[186px] text-[22px] leading-snug text-pretty">In English: "{e.en}"</p>}
                     </li>
-                  );
-                })}
+                ))}
               </ol>
             </>
           ) : (
-            <p className="text-muted-foreground text-[28px]">cases.json has no case with a chain.</p>
+            <p className="text-muted-foreground text-[28px]">chains.json of the default building has no {PROOF_CHAIN} with an accepted signal.</p>
           )}
         </div>
         <div className="flex flex-col gap-[24px]">
@@ -330,7 +310,8 @@ function FunnelSlide({ d, n, total }: P) {
   const t = copyFor(d);
   const run = d.funnel.find((f) => f.kind === "system") ?? d.funnel.find((f) => f.kind === "desk") ?? d.funnel[0];
   // A stage smaller than the next one is not a funnel step: the source count, and the items an LLM read
-  // (most signals come from rule-only extractors). Such stages go to a line under the chart.
+  // (most signals come from rule-only extractors). Such stages go to a line under the chart, with their rule:
+  // the source count includes the notice portals, so it is not the "signal sources" count of the About page.
   const stages = run?.stages ?? [];
   const side = stages.filter((s, i) => s.count < (stages[i + 1]?.count ?? 0));
   const steps = stages.filter((s) => !side.includes(s));
@@ -345,7 +326,7 @@ function FunnelSlide({ d, n, total }: P) {
                 <FunnelChart ariaLabel="Funnel of the system run" steps={steps.map((s) => ({ label: s.stage, value: s.count }))} />
               </div>
               {side.length > 0 && (
-                <Caption className="mt-[16px] text-center">{side.map((s) => `${s.stage[0]!.toUpperCase()}${s.stage.slice(1)}: ${num(s.count)}.`).join(" ")}</Caption>
+                <Caption className="mt-[16px] text-center">{side.map((s) => `${s.stage[0]!.toUpperCase()}${s.stage.slice(1)}: ${num(s.count)} (${s.rule}).`).join(" ")}</Caption>
               )}
             </>
           ) : (
@@ -527,10 +508,7 @@ function ResultsSlide({ d, n, total }: P) {
 
 function CloseSlide({ d, n, total }: P) {
   const t = copyFor(d);
-  const fromCopy = t("links").split("\n").flatMap((l) => {
-    const m = l.match(/^-\s*([^:]+):\s*(\S+)$/);
-    return m ? [[m[1]!, m[2]!] as [string, string]] : [];
-  });
+  const fromCopy = linkLines(t("links"));
   const links = fromCopy.length ? fromCopy : Object.entries(d.meta?.links ?? {});
   const team = t("team");
   return (

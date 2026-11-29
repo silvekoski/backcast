@@ -127,6 +127,8 @@ def main() -> int:
             print(f"missing: {path.relative_to(ROOT)}")
             return 1
     found = problems(sub, copies, source_numbers())
+    # Spec 15.8 item 6: every marketing text has a draft and a Deft version.
+    found += [f"missing: submission/copy/{n}.draft.md" for n in COPY_NAMES if not (COPY / f"{n}.draft.md").exists()]
     for p in found:
         print(p)
     if not found:

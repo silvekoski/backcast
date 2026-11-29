@@ -1,6 +1,7 @@
 import { InfoCircle } from "@untitledui/icons";
 import { ExtLink, Facts, Section } from "@/components/app/bits";
 import { PageHeader } from "@/components/ui/page-header";
+import { copyBlocks, linkLines } from "@/deck/copy";
 import { dataOr, useData } from "@/lib/data";
 import { date, human, num } from "@/lib/format";
 
@@ -30,7 +31,9 @@ const STEPS: [string, string][] = [
 
 export function About() {
   const meta = dataOr(useData("meta.json"), null);
-  const links = Object.entries(meta?.links ?? {});
+  // The deck copy lists every submission link (demo, video, slides, repo, report, MCP guide). meta.json has only demo and repo.
+  const fromCopy = linkLines(copyBlocks("deck").links ?? "");
+  const links = fromCopy.length ? fromCopy : Object.entries(meta?.links ?? {});
   const dataset = Object.entries(meta?.dataset ?? {});
   return (
     <>

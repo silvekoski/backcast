@@ -1,19 +1,18 @@
 import { dataOr, useData, type DataState } from "@/lib/data";
 import { date, num, pct, plural, usd } from "@/lib/format";
-import type { BacktestReport, BudgetReport, Case, ExportMeta, FunnelExport, PlaybookExport, Signal, SignalCard, TwinBuilding, TwinItem } from "@/types/backcast";
+import type { BacktestReport, BudgetReport, ChainExport, ExportMeta, FunnelExport, PlaybookExport, SignalCard, TwinBuilding, TwinItem } from "@/types/backcast";
 
 export type DeckData = {
   bt: BacktestReport;
   meta: ExportMeta | null;
-  cases: Case[];
   funnel: FunnelExport[];
   budget: BudgetReport | null;
   cards: SignalCard[];
   playbooks: PlaybookExport[];
   building: TwinBuilding | null;
   items: TwinItem[];
-  /** Signals of the default building, for the English text of a case quote. */
-  signals: Signal[];
+  /** Tender detective chains of the default building, with their signals. */
+  chains: ChainExport[];
   vars: ReturnType<typeof vars>;
 };
 
@@ -23,7 +22,6 @@ const done = (s: DataState<unknown>) => s.status !== "loading";
 export function useDeckData(): DataState<DeckData> {
   const bt = useData("backtest.json");
   const metaS = useData("meta.json");
-  const casesS = useData("cases.json");
   const funnelS = useData("funnel.json");
   const budgetS = useData("budget.json");
   const cardsS = useData("cards.json");
@@ -32,22 +30,21 @@ export function useDeckData(): DataState<DeckData> {
   const bid = meta?.default_building;
   const buildingS = useData(bid ? (`buildings/${bid}/building.json` as const) : null);
   const itemsS = useData(bid ? (`buildings/${bid}/items.json` as const) : null);
-  const signalsS = useData(bid ? (`buildings/${bid}/signals.json` as const) : null);
+  const chainsS = useData(bid ? (`buildings/${bid}/chains.json` as const) : null);
 
-  const optional = [metaS, casesS, funnelS, budgetS, cardsS, pbS, ...(bid ? [buildingS, itemsS, signalsS] : [])];
+  const optional = [metaS, funnelS, budgetS, cardsS, pbS, ...(bid ? [buildingS, itemsS, chainsS] : [])];
   if (!done(bt) || !optional.every(done)) return { status: "loading" };
   if (bt.status !== "ready") return bt;
   const d = {
     bt: bt.data,
     meta,
-    cases: dataOr(casesS, []),
     funnel: dataOr(funnelS, []),
     budget: dataOr(budgetS, null),
     cards: dataOr(cardsS, []),
     playbooks: dataOr(pbS, []),
     building: bid ? dataOr(buildingS, null) : null,
     items: bid ? dataOr(itemsS, []) : [],
-    signals: bid ? dataOr(signalsS, []) : [],
+    chains: bid ? dataOr(chainsS, []) : [],
   };
   return { status: "ready", data: { ...d, vars: vars(d) } };
 }

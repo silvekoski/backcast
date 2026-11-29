@@ -4,7 +4,7 @@ import { Empty, ExtLink, Facts, Loaded, Quote, Section, SyntheticBadge, Table } 
 import { Badge } from "@/components/ui/badge";
 import { PageHeader } from "@/components/ui/page-header";
 import { dataOr, useData } from "@/lib/data";
-import { date, days, human, NA, noticeUrl, num, pct, usd } from "@/lib/format";
+import { clipped, date, days, human, NA, noticeUrl, num, pct, plural, usd } from "@/lib/format";
 import type { ChainExport, PlaybookExport } from "@/types/backcast";
 import { statusTone } from "./Playbooks";
 
@@ -43,7 +43,8 @@ const show = (v: unknown): string =>
 function Detail({ pb, chains }: { pb: PlaybookExport; chains: ChainExport[] }) {
   const p = pb.playbook;
   const bt = p.backtest;
-  const examples = (pb.example_chain_ids ?? []).map((cid) => chains.find((c) => c.chain.chain_id === cid)).filter((c): c is ChainExport => !!c);
+  // A chain without a signal the judge accepted is no hit: it has no evidence to show.
+  const examples = (pb.example_chain_ids ?? []).map((cid) => chains.find((c) => c.chain.chain_id === cid)).filter((c): c is ChainExport => !!c && c.links.some((l) => l.accepted));
   const periods = [
     ["Train", bt?.train],
     ["Test", bt?.test],
@@ -65,7 +66,8 @@ function Detail({ pb, chains }: { pb: PlaybookExport; chains: ChainExport[] }) {
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="flex min-w-0 flex-col gap-6 lg:col-span-2">
           <Section title="Backtest">
-            <Table>
+            {/* Ten columns: the headers wrap, so the last column fits the 2/3 column at the max page width. */}
+            <Table className="[&_th]:whitespace-normal [&_th]:[overflow-wrap:normal]">
               <thead>
                 <tr>
                   <th>Period</th>
@@ -112,7 +114,7 @@ function Detail({ pb, chains }: { pb: PlaybookExport; chains: ChainExport[] }) {
 
           <Section title="Example chains">
             {examples.length === 0 ? (
-              <p className="text-muted-foreground text-sm">No example chains in the export.</p>
+              <p className="text-muted-foreground text-sm">No example chains with accepted evidence in the export.</p>
             ) : (
               <div className="flex flex-col gap-4">
                 {examples.map((c) => (
@@ -168,11 +170,14 @@ function Detail({ pb, chains }: { pb: PlaybookExport; chains: ChainExport[] }) {
 }
 
 function ChainCard({ c }: { c: ChainExport }) {
-  const signals = [...c.signals].sort((a, b) => a.public_date.localeCompare(b.public_date));
+  // Only the signals the judge accepted are evidence. The rejected candidates stay out of the timeline.
+  const accepted = new Set(c.links.filter((l) => l.accepted).map((l) => l.signal_id));
+  const signals = c.signals.filter((s) => accepted.has(s.signal_id)).sort((a, b) => a.public_date.localeCompare(b.public_date));
+  const rejected = c.signals.length - signals.length;
   return (
     <div className="flex flex-col gap-2 rounded-xl border p-3">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="font-medium">{c.chain.tender_title}</span>
+        <span className="font-medium">{clipped(c.chain.tender_title)}</span>
         <Badge>{c.chain.country}</Badge>
         {c.chain.earliest_lead_days != null && <Badge tone="good">{c.chain.earliest_lead_days} days lead</Badge>}
       </div>
@@ -186,13 +191,14 @@ function ChainCard({ c }: { c: ChainExport }) {
               <time className="font-mono">{date(s.public_date)}</time>
               <Badge>{human(s.family)}</Badge>
               <SyntheticBadge item={s} />
-              <span className="font-medium">{s.title}</span>
+              <span className="font-medium">{clipped(s.title)}</span>
             </div>
             <Quote text={s.quote} lang={s.language} en={s.quote_en} />
             <ExtLink href={s.url} className="text-xs" />
           </li>
         ))}
       </ol>
+      {rejected > 0 && <p className="text-muted-foreground border-t pt-2 text-xs">The judge rejected {plural(rejected, "other candidate signal")} for this tender.</p>}
     </div>
   );
 }

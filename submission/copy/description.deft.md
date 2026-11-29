@@ -2,28 +2,26 @@ Manual plain-English pass (Deft not available, see docs/DECISIONS.md D8).
 
 # Description
 
-Field: PromptHack description. Limit: 5,000 characters. Format: plain text, a blank line starts a paragraph, a line that starts with "-" is a bullet. Draft: `description.draft.md`. Order (spec 15.7): problem, product, one example, how it works, results, known limits. Lead (D12): the angles, the dated proof and the readable playbooks.
+Field: PromptHack description. Limit: 5,000 characters. Format: plain text, a blank line starts a paragraph, a line that starts with "-" is a bullet. The hub shows each line on its own line (CSS white-space pre-line), so the numbered steps stay a list. Draft: `description.draft.md`. Order (spec 15.7): problem, product, one example, how it works, results, known limits. Lead (D12): the angles, the dated proof and the readable playbooks.
 
 ## Text
 
 Public buyers write the specification months before the tender, often with the first supplier who talks to them. The call for tenders comes a median 77 days before contract start, and 1 in 4 EU contracts gets a single bid (Viran challenge brief).
 
-Backcast finds what a public buyer will buy before the tender exists. It reads public traces that come long before the tender: building plans, research grants, papers and contract end dates. Each angle becomes a playbook, a readable rule with a trigger, a time window, the expected item and its known failure modes. Every signal and hit traces back to a playbook and a quoted public source.
+Backcast finds what a public buyer will buy before the tender exists. It reads papers that name an aging instrument or a new method, research grants that name an instrument, and prior information notices that name equipment. Each angle becomes a playbook, a readable rule with a trigger, a time window, the expected item and its known failure modes. Every signal and hit traces back to a playbook and a quoted public source.
 
-Example: the Noodi chain. On 7 May 2024, Tampere University announced the renovation and expansion of its Sähkötalo building. Noodi, the new part, is a hub for experimental research. On 19 May 2026, the university called for tenders for 16 Class II biosafety cabinets and 2 glove boxes for Noodi (TED 340043-2026). The lead time, from the signal public date to the tender, is 742 days. Tenders for an RF chamber (772 days) and for incubators (784 days) followed in June 2026. Each event in the chain has a URL, a public date and an exact quote. Backcast also reads the public floor plan of Sähkötalo and shows in a 3D twin what each room will need.
-
-A second dated case comes from research grants. The research.fi portal shows the FINTIMS funding decision for the University of Helsinki on 13 Dec 2022. The tender for its thermal ionisation mass spectrometer came on 23 Dec 2024, 741 days later. The live playbook "an infrastructure grant names an instrument" watches for this pattern.
+Example: the Noodi chain. On 7 May 2024, Tampere University announced the renovation and expansion of its Sähkötalo building. Noodi, the new part, is a hub for experimental research. On 19 May 2026, the university called for tenders for 16 Class II biosafety cabinets and 2 glove boxes for Noodi (TED 340043-2026). The lead time, from the signal public date to the tender, is 742 days. Tenders for an RF chamber (772 days) and for incubators (784 days) followed in June 2026. Each event in the chain has a URL, a public date and an exact quote. Backcast also reads the public floor plan of Sähkötalo and shows in a 3D twin what each room will need. A live playbook has a dated case too: a University of Helsinki grant for a mass spectrometer was public 741 days before its tender.
 
 How it works:
-- The tender detective starts from a real tender and searches back in time for grants, papers, building plans, minutes and contract end dates. An LLM judge accepts or rejects each candidate signal and writes its reason.
-- The playbook factory mines playbooks from these chains and also proposes new angles by itself.
-- The backtest runs each playbook on tenders it did not learn from. A playbook goes live only if it beats B1 prior information notices and B2 contract clock. It must also hold in both test folds and reach a precision of at least 1.2 times the base rate.
-- The signal desk runs the live playbooks each week. It gives each supplier at most 20 signal cards, each matched to a product line and explained in a brief. Through the Backcast MCP server, Viran's own Claude can list, run and backtest playbooks, propose new ones, and read chains, signals and briefs.
+1. The tender detective starts from a real tender and searches back in time for grants, papers, building plans, minutes and contract end dates. An LLM judge accepts or rejects each candidate signal and writes its reason.
+2. The playbook factory mines playbooks from these chains and also proposes new angles by itself.
+3. The backtest runs each playbook on tenders it did not learn from. A playbook goes live only if it beats B1 prior information notices and B2 contract clock. It must also hold in both test folds and reach a precision of at least 1.2 times the base rate.
+4. The signal desk runs the live playbooks each week. It gives each supplier at most 20 signal cards, each matched to a product line and explained in a brief. Through the Backcast MCP server, Viran's own Claude can list, run and backtest playbooks, propose new ones, and read chains, signals and briefs.
 
 Results of the backtest. Test period 1 Jun 2026 to 26 Nov 2026, 37,303 test tenders: 5,101 from the dataset, the rest TED notices of the same buyers.
 - 5 live playbooks out of 26 tested. The machine proposed 2 of them and mined 1 from real chains.
 - 55 hits on 42 distinct tenders, 28 false alarms and 156 pending. Precision is 66.3%.
-- Median lead time per tender of 504.5 days, against 152 days for B1 prior information notices and 166 days for B2 contract clock. Per hit, the median is 471 days, and 67.3% of hits came 365 days or more before the tender. B1 and B2 missed 27 of the hits.
+- Median lead time per tender of 504.5 days, against 152 days for B1 prior information notices and 166 days for B2 contract clock. Per hit, the median is 471 days, and 67.3% of hits came 365 days or more before the tender. B1 and B2 missed 27 of the 42 hit tenders.
 - LLM cost of USD 0.04 per hit. The LLM ledger shows USD 4.58 spent of the USD 30 budget.
 
 Known limits:
@@ -47,7 +45,7 @@ Next steps: resolve the 156 pending predictions as new tenders come in, and remo
 | 742 days | `ui/public/data/chains.json`, chain:ted:FI:340043-2026, earliest_lead_days |
 | RF chamber 772 days, 18 Jun 2026 | `ui/public/data/chains.json`, chain:ted:FI:420958-2026 |
 | incubators 784 days, 30 Jun 2026 | `ui/public/data/chains.json`, chain:ted:FI:448371-2026 |
-| 13 Dec 2022, 23 Dec 2024, 741 days | `cases/fintims.yaml`, `ui/public/data/chains.json` chain:ted:FI:790608-2024 (signal rfi:71205) |
+| 741 days (FINTIMS grant 13 Dec 2022, tender 23 Dec 2024) | `cases/fintims.yaml`, `ui/public/data/chains.json` chain:ted:FI:790608-2024 (signal rfi:71205) |
 | 20 signals | `config.yaml` desk.cap_per_supplier_week |
 | 1.2 | `config.yaml` gate.min_lift, `docs/BACKTEST.md` gate checks |
 | 1 Jun 2026 to 26 Nov 2026 | `ui/public/data/backtest.json` test_period |
@@ -58,7 +56,7 @@ Next steps: resolve the 156 pending predictions as new tenders come in, and remo
 | 504.5 days per tender, 152, 166 days | `ui/public/data/backtest.json` baselines[Backcast], baselines[B1], baselines[B2] median_lead_days (per tender covered). `docs/BACKTEST.md` table "Backcast against the baselines" |
 | 471 days per hit | `ui/public/data/backtest.json` overall.median_lead_days (per hit) |
 | 67.3% | `ui/public/data/backtest.json` overall.share_over_365 0.673 |
-| 27 | `ui/public/data/backtest.json` overall.hits_missed_by_baselines |
+| 27 of the 42 hit tenders | `ui/public/data/backtest.json` overall.hits_missed_by_baselines (distinct hit tenders, `engine/backcast/backtest/metrics.py`) and baselines[Backcast].tenders_covered 42 |
 | USD 0.04 | `ui/public/data/backtest.json` cost_per_hit_usd 0.041376 |
 | USD 4.58, USD 30 | `ui/public/data/budget.json` spent_usd 4.575827, total_usd 30 |
 | 0.012, 0.037, 0.05, 2 of 5 | `docs/BACKTEST.md` multiple testing (adjusted p of pb-m-pin-names-equipment and pb-aging-instrument-fleet-replacement) |
@@ -70,7 +68,7 @@ Next steps: resolve the 156 pending predictions as new tenders come in, and remo
 
 - Length and format: counted by `scripts/check_submission.py`. Plain text, no markdown marks, no links, no tagline repeat.
 - Facts: every number is in the table above. The checker also finds each number in the source files.
-- Names: one name for one thing. Backcast, playbook, signal, tender detective, playbook factory, signal desk, backtest, hit, false alarm, pending, lead time, B1 prior information notices, B2 contract clock, live, candidate, proposed, mined. "Building plans" and "contract end dates" are the same words as in the README and the deck.
+- Names: one name for one thing. Backcast, playbook, signal, tender detective, playbook factory, signal desk, backtest, hit, false alarm, pending, lead time, B1 prior information notices, B2 contract clock, live, candidate, proposed, mined. The angles in the product paragraph are the angles of the 5 live playbooks, with the same words as deck insight.body. "Building plans" and "contract end dates" in step 1 are the same words as in the README and the deck.
 - No em dash, no semicolon. Sentences of 25 words or fewer.
 
 ## Changes from the draft
@@ -93,3 +91,12 @@ Next steps: resolve the 156 pending predictions as new tenders come in, and remo
 - The lead time comparison mixed a median per hit (471) with medians per tender (152, 166). It now compares per tender (504.5 against 152 and 166) and gives 471 as the median per hit.
 - "CPV" is now "product code (CPV)". "VEAT" left with the Turku case.
 - New "Next steps" paragraph (the PromptHack guide asks for what comes next). Each step answers a known limit.
+
+## Final review fixes (2026-11-29)
+
+- Angles: the product paragraph named building plans and contract end dates, but no live playbook uses them. The construction playbooks are candidates (lift 0.46 and 0.58). pb-k11-contract-end fails the lead time check.
+- The paragraph now names the angles of the 5 live playbooks. Papers: pb-k16-instrument-aging, pb-aging-instrument-fleet-replacement and pb-new-method-needs-instrument-class. Research grants: pb-k7-grant-names-instrument. Notices that name equipment: pb-m-pin-names-equipment, the source of the 15 contract_clock hits.
+- Deck insight.body names the same angles. Building plans stay only in the Noodi example, which the known limits mark as a candidate.
+- "B1 and B2 missed 27 of the hits" is now "27 of the 42 hit tenders". `hits_missed_by_baselines` counts distinct hit tenders, not hits. The deck results.body has the same fix. `docs/BACKTEST.md` is frozen and keeps its words.
+- How it works: the four bullets are now the numbered steps 1 to 4 (junction-submit, spec 15.7 template).
+- Decision on FINTIMS (replaces `docs/decisions/ws9-part2.md` D9): the FINTIMS paragraph is now one sentence at the end of the Noodi example. The description has one example (junction-submit). The sentence keeps the only dated case of a live playbook (D12), because the Noodi playbooks are candidates. Do not flag the sentence as a second example.

@@ -7,7 +7,8 @@
 | ui-starter-kit | github.com/silvekoski/ui-starter-kit | MIT | Design system, components and charts of the UI, the deck and the cover. Copied and changed. |
 | Remotion video template | github.com/henrikkvamme/junction-2026 (`.claude/skills/remotion-video`) | see the repository | Method and project structure for the video. |
 | controlane video | github.com/silvekoski/controlane (`video/`) | see the repository | Beat structure, voice timing and stills review. Method only. |
-| yard-simulation | github.com/silvekoski/yard-simulation | see the repository | Walk-through controls, minimap and photo mode. Method only. |
+| yard-simulation | github.com/silvekoski/yard-simulation | see the repository (same author as Backcast) | The field shift game in Walk mode (`ui/src/twin/game.ts`, `GameHud.tsx`). Adapted code: the round minimap that turns with the camera (`src/minimap.ts`), the HUD layout with the ticket, the radio call that types out and the toasts (`src/hud.ts`), the day and night colors (`src/sky.ts`), the controls table and the ring that opens after 0.8 s of standing still. |
+| nightshift | github.com/silvekoski/nightshift | see the repository (same author as Backcast) | Adapted code in `ui/src/twin/game.ts`: the technician animation blend of idle, walk and run (`src/player.ts`), the follow camera with mouse look and the chase yaw (`src/follow-camera.ts`), the flashlight spot light. |
 | Stoa desk studio | github.com/henrikkvamme/junction-2026 (`stoa-desk-studio`) | MIT, Copyright (c) 2026 Pixel Point | `ui/src/twin/homography.ts` is copied from `src/app/hud/homography.ts`. Only the `Point` import changed. The smallest-room hit rule of the twin follows the same project (method only). |
 | Stoa desk and drawings | github.com/henrikkvamme/junction-2026 (`stoa-desk`, `stoa-drawings`) | no license file | Method only: the ink and walls layers and the offset blurred wall shadow. No code copied. |
 | three.js | threejs.org | MIT | 3D twin. |
@@ -51,6 +52,14 @@
 | Europe PMC (open access full text) | per article license (CC or public domain only) | Full text XML of 102 papers, for the methods and acknowledgment sections. |
 | Supplier websites (zeiss.com, waldner.de, philips.co.uk) | public pages | First drafts of the three supplier profiles in `suppliers/`. |
 | Viran challenge brief and slides (prompthack.aaltoes.com, PromptHack 05) | challenge material | The two context facts "77 days" and "1 in 4" in the video, the deck and the description. Exact text in `docs/sources/viran-brief.md`. |
+
+## 3D models and textures
+
+| What | Source | License | Use |
+|---|---|---|---|
+| Technician (`ui/public/game/technician.glb`) | Microsoft Rocketbox `Construction_Male_01` and its clips, as built in github.com/silvekoski/nightshift | MIT, Copyright (c) 2020 Microsoft. The license file is `ui/public/game/LICENSE-Rocketbox.md`. | The player of the field shift game. |
+| Spruce (`ui/public/game/spruce.glb`) | "Spruce" by randum (sketchfab.com/randum), sketchfab.com/3d-models/spruce-7505b872dd6a447ea698efc1ab2d8f8f, decimated in github.com/silvekoski/nightshift | CC BY 4.0 | The trees on the campus ground. |
+| `asphalt_02` and `concrete_floor_01` (`ui/public/game/*_diff_1k.jpg`) | Poly Haven (polyhaven.com/a/asphalt_02, polyhaven.com/a/concrete_floor_01), from github.com/silvekoski/yard-simulation, shrunk to 1024 px | CC0 1.0 | The forecourt and the walks to the entrances. |
 
 ## Fonts
 
