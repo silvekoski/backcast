@@ -9,4 +9,4 @@ Set Padding 56
 Set Framerate 30
 Set TypingSpeed 55ms
 Set CursorBlink false
-Set WaitTimeout 300s
+Set WaitTimeout 1800s

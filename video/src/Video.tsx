@@ -3,10 +3,11 @@
 import { AbsoluteFill, Audio, Sequence, interpolate, staticFile, useCurrentFrame } from "remotion";
 import config from "../video.config.json";
 import script from "../script.json";
-import { AUDIO, C, DISPLAY, H, Label, MONO, Rail, SceneFade, Stage, prog } from "./kit";
+import { AUDIO, C, DISPLAY, H, Label, MONO, Rail, SceneFade, Stage, TEXT, prog } from "./kit";
 import { RAIL, SFX, STAGES } from "./cues";
 import { SCENES } from "./scenes";
 import timeline from "./timeline.json";
+import captions from "./captions.json";
 
 const FPS = config.fps;
 const END = timeline[timeline.length - 1].from + timeline[timeline.length - 1].frames;
@@ -49,10 +50,24 @@ const DUCK = (config.music as { duck?: number } | null)?.duck ?? 1;
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 const speaking = (fr: number) => Math.max(0, ...VOICE.map(([a, b]) => interpolate(fr, [a - 8, a, b, b + 12], [0, 1, 1, 0], clamp)));
 
+// Burned-in captions from the voice word timings (vo/captions.py writes src/captions.json and out/backcast.srt).
+const Captions = () => {
+  const f = useCurrentFrame();
+  const c = (captions as { from: number; to: number; text: string }[]).find((c) => f >= c.from && f < c.to);
+  if (!c) return null;
+  const o = Math.min(interpolate(f, [c.from, c.from + 4], [0, 1], clamp), interpolate(f, [c.to - 3, c.to], [1, 0], clamp));
+  return (
+    <AbsoluteFill style={{ justifyContent: "flex-end", alignItems: "center", paddingBottom: 26, pointerEvents: "none" }}>
+      <div style={{ opacity: o, maxWidth: 1500, padding: "10px 26px", borderRadius: 14, background: "rgba(28,26,51,0.86)", color: "#FFFFFF",
+        fontFamily: TEXT, fontSize: 38, fontWeight: 500, lineHeight: 1.25, letterSpacing: "-0.005em", textAlign: "center" }}>{c.text}</div>
+    </AbsoluteFill>
+  );
+};
+
 const Music = () => {
   const m = AUDIO.music;
   if (!m) return null;
-  return <Audio src={staticFile(m.file)} loop volume={(fr) => interpolate(fr, [0, 60, END - 120, END], [0, m.volume, m.volume, 0], clamp) * (1 - (1 - DUCK) * speaking(fr))} />;
+  return <Audio src={staticFile(m.file)} volume={(fr) => interpolate(fr, [0, 60, END - 200, END - 70], [0, m.volume, m.volume, 0], clamp) * (1 - (1 - DUCK) * speaking(fr))} />;
 };
 
 export const Video = () => (
@@ -81,6 +96,7 @@ export const Video = () => (
         <Audio src={staticFile(`sfx/${name}.mp3`)} volume={vol} />
       </Sequence>
     ))}
+    <Captions />
     <Music />
   </AbsoluteFill>
 );

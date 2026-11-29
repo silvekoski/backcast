@@ -10,6 +10,16 @@ TOKEN = re.compile(r"\.?([A-Za-z_]\w*)|\[(\w+)=([^\]]+)\]|\[(\d+)\]")
 MONTHS = "January February March April May June July August September October November December".split()
 ONES = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split()
 TENS = "_ _ twenty thirty forty fifty sixty seventy eighty ninety".split()
+ORD = ("_ first second third fourth fifth sixth seventh eighth ninth tenth eleventh twelfth thirteenth fourteenth fifteenth "
+       "sixteenth seventeenth eighteenth nineteenth twentieth").split()
+
+
+def day_words(n):
+    """1 -> 'first', 19 -> 'nineteenth', 31 -> 'thirty-first'."""
+    if n <= 20:
+        return ORD[n]
+    t, o = divmod(n, 10)
+    return f"{TENS[t]}-{ORD[o]}" if o else TENS[t][:-1] + "ieth"
 
 
 def get(data, path):
@@ -32,6 +42,7 @@ def get(data, path):
     return cur
 
 
+
 def year_words(y):
     hi, lo = divmod(int(y), 100)
     if lo == 0:
@@ -51,6 +62,9 @@ def say(x, kind):
     if kind == "month_year":
         d = dt.date.fromisoformat(str(x)[:10])
         return f"{MONTHS[d.month - 1]} {year_words(d.year)}"
+    if kind == "date":
+        d = dt.date.fromisoformat(str(x)[:10])
+        return f"{MONTHS[d.month - 1]} {day_words(d.day)}, {year_words(d.year)}"
     if kind == "year":
         return year_words(str(x)[:4])
     return str(x)

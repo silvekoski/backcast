@@ -18,10 +18,13 @@ const t0 = () => {
 };
 
 /** Scroll to the first element that matches, eased, with a margin above it. No match within 3 s: no scroll. */
-const scrollToEl = async (page, locator, ms = 1400) => {
+const scrollToEl = async (page, locator, ms = 1400, margin = 90) => {
   const box = await locator.first().boundingBox({ timeout: 3000 }).catch(() => null);
-  if (box) await smoothScroll(page, Math.max(0, (await page.evaluate(() => scrollY)) + box.y - 90), ms);
+  if (box) await smoothScroll(page, Math.max(0, (await page.evaluate(() => scrollY)) + box.y - margin), ms);
 };
+
+/** Hides the drawn cursor (CURSOR) after the last click of a take, so it does not sit on the page content. */
+const hideCursor = (page) => page.evaluate(() => document.querySelectorAll('body > div[style*="2147483647"]').forEach((d) => (d.style.display = "none")));
 
 /** Waits until the twin engine is ready (WebGPU, or WebGL with ?renderer=webgl). */
 const twinReady = (page) => page.waitForFunction(() => window.__twin?.ready, null, { timeout: 90000 });
@@ -60,7 +63,8 @@ export const takes = {
       return { removed };
     },
   },
-  // Page 2, Signal detail: open the top card, then the chain timeline, the quotes and the brief. Scene s22.
+  // Page 2, Signal detail: open the top card, then the brief section by section, one per phrase of the voice (s21):
+  // the named contacts (the role-only rows scroll under the app bar), price intel, installed base, talking points.
   "R2-signal": {
     url: "#/signals",
     async act(page) {
@@ -68,12 +72,22 @@ export const takes = {
       await page.waitForTimeout(600);
       await press(page, page.locator('a[href^="#/signals/"]').first());
       const opened = m();
+      await hideCursor(page);
+      await page.waitForTimeout(1000);
+      const marks = { opened };
+      const steps = [
+        ["contacts", page.getByRole("row").filter({ has: page.getByRole("link") }), 58],
+        ["price", page.getByRole("heading", { name: "Price intel" }), 70],
+        ["installed", page.getByRole("heading", { name: "Installed base" }), 70],
+        ["talking", page.getByRole("heading", { name: "Talking points" }), 70],
+      ];
+      for (const [name, loc, margin] of steps) {
+        marks[name] = m();
+        await scrollToEl(page, loc, 800, margin);
+        await page.waitForTimeout(1800);
+      }
       await page.waitForTimeout(1500);
-      await smoothScroll(page, 700, 3200);
-      await page.waitForTimeout(800);
-      await scrollToEl(page, page.getByRole("heading", { name: "Brief" }), 2400);
-      await page.waitForTimeout(1500);
-      return { opened };
+      return marks;
     },
   },
   // Page 3, Playbooks: the list with status, origin and backtest numbers. Scene s12.
@@ -89,20 +103,25 @@ export const takes = {
       await page.waitForTimeout(800);
     },
   },
-  // Page 3, Playbook detail: the YAML, the note, the gate checks and the example chains. Scene s12.
+  // Page 3, Playbook detail: the playbook that the factory proposed itself (origin proposed, live), with its note, gate
+  // checks and definition. Scenes s11, s12.
   "R3b-playbook": {
     url: "#/playbooks",
+    // 16:9 (1920x1080): the page can then scroll far enough that the empty example chains block sits under the app bar.
+    viewport: { width: 1280, height: 720 },
     async act(page) {
       const m = t0();
       await page.waitForTimeout(600);
-      await press(page, page.locator('a[href^="#/playbooks/"]').first());
+      await press(page, page.locator('a[href="#/playbooks/pb-aging-instrument-fleet-replacement"]').first());
       const opened = m();
-      await page.waitForTimeout(1500);
-      await smoothScroll(page, 650, 3000);
-      await page.waitForTimeout(1000);
-      await smoothScroll(page, 1400, 3000);
-      await page.waitForTimeout(1000);
-      return { opened };
+      await hideCursor(page);
+      // The page top (badges, backtest table, the note's rule) holds for s11 and the first half of s12. Then one scroll
+      // goes past the empty example chains block to the YAML and the definition (window 180 to 720 days).
+      await page.waitForTimeout(8000);
+      const yaml = m();
+      await scrollToEl(page, page.getByRole("heading", { name: "YAML" }), 1400, 70);
+      await page.waitForTimeout(5000);
+      return { opened, yaml };
     },
   },
   // Page 4, Backtest: the KPI tiles, the baselines B0, B1 and B2, the breakdowns, the lead time chart. Scenes s13, s14.
@@ -223,24 +242,29 @@ export const takes = {
       return { room, clicked, evidence };
     },
   },
-  // Twin 3, walk-through: walk mode, a few steps and turns, then photo mode. Scenes s19.
+  // Twin 3, walk-through: a click locks the pointer (as a user does), so the "Click to look around" hint goes. The path
+  // stays out of the tender rings, so no room panel opens. The minimap and the legend show the rooms that wait. Scene s19.
   "R11-twin-walk": {
     url: "#/buildings?mode=walk",
     settle: 4000,
     async act(page) {
       await twinReady(page);
       await page.evaluate(() => window.__twin.setMode("walk"));
-      await page.waitForTimeout(1200);
+      await page.evaluate(() => window.__twin.look(3.14, -0.05));
+      await page.waitForTimeout(1000);
+      const box = await page.locator("canvas").first().boundingBox();
+      await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+      await hideCursor(page); // it would stay in the middle of the view while the pointer is locked
+      await page.waitForTimeout(600);
       const m = t0();
       await page.evaluate(() => window.__twin.walk(["KeyW"], 2600));
-      await page.evaluate(() => window.__twin.look(0.9, -0.05));
-      await page.evaluate(() => window.__twin.walk(["KeyW"], 2000));
-      await page.evaluate(() => window.__twin.look(-0.6, -0.1));
-      await page.evaluate(() => window.__twin.walk(["KeyW", "KeyA"], 1800));
-      const photo = m();
-      await page.evaluate(() => window.__twin.setMode("photo"));
-      await page.waitForTimeout(2500);
-      return { photo };
+      for (let i = 0; i < 12; i++) {
+        await page.evaluate(() => window.__twin.look(0.05, 0));
+        await page.waitForTimeout(40);
+      }
+      await page.evaluate(() => window.__twin.walk(["KeyW"], 2400));
+      await page.waitForTimeout(1500);
+      return { walked: m() };
     },
   },
 };

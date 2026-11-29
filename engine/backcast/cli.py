@@ -281,8 +281,12 @@ def factory_run(dry_run: bool = flag(False, "--dry-run", help=DRY_HELP)) -> None
 @app.command()
 def backtest(playbook: Optional[str] = typer.Option(None, help="One playbook id."),
              fold: Optional[int] = typer.Option(None, min=0, max=2, help="0: train and test, 1 or 2: a stability fold. Default: all."),
-             dry_run: bool = flag(False, "--dry-run", help=DRY_HELP)) -> None:
+             dry_run: bool = flag(False, "--dry-run", help=DRY_HELP),
+             report: bool = flag(False, "--report", help="Show the result of the last full run (backtest.json). Runs nothing.")) -> None:
     """Backtest the live and candidate playbooks on the held-out period."""
+    if report:
+        show(_backtest_report(), "backtest: last full run")
+        return
     if dry_run:
         show(run_hook("backtest", _backtest_estimate, playbook=playbook, fold=fold), "backtest dry run")
         return
@@ -290,8 +294,23 @@ def backtest(playbook: Optional[str] = typer.Option(None, help="One playbook id.
     if isinstance(res, dict) and "slices" in res:  # ws4 summary: a full run also refreshes the report files
         if playbook is None and fold is None:
             call(hook("backcast.backtest.report:write_report"), summary=res)
-        res = res["slices"].get("overall") or {pid: e["results"].get("test") for pid, e in res["playbooks"].items()}
+        # The "overall" slice of a --playbook run covers that one playbook only, so show its own test result instead.
+        res = (res["slices"].get("overall") if playbook is None else None) or {
+            pid: e["results"].get("test") for pid, e in res["playbooks"].items()}
     show(res, "backtest")
+
+
+def _backtest_report() -> dict:
+    """The headline of the published run: how many playbooks were tested and went live, and the overall test result."""
+    from backcast.export import read_export
+    b = read_export("backtest.json")
+    if not b:
+        console.print(f"[{BAD}]No backtest.json yet. Run backcast backtest first.[/]")
+        raise typer.Exit(1)
+    o = b["overall"]
+    return {"run_id": b["run_id"], "test_period": " to ".join(b["test_period"]), "playbooks_tested": len(b["by_playbook"]),
+            "live": b["n_live"], "candidate": b["n_candidate"],
+            **{k: o[k] for k in ("hits", "false_alarms", "pending", "precision", "median_lead_days")}}
 
 
 def _backtest_estimate(playbook: str | None, fold: int | None) -> list[dict]:
@@ -398,6 +417,8 @@ def case_run(case_id: str) -> None:
     for note in c.corrections:
         console.print(f"[{WARN}]correction:[/] {note}")
     if bad:
+        console.print(f"[{WARN}]{bad} quote(s) not found. Fetch the case sources with `uv run python -m backcast.cases`. "
+                      "Dataset quotes (source hf) also need data/raw/hf.[/]")
         raise typer.Exit(1)
 
 

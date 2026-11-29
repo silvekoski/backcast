@@ -24,15 +24,22 @@ export function Cover() {
   const vars = state.status === "ready" ? state.data.vars : {};
   const [title = "Backcast", tagline = "", ...rest] = paragraphs(social ? (copyBlocks("social")["Image"] ?? "") : copyText("cover"));
   const [big, label] = numberAndLabel(rest, vars);
+  const [value, unit] = (big ?? "").split(/\s+(.*)/);
   const [w, h] = social ? [1280, 640] : [1600, 1200];
   const status = state.status === "ready" || state.status === "loading" ? null : state.status === "missing" ? `${state.file} is missing` : `${state.file}: ${state.message}`;
 
   const num = (
-    <div className={cn("flex flex-col", !social && "items-end text-right")}>
+    <div className={cn("flex flex-col", !social && "w-[640px] shrink-0 items-end text-right")}>
       <div className={cn("text-primary font-mono leading-none font-semibold tracking-[-0.03em] whitespace-nowrap tabular-nums", social ? "text-[72px]" : "text-[104px]")}>
-        {status ?? big}
+        {status ?? (
+          <>
+            {value}
+            {/* The unit in the sans face: a monospace space between number and unit reads as a gap. */}
+            {unit && <span className="ml-[0.2em] font-sans text-[0.55em] font-medium tracking-normal">{unit}</span>}
+          </>
+        )}
       </div>
-      <div className={cn("text-muted-foreground mt-[12px] leading-snug text-balance", social ? "max-w-[520px] text-[22px]" : "max-w-[600px] text-[32px]")}>{label}</div>
+      <div className={cn("text-muted-foreground mt-[12px] leading-snug text-pretty", social ? "max-w-[520px] text-[24px]" : "text-[48px]")}>{label}</div>
     </div>
   );
   const name = (

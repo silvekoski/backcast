@@ -165,6 +165,7 @@ def run_playbook(id: str, as_of: str | None = None, countries: list[str] | None 
         preds = _ws("run_playbook", playbook_id=id, as_of=d, countries=countries, use_llm=use_llm, write=False, publish=False)
     except ToolError:
         preds = _plain(_run_local(id, d, countries, use_llm))
+    preds = sorted(preds, key=lambda p: p.get("score") or 0, reverse=True)
     return {"playbook_id": id, "as_of": str(d), "n": len(preds), "predictions": preds[:50]}
 
 

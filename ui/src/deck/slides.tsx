@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { FunnelChart } from "@/components/charts";
 import { TwinShot } from "@/cover/TwinShot";
 import { asset, cn } from "@/lib";
+import type { SignalCard } from "@/types/backcast";
 import { date, daysBetween, eur, human, num, pct } from "@/lib/format";
 import { copyBlocks, copyText, fill } from "./copy";
 import { days, type DeckData } from "./data";
@@ -18,6 +19,9 @@ const clip = (s: string | null | undefined, n: number) => {
 };
 
 type P = { d: DeckData; n: number; total: number };
+
+/** "B1 prior information notices", the one name of a baseline in every material. */
+const method = (r: { baseline: string; name: string }) => (r.baseline === "Backcast" ? r.name : `${r.baseline} ${r.name.toLowerCase()}`);
 
 function copyFor(d: DeckData) {
   const b = copyBlocks("deck");
@@ -58,8 +62,8 @@ function InsightSlide({ d, n, total }: P) {
           const us = r.baseline === "Backcast";
           const w = (r.lead / max) * 100;
           return (
-            <div key={r.baseline} className="grid grid-cols-[420px_1fr] items-center gap-[32px]">
-              <div className={cn("text-[28px] leading-tight", us ? "text-foreground font-semibold" : "text-muted-foreground")}>{r.name}</div>
+            <div key={r.baseline} className="grid grid-cols-[460px_1fr] items-center gap-[32px]">
+              <div className={cn("text-[28px] leading-tight", us ? "text-foreground font-semibold" : "text-muted-foreground")}>{method(r)}</div>
               <div className="border-foreground/30 relative h-[56px] border-r-4">
                 <div
                   className={cn("absolute top-0 right-0 h-full rounded-l-[14px]", us ? "bg-primary glow" : "bg-[#d9d6f2]")}
@@ -75,7 +79,7 @@ function InsightSlide({ d, n, total }: P) {
             </div>
           );
         })}
-        <div className="text-muted-foreground grid grid-cols-[420px_1fr] gap-[32px] text-[22px]">
+        <div className="text-muted-foreground grid grid-cols-[460px_1fr] gap-[32px] text-[22px]">
           <span />
           <div className="flex justify-between">
             <span>Earlier</span>
@@ -163,47 +167,43 @@ function FactorySlide({ d, n, total }: P) {
     .filter((p) => p.playbook.status === "live")
     .sort((a, b) => (b.playbook.backtest?.test?.hits ?? 0) - (a.playbook.backtest?.test?.hits ?? 0))
     .slice(0, 5);
+  const cols = "grid-cols-[1fr_150px_140px_150px_190px]";
   return (
     <Slide n={n} total={total} title={t("factory.title")}>
-      <div className="grid min-h-0 flex-1 grid-cols-[1fr_1.1fr] gap-[80px]">
-        <div className="flex flex-col gap-[32px]">
-          <Md className="text-[32px] leading-snug">{t("factory.body")}</Md>
-          <Md className="text-primary text-[34px] leading-snug font-medium">{t("factory.live")}</Md>
+      <div className="grid grid-cols-[1fr_auto] items-start gap-[64px]">
+        <div className="flex flex-col gap-[20px]">
+          <Md className="text-[30px] leading-snug">{t("factory.body")}</Md>
+          <Md className="text-primary text-[30px] leading-snug font-medium">{t("factory.live")}</Md>
         </div>
-        <div className="flex min-h-0 flex-col gap-[28px]">
-          <div className="grid grid-cols-3 gap-[24px]">
-            <Big value={num(d.bt.n_candidate)} label="Candidates" />
-            <Big value={num(d.bt.n_live)} label="Live" accent />
-            <Big value={num(d.bt.n_retired)} label="Retired" />
-          </div>
-          {live.length > 0 && (
-            <div className="bg-card glow-soft flex flex-col rounded-[24px] border px-[32px] py-[16px]">
-              <div className="text-muted-foreground grid grid-cols-[1fr_150px_140px_150px] gap-[16px] border-b py-[12px] text-[20px]">
-                <span>Live playbook</span>
-                <span className="text-right">Test hits</span>
-                <span className="text-right">Precision</span>
-                <span className="text-right">Median lead</span>
-              </div>
-              {live.map((p) => {
-                const s = p.playbook.backtest?.test;
-                return (
-                  <div key={p.playbook.id} className="grid grid-cols-[1fr_150px_140px_150px] items-center gap-[16px] border-b py-[14px] text-[24px] last:border-b-0">
-                    <span className="flex min-w-0 items-center gap-[12px]">
-                      <span className="min-w-0 leading-tight">{clip(p.playbook.name, 60)}</span>
-                      {p.playbook.origin === "proposed" && (
-                        <span className="text-primary border-primary/40 shrink-0 rounded-md border px-[8px] text-[18px]">proposed</span>
-                      )}
-                    </span>
-                    <span className="text-right font-mono tabular-nums">{num(s?.hits)}</span>
-                    <span className="text-right font-mono tabular-nums">{pct(s?.precision)}</span>
-                    <span className="text-right font-mono tabular-nums">{days(s?.median_lead_days)} d</span>
-                  </div>
-                );
-              })}
-            </div>
-          )}
+        <div className="grid grid-cols-3 gap-[20px]">
+          <Big value={num(d.bt.n_candidate)} label="Candidate" className="w-[190px] p-[24px]" />
+          <Big value={num(d.bt.n_live)} label="Live" accent className="w-[190px] p-[24px]" />
+          <Big value={num(d.bt.n_retired)} label="Retired" className="w-[190px] p-[24px]" />
         </div>
       </div>
+      {live.length > 0 && (
+        <div className="bg-card glow-soft mt-auto flex flex-col rounded-[24px] border px-[36px] py-[12px]">
+          <div className={cn("text-muted-foreground grid gap-[20px] border-b py-[12px] text-[22px]", cols)}>
+            <span>Live playbook</span>
+            <span>Origin</span>
+            <span className="text-right">Test hits</span>
+            <span className="text-right">Precision</span>
+            <span className="text-right">Median lead time</span>
+          </div>
+          {live.map((p) => {
+            const s = p.playbook.backtest?.test;
+            return (
+              <div key={p.playbook.id} className={cn("grid items-center gap-[20px] border-b py-[14px] text-[26px] last:border-b-0", cols)}>
+                <span className="min-w-0 leading-tight text-pretty">{clip(p.playbook.name, 90)}</span>
+                <span className={cn("font-mono text-[22px]", p.playbook.origin === "proposed" ? "text-primary" : "text-muted-foreground")}>{p.playbook.origin}</span>
+                <span className="text-right font-mono tabular-nums">{num(s?.hits)}</span>
+                <span className="text-right font-mono tabular-nums">{pct(s?.precision)}</span>
+                <span className="text-right font-mono tabular-nums">{days(s?.median_lead_days)} days</span>
+              </div>
+            );
+          })}
+        </div>
+      )}
     </Slide>
   );
 }
@@ -213,7 +213,7 @@ const KIND: Record<string, string> = {
   tender: "Tender",
   award: "Award",
   construction: "Construction",
-  prior_info: "Early notice",
+  prior_info: "Prior information notice",
   grant: "Grant",
   paper: "Paper",
   press: "Press",
@@ -230,8 +230,13 @@ function ProofSlide({ d, n, total }: P) {
   const best = chains.sort((a, b) => b.lead - a.lead)[0];
   const c = best?.c;
   const events = best?.events ?? [];
-  // Keep the first signals and the tender: the chain reads from left to right in time.
-  const shown = events.length > 6 ? [...events.slice(0, 5), events.find((e) => e.kind === "tender") ?? events[events.length - 1]!] : events;
+  // Four steps a reader can follow in full: the first event of each kind before the first tender, then that tender.
+  const tender = events.find((e) => e.kind === "tender");
+  const before = events.filter((e, i) => e !== tender && events.findIndex((x) => x.kind === e.kind) === i && e.date <= (tender?.date ?? e.date));
+  const shown = [...before.slice(0, 3), ...(tender ? [tender] : [])];
+  // Quotes in English only: a signal quote in another language shows the English text of its signal row next to it.
+  const sig = (id: string | null | undefined) => d.signals.find((s) => s.signal_id === id);
+  const host = (url: string) => new URL(url).hostname.replace(/^www\./, "");
   const o = d.bt.overall;
   return (
     <Slide n={n} total={total} title={t("proof.title")}>
@@ -240,24 +245,33 @@ function ProofSlide({ d, n, total }: P) {
           {c && best ? (
             <>
               <div className="flex items-baseline justify-between gap-[24px]">
-                <span className="font-rounded text-[40px] leading-tight font-medium">{clip(c.title.split(": ").pop(), 60)}</span>
+                <span className="font-rounded text-[40px] leading-tight font-medium">{clip(c.title.split(": ").pop()?.replace(/\s*\(.*\)$/, ""), 60)}</span>
                 <span className="text-primary shrink-0 font-mono text-[30px] font-semibold tabular-nums">{num(best.lead)} days</span>
               </div>
               <div className="text-muted-foreground mt-[4px] text-[22px]">
                 {clip(c.buyer_name, 70)}, {c.country}
               </div>
               <ol className="mt-[24px] flex flex-col gap-[16px] border-l-4 pl-[28px]">
-                {shown.map((e, i) => (
-                  <li key={i} className="relative">
-                    <span className={cn("absolute top-[10px] -left-[40px] size-[20px] rounded-full border-4 border-white", e.kind === "tender" ? "bg-primary" : "bg-[#b9b3e6]")} />
-                    <div className="flex items-baseline gap-[16px] text-[26px]">
-                      <span className="text-muted-foreground w-[170px] shrink-0 font-mono text-[22px] tabular-nums">{date(e.date)}</span>
-                      <span className={cn("shrink-0 font-semibold", e.kind === "tender" && "text-primary")}>{KIND[e.kind] ?? human(e.kind)}</span>
-                      <span className="min-w-0 leading-tight">{clip(e.title, 40)}</span>
-                    </div>
-                    {e.quote && <p className="text-muted-foreground mt-[2px] ml-[186px] font-serif text-[22px] leading-snug italic">"{clip(e.quote, 64)}"</p>}
-                  </li>
-                ))}
+                {shown.map((e, i) => {
+                  const s = e.kind === "signal" ? sig(e.signal_id) : undefined;
+                  return (
+                    <li key={i} className="relative">
+                      <span className={cn("absolute top-[10px] -left-[40px] size-[20px] rounded-full border-4 border-white", e.kind === "tender" ? "bg-primary" : "bg-[#b9b3e6]")} />
+                      <div className="flex items-baseline gap-[16px] text-[26px]">
+                        <span className="text-muted-foreground w-[170px] shrink-0 font-mono text-[22px] tabular-nums">{date(e.date)}</span>
+                        <span className={cn("font-semibold", e.kind === "tender" && "text-primary")}>{KIND[e.kind] ?? human(e.kind)}</span>
+                        <span className="text-muted-foreground ml-auto font-mono text-[18px]">{host(e.url)}</span>
+                      </div>
+                      <div className="ml-[186px] text-[26px] leading-snug text-pretty">{e.title.replace(/\s*\(.*\)$/, "")}</div>
+                      {s && (
+                        <div className="text-muted-foreground mt-[4px] ml-[186px] text-[22px] leading-snug text-pretty">
+                          <p className="font-serif italic">"{s.quote}"</p>
+                          {s.quote_en !== s.quote && <p>In English: "{s.quote_en}"</p>}
+                        </div>
+                      )}
+                    </li>
+                  );
+                })}
               </ol>
             </>
           ) : (
@@ -269,7 +283,7 @@ function ProofSlide({ d, n, total }: P) {
           <div className="mt-auto grid grid-cols-2 gap-[24px]">
             <Big value={num(o.hits)} label="Hits in the test period" accent />
             <Big value={pct(o.precision)} label="Precision" />
-            <Big value={`${d.vars.median_lead_days} d`} label="Median lead time" />
+            <Big value={d.vars.median_lead_days} label="Median lead time per hit, in days" />
             <Big value={pct(o.share_over_365)} label="Hits a year or more ahead" />
           </div>
           <Caption>{t("proof.caption")}</Caption>
@@ -290,7 +304,7 @@ function TwinSlide({ d, n, total }: P) {
         <div className="flex flex-col gap-[28px]">
           {b && (
             <div>
-              <div className="font-rounded text-[40px] leading-tight font-medium">{clip(b.name, 60)}</div>
+              <div className="font-rounded text-[40px] leading-tight font-medium text-balance">{clip(b.name, 60)}</div>
               <div className="text-muted-foreground mt-[4px] text-[24px]">
                 {clip(b.buyer_name, 60)}
                 {b.city ? `, ${b.city}` : ""}
@@ -305,7 +319,7 @@ function TwinSlide({ d, n, total }: P) {
               <Big value={num(tendered)} label="Already tendered" className="p-[24px]" />
             </div>
           )}
-          {b && <Caption className="text-[20px]">Floor plan: {clip(b.plan_license.split(/(?<=\.)\s/)[0], 220)}</Caption>}
+          {b && <Caption className="text-[20px]">Floor plan: {clip(b.plan_license.split(/(?<=\.)\s/)[0]!.replace(/^[A-Z](?=[a-z])/, (ch) => ch.toLowerCase()), 220)}</Caption>}
         </div>
       </div>
     </Slide>
@@ -314,58 +328,81 @@ function TwinSlide({ d, n, total }: P) {
 
 function FunnelSlide({ d, n, total }: P) {
   const t = copyFor(d);
-  const run = d.funnel.find((f) => f.kind === "desk") ?? d.funnel[0];
-  // A first stage that counts sources, not items, is smaller than the next one. It goes to a line under the chart.
+  const run = d.funnel.find((f) => f.kind === "system") ?? d.funnel.find((f) => f.kind === "desk") ?? d.funnel[0];
+  // A stage smaller than the next one is not a funnel step: the source count, and the items an LLM read
+  // (most signals come from rule-only extractors). Such stages go to a line under the chart.
   const stages = run?.stages ?? [];
-  const lead = stages.findIndex((s, i) => !(s.count < (stages[i + 1]?.count ?? 0)));
-  const head = stages.slice(0, Math.max(0, lead));
+  const side = stages.filter((s, i) => s.count < (stages[i + 1]?.count ?? 0));
+  const steps = stages.filter((s) => !side.includes(s));
   return (
     <Slide n={n} total={total} title={t("funnel.title")}>
       <div className="grid min-h-0 flex-1 grid-cols-[1.25fr_1fr] gap-[72px]">
-        <div className="bg-card glow-soft rounded-[32px] border p-[32px]">
+        <div className="bg-card glow-soft flex flex-col justify-center rounded-[32px] border p-[32px]">
           {run ? (
             <>
-              <div style={{ zoom: stages.length - head.length > 5 ? 1.7 : 2 }}>
-                <FunnelChart ariaLabel="Funnel of the signal desk run" steps={stages.slice(head.length).map((s) => ({ label: s.stage, value: s.count }))} />
+              {/* A stage row is about 48 px at zoom 1. Above zoom 1.8 the bar labels get wider than the bars. */}
+              <div style={{ zoom: Math.min(1.8, 600 / (48 * Math.max(1, steps.length))) }}>
+                <FunnelChart ariaLabel="Funnel of the system run" steps={steps.map((s) => ({ label: s.stage, value: s.count }))} />
               </div>
-              {head.length > 0 && <Caption className="mt-[16px] text-center">{head.map((s) => `${s.stage}: ${num(s.count)}`).join(". ")}</Caption>}
+              {side.length > 0 && (
+                <Caption className="mt-[16px] text-center">{side.map((s) => `${s.stage[0]!.toUpperCase()}${s.stage.slice(1)}: ${num(s.count)}.`).join(" ")}</Caption>
+              )}
             </>
           ) : (
             <p className="text-muted-foreground text-[28px]">funnel.json is missing.</p>
           )}
         </div>
         <div className="flex flex-col gap-[28px]">
-          <Md className="text-[30px] leading-snug">{t("funnel.body")}</Md>
-          <div className="mt-auto grid grid-cols-2 gap-[24px]">
-            <Big value={d.vars.cost_per_signal} label="LLM cost per signal" />
-            <Big value={d.vars.cost_per_hit} label="LLM cost per hit" accent />
+          <Md className="text-[32px] leading-snug">{t("funnel.body")}</Md>
+          <div className="grid grid-cols-2 gap-[24px]">
+            <Big value={d.vars.cost_per_signal} label="LLM cost per signal" className="py-[44px]" />
+            <Big value={d.vars.cost_per_hit} label="LLM cost per hit" accent className="py-[44px]" />
           </div>
-          {d.budget && <Md className="text-[26px] leading-snug">{t("funnel.budget")}</Md>}
+          {d.budget && <Md className="text-[30px] leading-snug">{t("funnel.budget")}</Md>}
         </div>
       </div>
     </Slide>
   );
 }
 
-function List({ title, items, n }: { title: string; items?: string[] | null; n: number }) {
-  if (!items?.length) return null;
+function List({ title, items }: { title: string; items: (string | undefined)[] }) {
+  const shown = items.filter((s): s is string => !!s);
+  if (!shown.length) return null;
   return (
     <div>
       <div className="text-muted-foreground text-[20px] font-semibold tracking-[0.06em] uppercase">{title}</div>
-      <ul className="mt-[6px] ml-[1.1em] list-disc text-[24px] leading-snug">
-        {items.slice(0, n).map((s, i) => (
-          <li key={i}>{clip(s, 110)}</li>
+      <ul className="mt-[6px] ml-[1.1em] list-disc text-[24px] leading-snug text-pretty">
+        {shown.map((s, i) => (
+          <li key={i}>{s}</li>
         ))}
       </ul>
     </div>
   );
 }
 
+// Brief text a reader can follow: no model talk about "the input" and no raw source ids such as research_fi.
+const plain = (s: string) => !/\binput\b|\b[a-z]+_[a-z_]+\b/.test(s);
+const firstPlain = (xs?: string[] | null) => xs?.find(plain);
+// The expected item names the class of the card title (its first two words are in the title), so the example reads as one story.
+const fits = (c: SignalCard) => {
+  const words = (c.expected_purchase ?? "").toLowerCase().split(/[\s,]+/).filter(Boolean).slice(0, 2);
+  return words.length > 0 && words.every((w) => c.title.toLowerCase().includes(w));
+};
+
 function BriefSlide({ d, n, total }: P) {
   const t = copyFor(d);
-  const c = d.cards.filter((x) => x.brief && x.status !== "removed").sort((a, b) => Number(!b.brief?.talking_points?.length) - Number(!a.brief?.talking_points?.length) || a.rank - b.rank)[0];
+  const c = d.cards.filter((x) => x.brief && x.status !== "removed").sort(
+      (a, b) =>
+        Number(!firstPlain(a.brief?.talking_points)) - Number(!firstPlain(b.brief?.talking_points)) ||
+        Number(!fits(a)) - Number(!fits(b)) ||
+        Number(!firstPlain(a.brief?.spec_gaps)) - Number(!firstPlain(b.brief?.spec_gaps)) ||
+        Number(!firstPlain(a.brief?.questions)) - Number(!firstPlain(b.brief?.questions)) ||
+        a.rank - b.rank,
+    )[0];
   const br = c?.brief;
-  const roles = [...new Set((br?.contacts ?? []).map((x) => x.role))];
+  const roles = [...new Set((br?.contacts ?? []).map((x) => x.role.replace(/\s*\(.*\)$/, "")))];
+  const playbook = d.playbooks.find((p) => p.playbook.id === c?.playbook_id)?.playbook.name;
+  const signalDate = c?.signals?.[0]?.public_date;
   return (
     <Slide n={n} total={total} title={t("brief.title")}>
       <div className="grid min-h-0 flex-1 grid-cols-[1fr_1.35fr] gap-[56px]">
@@ -373,27 +410,39 @@ function BriefSlide({ d, n, total }: P) {
           <Md className="text-[30px] leading-snug">{t("brief.body")}</Md>
           {c && (
             <div className="bg-card glow mt-auto flex flex-col gap-[12px] rounded-[32px] border p-[36px]">
-              <div className="font-rounded text-[34px] leading-tight font-medium">{clip(c.title, 70)}</div>
-              <div className="text-muted-foreground text-[22px]">
-                {clip([c.buyer_name, c.org_unit, c.country].filter(Boolean).join(", "), 90)}
-              </div>
+              <div className="font-rounded text-[34px] leading-tight font-medium text-balance">{c.title}</div>
+              <div className="text-muted-foreground text-[22px]">{[c.buyer_name, c.org_unit, c.country].filter(Boolean).join(", ")}</div>
               <div className="text-[24px]">
                 <span className="text-muted-foreground">Expected: </span>
-                {clip(c.expected_purchase, 60)}
+                {c.expected_purchase}
               </div>
-              <div className="font-mono text-[22px] tabular-nums">
-                {date(c.window_start)} to {date(c.window_end)}
+              <div className="text-[24px]">
+                <span className="text-muted-foreground">Window: </span>
+                <span className="font-mono text-[22px] tabular-nums">
+                  {date(c.window_start)} to {date(c.window_end)}
+                </span>
               </div>
-              <div className="text-muted-foreground bg-muted rounded-[12px] px-[16px] py-[10px] font-mono text-[19px] leading-snug">{clip(c.rule_text, 110)}</div>
+              {signalDate && (
+                <div className="text-[24px]">
+                  <span className="text-muted-foreground">Signal public on: </span>
+                  <span className="font-mono text-[22px] tabular-nums">{date(signalDate)}</span>
+                </div>
+              )}
+              {playbook && (
+                <div className="bg-muted rounded-[12px] px-[16px] py-[10px] text-[22px] leading-snug">
+                  <span className="text-muted-foreground">Playbook: </span>
+                  {playbook}
+                </div>
+              )}
             </div>
           )}
         </div>
         {br ? (
           <div className="bg-card glow-soft flex min-h-0 flex-col gap-[22px] rounded-[32px] border p-[40px]">
-            {roles.length > 0 && <List title="Who to contact (roles)" items={roles} n={3} />}
-            <List title="Talking points" items={br.talking_points} n={3} />
-            <List title="Specification gaps" items={br.spec_gaps} n={2} />
-            <List title="Questions for pre-market dialogue" items={br.questions} n={2} />
+            <List title="Who to contact (roles)" items={roles.slice(0, 4)} />
+            <List title="Talking point" items={[firstPlain(br.talking_points)]} />
+            <List title="Specification gap" items={[firstPlain(br.spec_gaps)]} />
+            <List title="Question for pre-market dialogue" items={[firstPlain(br.questions)]} />
             {br.price_intel && (br.price_intel.incumbent || br.price_intel.p50_eur != null) && (
               <div className="mt-auto flex gap-[40px] border-t pt-[18px] text-[24px]">
                 {br.price_intel.incumbent && (
@@ -443,7 +492,6 @@ function McpSlide({ d, n, total }: P) {
 function ResultsSlide({ d, n, total }: P) {
   const t = copyFor(d);
   const rows = d.bt.baselines;
-  const limits = d.bt.known_limits ?? [];
   const cols = "grid-cols-[1fr_220px_240px_260px_220px]";
   return (
     <Slide n={n} total={total} title={t("results.title")}>
@@ -460,7 +508,7 @@ function ResultsSlide({ d, n, total }: P) {
           const us = r.baseline === "Backcast";
           return (
             <div key={r.baseline} className={cn("grid items-center gap-[24px] border-b py-[16px] text-[28px] last:border-b-0", cols, us && "text-primary font-semibold")}>
-              <span className="leading-tight">{r.name}</span>
+              <span className="leading-tight">{method(r)}</span>
               <span className="text-right font-mono tabular-nums">{num(r.tenders_covered)}</span>
               <span className="text-right font-mono tabular-nums">{days(r.median_lead_days)} days</span>
               <span className="text-right font-mono tabular-nums">{pct(r.share_over_365)}</span>
@@ -470,7 +518,7 @@ function ResultsSlide({ d, n, total }: P) {
         })}
       </div>
       <div className="mt-auto flex flex-col gap-[6px]">
-        {limits.length > 0 && <Caption className="text-[22px] not-italic">Known limits: {limits.slice(0, 2).map((l) => clip(l, 150)).join(" ")}</Caption>}
+        <Caption className="text-[22px] not-italic">{t("results.limits")}</Caption>
         <Caption>{t("results.caption")}</Caption>
       </div>
     </Slide>
@@ -479,7 +527,11 @@ function ResultsSlide({ d, n, total }: P) {
 
 function CloseSlide({ d, n, total }: P) {
   const t = copyFor(d);
-  const links = Object.entries(d.meta?.links ?? {});
+  const fromCopy = t("links").split("\n").flatMap((l) => {
+    const m = l.match(/^-\s*([^:]+):\s*(\S+)$/);
+    return m ? [[m[1]!, m[2]!] as [string, string]] : [];
+  });
+  const links = fromCopy.length ? fromCopy : Object.entries(d.meta?.links ?? {});
   const team = t("team");
   return (
     <Slide n={n} total={total} title={t("close.title")}>
@@ -502,7 +554,17 @@ function CloseSlide({ d, n, total }: P) {
               {links.map(([k, url]) => (
                 <li key={k}>
                   <div className="text-muted-foreground text-[22px]">{human(k)}</div>
-                  <div className="text-primary font-mono text-[26px] leading-snug break-all">{url.replace(/^https?:\/\//, "")}</div>
+                  <a href={url} className="text-primary block font-mono text-[26px] leading-snug">
+                    {url
+                      .replace(/^https?:\/\//, "")
+                      .split(/(?<=\/)/)
+                      .map((part, i) => (
+                        <span key={i}>
+                          {i > 0 && <wbr />}
+                          {part}
+                        </span>
+                      ))}
+                  </a>
                 </li>
               ))}
             </ul>
@@ -515,17 +577,18 @@ function CloseSlide({ d, n, total }: P) {
   );
 }
 
+// Order (docs/DECISIONS.md D12): the angles, the dated proof, the playbooks and the results come first.
 export const SLIDES: ((p: P) => ReactNode)[] = [
   TitleSlide,
   InsightSlide,
+  ProofSlide,
+  FactorySlide,
+  ResultsSlide,
   PictureSlide,
   StepsSlide,
-  FactorySlide,
-  ProofSlide,
   TwinSlide,
   FunnelSlide,
   BriefSlide,
   McpSlide,
-  ResultsSlide,
   CloseSlide,
 ];

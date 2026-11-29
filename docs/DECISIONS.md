@@ -51,3 +51,10 @@ The judges' notes say: "We don't judge dashboards or tooling." The video, the de
 ## D13. Lift gate check and the hit definition
 The gate has a new check, `min_lift_over_base_rate`: precision divided by the base rate of the same buyers and class must be at least 1.2 (`config.yaml`, `gate.min_lift`). A playbook below it is no better than chance (R18). The check makes the gate stricter, never weaker. `pb-m-hospital-pin-medical-device` (lift 0.97) went live before the check existed. It would not pass promotion today, so the lead moved it to `retired` with that reason.
 A hit is a call for tenders or an award without a call (a direct award) of the same buyer inside the window. Both are the moment the purchase becomes public. No prior information notice counts as a hit. `docs/BACKTEST.md` states this rule.
+
+## D14. Requirements that stay partly met or not met
+Spec 14.11 asks for every row in `docs/REQUIREMENTS.md` to be met. 10 rows are not: 8 partly met (R5, R16, R18, R19, K2, K3, K4, K6) and 2 not met (K13 job postings, K24 satellite images). The backtest numbers and the signal desk output are final, so no row can change now. Each of these rows keeps its status and says why in one line.
+Reason: an honest status is worth more than a full column of "met". A judge can check each proof, and a false "met" would weaken all the other rows.
+
+## D14. Walk mode becomes a third-person game
+At 08:20 the user asked to make the demo more like their own games `silvekoski/yard-simulation` and `silvekoski/nightshift`. Walk mode becomes a GTA-style third-person "field shift": you play the supplier's field engineer. The signal tickets, radio calls, rings and win card come from the real Backcast data. Assets: the Rocketbox technician (MIT), Poly Haven textures (CC0) and the spruce by randum (CC-BY-4.0). The van model of those games has no known license, so the game does not use it.

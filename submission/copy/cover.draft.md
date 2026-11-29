@@ -12,7 +12,7 @@ See public tenders before they drop.
 
 {{median_lead_days}} days
 
-median lead time before the tender, {{n_tenders}} tenders backtested
+median lead time before the tender, {{n_tenders}} tenders in the dataset
 
 ## Layout (from brand/MOODBOARD.md)
 

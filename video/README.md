@@ -14,6 +14,9 @@ npm run audio                 # bind --strict, then sounds, voice, music: only w
 npm run tapes                 # terminal takes (VHS) -> public/rec/term-*.mp4
 CHROME_PATH=$(readlink -f $(which chromium)) npm run rec             # UI and twin takes -> public/rec/R*.mp4
 REMOTION_BROWSER=$(readlink -f $(which chromium)) npm run render     # out/video.mp4
+bash finish.sh                # -14 LUFS, out/backcast.mp4, out/backcast.srt, out/poster.png, format checks
+bash review.sh                # stills at start, middle, end of each scene + one contact sheet per scene (out/review)
+REMOTION_BROWSER=... node stills.mjs 380 1850   # stills of single frames before a full render (out/stills)
 ```
 
 | Path | What |
@@ -25,10 +28,14 @@ REMOTION_BROWSER=$(readlink -f $(which chromium)) npm run render     # out/video
 | `src/site-theme.json` | The look measured from the Backcast UI, with hand fixes from `brand/tokens.json`. |
 | `tapes/` | VHS tapes, one per terminal take. `record_all.sh` records them with the theme from `brand/vhs-theme.json`. |
 | `rec/takes.mjs` | One Playwright take per UI page of spec 10.4, and the three twin takes. |
+| `src/scenes/all.tsx`, `parts.tsx` | The scenes: each take in cuts, callouts and highlight boxes on their spoken word (`cue()`). |
+| `vo/captions.py` | Caption lines from the word timings: `src/captions.json` (burned in) and `out/backcast.srt`. |
 
 ## Rules
 
 - The voice comes last. First the numbers are final, the script passes the plain-English pass, and `beats.json` has `"frozen": true`.
 - Recordings go to `public/rec/` and renders to `out/`. Git ignores both.
-- The UI is served on port 5181 (5180 belongs to another project): `cd ui && bun run build && bunx vite preview --host 127.0.0.1 --port 5181`.
+- The UI takes need a served build: `cd ui && bunx vite build --outDir /tmp/bc-ui-dist && python3 -m http.server 5183 --bind 127.0.0.1 -d /tmp/bc-ui-dist`, then `BASE_URL=http://127.0.0.1:5183/ npm run rec`.
+- The terminal takes run in a sandbox copy of the repo with no LLM key (`BACKCAST_REPO=/tmp/bcrec bash tapes/record_all.sh`), so a take never changes a repo file and never spends budget. See docs/decisions/ws10.md, items 18 to 20.
+- Each take also needs a `.hold.mp4` copy that holds its last frame: `ffmpeg -i X.mp4 -vf tpad=stop_mode=clone:stop_duration=20 X.hold.mp4`.
 - The twin takes need the GPU. `rec/helpers.mjs` starts Chromium with GPU flags (`CHROME_FLAGS` replaces them).

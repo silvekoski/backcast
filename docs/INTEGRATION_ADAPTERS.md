@@ -17,7 +17,7 @@ def predictions(self, as_of: date) -> list[dict]: ...
 ```
 
 - Returns prediction dicts with the fields of `models.Prediction`. A window that closed before `as_of` gives no prediction.
-- Minimal version: the ws1 baselines in `backtest/baselines.py`. An award notice with a contract end date predicts a new tender 12 to 3 months before the end. A cancellation predicts a new tender within 6 months. A PIN (an early notice that a buyer plans to buy) predicts a call within 12 months.
+- Minimal version: the B1 and B2 baselines in `backtest/baselines.py`. An award notice with a contract end date predicts a new tender 12 to 3 months before the end. A cancellation predicts a new tender within 6 months. A prior information notice (an early notice that a buyer plans to buy) predicts a call within 12 months.
 - Replace it with Viran's contract-end detection. Keep `playbook_id` stable, because the card shows the rule of that id.
 
 ## GrantSource
@@ -64,6 +64,25 @@ def advise(self, product_class: str, cpv_prefixes: list[str], buyer_id: str | No
 - Values are coarse. An award value can be a framework ceiling or a placeholder.
 - Replace it with Viran's price recommendation.
 
+## Example: your own price advisor
+
+The same pattern works for each Protocol. Write a class with the same method, then create it in place of the minimal version.
+
+```python
+from backcast import models
+
+
+class MyPriceAdvisor:
+    """Calls your own price service. Here: a fixed answer."""
+
+    def advise(self, product_class: str, cpv_prefixes: list[str], buyer_id: str | None,
+               country: str | None) -> models.PriceIntel:
+        return models.PriceIntel(incumbent=None, p25_eur=300_000, p50_eur=450_000, p75_eur=700_000,
+                                 note="From the price service of Viran.")
+```
+
+In `desk_run()` of `desk/run.py`, change `org, price = PublicSourceOrgMapper(), AwardPercentiles()` to `org, price = PublicSourceOrgMapper(), MyPriceAdvisor()`. Then run `uv run backcast desk --week 2026-W48`. The briefs now carry the price range of your service.
+
 ## How the desk uses them
 
-`backcast.desk.run.desk_run(week=None, supplier_id=None, dry_run=False)` runs the desk for one ISO week. The other functions for ws7 are `get_signals(supplier_id, week)`, `get_brief(signal_id)` and `write_cards_export()`. To swap an adapter, change the class that `desk_run` creates (in `predictions()` and `desk_run()` of `desk/run.py`). The desk sends nothing and has no export of contact lists.
+`backcast.desk.run.desk_run(week=None, supplier_id=None, dry_run=False)` runs the desk for one ISO week. The other functions for the MCP server and the CLI are `get_signals(supplier_id, week)`, `get_brief(signal_id)` and `write_cards_export()`. To swap an adapter, change the class that `desk_run` creates (in `predictions()` and `desk_run()` of `desk/run.py`). The desk sends nothing and has no export of contact lists.

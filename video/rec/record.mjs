@@ -20,9 +20,11 @@ for (const [id, take] of Object.entries(takes)) {
   if (want.size && !want.has(id)) continue;
   // A hash route on the same page loads nothing new, so start each take from a blank page.
   await page.goto("about:blank");
+  // A take can ask for its own viewport (same device scale), for example 16:9 so the page scrolls further down.
+  await page.setViewportSize(take.viewport ?? viewport);
   await page.goto(BASE + take.url, { waitUntil: "load" });
   await page.waitForTimeout(take.settle ?? 2500);
-  await page.mouse.move(viewport.width - 100, viewport.height - 40);
+  await page.mouse.move((take.viewport ?? viewport).width - 100, (take.viewport ?? viewport).height + 40);
   const stop = await startRecording(page, OUT + id + ".mp4");
   const marks = await take.act(page);
   console.log(id, await stop(), marks ?? "");

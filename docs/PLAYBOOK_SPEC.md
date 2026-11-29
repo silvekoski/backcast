@@ -56,7 +56,8 @@ Example: `"value_tier in ['1M-10M', '>10M'] and buyer.buyer_type == 'university'
 
 ## Link and window
 
-- `link.buyer_from`, `link.unit_from` and `link.expected_purchase_from` are dotted paths into the context.
+- `link.buyer_from`, `link.unit_from` and `link.expected_purchase_from` are expressions in the same safe language as `score.add[].when`. A dotted path into the context still works. A string literal lets a playbook state what it predicts, for example `'"laboratory furniture"'`. `a or b` returns the first true value, as in Python.
+- `fields.buyer_types` is a filter when it is not empty. A playbook with `buyer_types: [university]` fires only for signals whose buyer is a university. An empty list accepts every buyer type.
 - `window` gives the expected time from the signal public date to the tender: `min_days`, `max_days`, `typical_days`.
 - `expected_cpv_prefixes` describes the predicted tender. The hit matcher compares it with the CPV codes of real tenders.
 

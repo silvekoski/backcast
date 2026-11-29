@@ -120,10 +120,12 @@ def raw_text(source: str, url: str) -> str | None:
     return page_text(p.read_bytes()) if p.exists() else None
 
 
-def hf_text(notice_ref: str) -> str:
+def hf_text(notice_ref: str) -> str | None:
     """Notice title, description, raw dataset record (for example the winner names of an award) and document text
-    of one dataset notice."""
+    of one dataset notice. None when the dataset is not downloaded."""
     from backcast.db.store import connect
+    if not path("hf_notices").exists():
+        return None
     con = connect()
     rows = con.execute("SELECT coalesce(title, '') || ' ' || coalesce(description, '') || ' ' || coalesce(raw, '') "
                        "FROM hf_notices WHERE notice_ref = ?", [notice_ref]).fetchall()

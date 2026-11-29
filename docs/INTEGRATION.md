@@ -48,13 +48,20 @@ uv run backcast fetch papers_grants         # research.fi and CORDIS grants
 uv run backcast fetch permits_construction  # construction projects and press
 uv run backcast fetch minutes               # council and board minutes
 uv run backcast papers                      # paper reader and installed base
-uv run backcast detect --sample 120         # tender detective: signals before real tenders
+uv run backcast cascade tuni-sahkotalo-noodi           # floor plans, rooms and the 3D twin of Noodi
+uv run python -m backcast.extract.translate            # English text for every quote in another language
+uv run backcast detect --sample 120                    # tender detective: signals before real tenders
+uv run python -m backcast.connectors.ted_universe      # TED notices of the same buyers, for hits outside the dataset
 uv run backcast factory run                 # mine, propose, compile, backtest, gate and retire playbooks
-uv run backcast backtest                    # backtest the live and candidate playbooks
+uv run backcast backtest                    # backtest the live and candidate playbooks, writes docs/BACKTEST.md
 uv run backcast desk --week 2026-W48        # signal cards, at most 20 per supplier per week
+uv run python -m backcast.cases             # fetch the source page of every deep case event
+uv run backcast case run noodi              # check the quotes of a deep case and print its lead time
 uv run backcast export ui                   # static JSON in ui/public/data/
 uv run backcast budget                      # LLM spend and the amount left
 ```
+
+This is the same order as in the README. Keep it. `ted_universe` must run before `factory run` and `backtest`, because 34 of the 55 hits in `docs/BACKTEST.md` are TED API notices outside the dataset. A run without it gives other numbers. `backcast backtest` rewrites `docs/BACKTEST.md`.
 
 Notes:
 
@@ -74,7 +81,7 @@ With Claude Code:
 claude mcp add backcast -- uv run --directory <repo> python -m backcast.mcp_server
 ```
 
-With a JSON configuration file, copy `.mcp.json.example` to `.mcp.json` and change the path:
+With a JSON configuration file, copy `.mcp.json.example` to `.mcp.json` and change `/absolute/path/to/backcast` to the absolute path of the repository. Claude Code treats `.mcp.json` as a sensitive file, so it asks before a session writes it.
 
 ```json
 {
@@ -93,7 +100,7 @@ For a headless session, pass the file and allow the tools:
 claude -p "List the Backcast playbooks." --mcp-config .mcp.json --allowedTools "mcp__backcast__*"
 ```
 
-Check the connection: call `budget_status`. It returns the total, spent and remaining budget in USD.
+Check the connection: call `budget_status`. It returns the total, spent and remaining budget in USD. The ledger lives in `data/`, so a fresh clone shows USD 0 spent. Without the tables, the read tools answer from `ui/public/data/`. `get_chain` and the run tools need the tables from section 3.
 
 ## 5. The tools
 
@@ -103,13 +110,13 @@ Nothing in this server publishes a playbook or sends a signal to a client. The t
 |---|---|---|
 | `list_playbooks(status)` | `list_playbooks(status="live")` | Playbooks with their test hits, precision, median lead days and gate result. `status` is `live`, `candidate`, `retired` or `all`. |
 | `get_playbook(id)` | `get_playbook(id="pb-k7-grant-names-instrument")` | The YAML text, the markdown note and a summary. |
-| `run_playbook(id, as_of, countries)` | `run_playbook(id="pb-k7-grant-names-instrument", as_of="2026-06-01", countries=["FI"])` | The open predictions of one playbook as of a date: buyer, expected purchase, CPV prefixes, window and score. It returns the top 50 by score. |
+| `run_playbook(id, as_of, countries, use_llm)` | `run_playbook(id="pb-k7-grant-names-instrument", as_of="2026-06-01", countries=["FI"], use_llm=false)` | The open predictions of one playbook as of a date: buyer, expected purchase, CPV prefixes, window and score. It returns the top 50 by score. `use_llm` is true by default. `use_llm=false` skips the LLM steps of the playbook and costs nothing. |
 | `backtest_playbook(id, fold)` | `backtest_playbook(id="pb-m-pin-names-equipment")` | Hits, false alarms, precision, lead days and gate checks for one playbook. `fold` is empty for all folds, `0` for train and test, `1` or `2` for the stability folds. Only a run on all folds computes the gate checks. That run takes about one minute. |
 | `propose_playbooks(n, dry_run)` | `propose_playbooks(n=3, dry_run=true)` | New candidate playbooks from the factory. With `dry_run` it returns the cost estimate only. |
-| `get_signals(supplier_id, week)` | `get_signals(supplier_id="sup-instruments", week="2026-W48")` | The signal cards for one supplier and week. There are at most 20, in rank order. `week` is `2026-W48` or `2026-48`. An unknown supplier or week format gives an error with the reason. |
+| `get_signals(supplier_id, week)` | `get_signals(supplier_id="sup-instruments", week="2026-W48")` | The signal cards for one supplier and week. There are at most 20, in rank order. Each card holds its chain and brief, so the result is large. A client with a limit on tool results can save it to a file. `week` is `2026-W48` or `2026-48`. An unknown supplier or week format gives an error with the reason. |
 | `get_chain(tender_id)` | `get_chain(tender_id="ted:FI:790608-2024")` | The signals that the tender detective found before one real tender, with lead days. |
 | `explain_signal(signal_id)` | `explain_signal(signal_id="cc:ted:NL:639544-2026")` | The full path of one signal: source URL and date, exact quote and English text, rule, playbook, score and funnel stage. `playbook.kind` is `playbook` for a playbook file. It is `baseline` for the B1 and B2 desk rules and `roadmap` for the FIRI roadmap rule. |
-| `get_brief(signal_id, supplier_id)` | `get_brief(signal_id="cc:ted:NL:639544-2026", supplier_id="sup-instruments")` | The supplier brief: contacts, price range, installed base, talking points. Only cards after the cap have a brief. For other signals the error gives the reason, for example "removed at the review pass". |
+| `get_brief(signal_id, supplier_id)` | `get_brief(signal_id="rfi:79869", supplier_id="sup-instruments")` | The supplier brief: contacts, price range, installed base, talking points. Only cards after the cap have a brief. For other signals the error gives the reason, for example "removed at the review pass". |
 | `get_funnel(run_id)` | `get_funnel()`, then `get_funnel(run_id="system")` | Without `run_id`: the list of runs. With it: stage counts, the rule at each stage and the LLM cost at each stage. |
 | `get_building(building_id)` | `get_building(building_id="tuni-sahkotalo-noodi")` | The 3D twin data: floors, rooms, predicted items and events. |
 | `budget_status()` | `budget_status()` | Spend by workstream, step and model, and the remaining budget. |

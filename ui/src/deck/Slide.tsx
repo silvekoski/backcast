@@ -19,7 +19,7 @@ export function Slide({ n, total, title, children, className }: { n: number; tot
       style={{ width: W, height: H, background: WASH }}
     >
       <div className={cn("flex min-h-0 flex-1 flex-col px-[120px] pt-[88px] pb-[120px]", className)}>
-        {title && <h2 className="font-rounded mb-[48px] text-[72px] leading-[1.05] font-medium tracking-[-0.02em]">{title}</h2>}
+        {title && <h2 className="font-rounded mb-[48px] text-[72px] leading-[1.05] font-medium tracking-[-0.02em] text-balance">{title}</h2>}
         <div className="flex min-h-0 flex-1 flex-col">{children}</div>
       </div>
       <footer className="text-muted-foreground absolute right-[120px] bottom-[48px] left-[120px] flex items-center justify-between text-[20px]">
@@ -37,7 +37,7 @@ export function Md({ children, className }: { children: string; className?: stri
   return (
     <div
       className={cn(
-        "flex flex-col gap-[0.6em] [&_code]:font-mono [&_code]:text-[0.85em] [&_em]:text-[1.1em] [&_li]:ml-[1.1em] [&_strong]:font-semibold [&_ul]:list-disc",
+        "flex flex-col gap-[0.6em] text-pretty [&_code]:font-mono [&_code]:text-[0.85em] [&_em]:text-[1.1em] [&_li]:ml-[1.1em] [&_strong]:font-semibold [&_ul]:list-disc",
         className,
       )}
     >
@@ -51,12 +51,12 @@ export function Big({ value, label, accent, className }: { value: string; label:
   return (
     <div className={cn("bg-card glow-soft flex flex-col gap-2 rounded-[24px] border p-[32px]", accent && "glow", className)}>
       <div className={cn("font-mono text-[64px] leading-none font-semibold tracking-[-0.02em] tabular-nums", accent && "text-primary")}>{value}</div>
-      <div className="text-muted-foreground text-[24px] leading-snug">{label}</div>
+      <div className="text-muted-foreground text-[24px] leading-snug text-balance">{label}</div>
     </div>
   );
 }
 
 /** A small caption in Newsreader italic (moodboard ref 08). */
 export function Caption({ children, className }: { children: ReactNode; className?: string }) {
-  return <p className={cn("text-muted-foreground font-serif text-[24px] italic", className)}>{children}</p>;
+  return <p className={cn("text-muted-foreground font-serif text-[24px] text-pretty italic", className)}>{children}</p>;
 }

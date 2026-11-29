@@ -10,35 +10,18 @@
  {
   "part": 1,
   "id": "s01",
-  "text": "In May twenty twenty-six, the University of Turku gave a microscope upgrade directly to one supplier. There was no open competition.",
+  "text": "Viran's challenge brief gives two numbers. From a call for tenders to the contract start, the median is 77 days. And 1 in 4 EU contracts gets a single bid.",
   "src": [
-   "ui/public/data/cases.json (turku-microscope)"
-  ],
-  "placeholders": [
-   "turku_award_month"
-  ]
- },
- {
-  "part": 1,
-  "id": "s02",
-  "text": "The microscope came from an EU tender about 10 years earlier. When a tender is public, the race is often over.",
-  "src": [
-   "ui/public/data/cases.json (turku-microscope)"
-  ],
-  "placeholders": [
-   "turku_years"
-  ]
- },
- {
-  "part": 1,
-  "id": "s03",
-  "text": "From the call for tenders to the contract start, the median time is 77 days. And one in four EU contracts gets a single bid.",
-  "src": [
-   "docs/SPEC.md 1.2 (public source to confirm)"
+   "docs/sources/viran-brief.md"
   ],
   "sfx": [
    {
     "word": "77",
+    "sound": "ping",
+    "volume": 0.25
+   },
+   {
+    "word": "1",
     "sound": "ping",
     "volume": 0.25
    }
@@ -49,24 +32,27 @@
   ]
  },
  {
-  "part": 2,
-  "id": "s04",
-  "text": "The buyer writes the specification months earlier, often with the first supplier who talks to them.",
+  "part": 1,
+  "id": "s02",
+  "text": "The buyer writes the specification months earlier, often with the first supplier who talks to them. When the tender is public, the race is mostly over.",
   "src": [
-   "docs/SPEC.md 1.2"
+   "docs/SPEC.md 1.2",
+   "docs/sources/viran-brief.md",
+   "cases/turku-microscope.yaml (8 May 2026 VEAT, 2016 EU tender, BergmanLabora AB, EUR 218,026)"
   ],
+  "hold": 38,
   "placeholders": []
  },
  {
   "part": 2,
-  "id": "s05",
-  "text": "Viran helps companies win public contracts in three steps: Collect, Match and Qualify. Backcast adds a step before them. Anticipate.",
+  "id": "s03",
+  "text": "Viran collects, matches and qualifies tenders. Backcast adds one step before them: anticipate. It finds the purchase before the tender exists.",
   "src": [
    "docs/SPEC.md 1.1"
   ],
   "sfx": [
    {
-    "word": "Anticipate",
+    "word": "anticipate",
     "sound": "pop"
    }
   ],
@@ -74,11 +60,10 @@
  },
  {
   "part": 2,
-  "id": "s06",
+  "id": "s04",
   "text": "We did not find one signal. We built a machine that finds and proves signals.",
   "src": [
-   "docs/SPEC.md 1.5",
-   "engine/backcast/models.py ExportMeta.pitch"
+   "ui/public/data/meta.json (pitch)"
   ],
   "sfx": [
    {
@@ -91,125 +76,139 @@
  },
  {
   "part": 3,
-  "id": "s07",
-  "text": "Everything runs from one command line, and every step leaves a trace.",
+  "id": "s05",
+  "text": "Backcast runs from one command line, and every step leaves a trace.",
   "src": [
    "video/tapes/banner.tape"
   ],
+  "placeholders": []
+ },
+ {
+  "part": 3,
+  "id": "s06",
+  "text": "The tender detective starts from a real tender: 16 biosafety cabinets for Noodi, a new research building in Tampere. It searches back in time and finds a signal 742 days earlier.",
+  "src": [
+   "cases/noodi.yaml",
+   "ui/public/data/chains.json",
+   "video/tapes/detect.tape"
+  ],
   "sfx": [
    {
-    "at": 0,
-    "sound": "type"
+    "word": "742",
+    "sound": "ping",
+    "volume": 0.25
    }
+  ],
+  "placeholders": [
+   "noodi_cabinets",
+   "noodi_chain_lead_days"
+  ]
+ },
+ {
+  "part": 3,
+  "id": "s07",
+  "text": "The playbook factory turns these chains into rules. It also proposes new angles of its own. A dry run shows the cost before any model call.",
+  "src": [
+   "video/tapes/factory.tape"
   ],
   "placeholders": []
  },
  {
   "part": 3,
   "id": "s08",
-  "text": "The tender detective starts from a real tender, here biosafety cabinets for Noodi in Tampere. It searches back in time for the first public signal.",
-  "src": [
-   "cases/noodi.yaml (ted:FI:340043-2026)",
-   "video/tapes/detect.tape"
-  ],
-  "sfx": [
-   {
-    "at": 0,
-    "sound": "type"
-   }
-  ],
-  "placeholders": []
- },
- {
-  "part": 3,
-  "id": "s09",
-  "text": "The playbook factory turns these chains into rules. A dry run shows the cost before any model call.",
-  "src": [
-   "video/tapes/factory.tape"
-  ],
-  "sfx": [
-   {
-    "at": 0,
-    "sound": "type"
-   }
-  ],
-  "placeholders": []
- },
- {
-  "part": 3,
-  "id": "s10",
-  "text": "The backtest checks each rule on tenders it did not learn from. Only rules that beat the baselines go live.",
+  "text": "The backtest checks each rule on six months of tenders it never saw. Of 26 playbooks, 5 passed the gate and went live.",
   "src": [
    "video/tapes/backtest.tape",
-   "ui/public/data/backtest.json"
+   "ui/public/data/backtest.json (run_id, test_period, by_playbook, n_live, n_candidate, overall)",
+   "docs/BACKTEST.md"
   ],
-  "sfx": [
-   {
-    "at": 0,
-    "sound": "type"
-   }
+  "placeholders": [
+   "test_months",
+   "n_tested",
+   "n_live"
+  ]
+ },
+ {
+  "part": 4,
+  "id": "s09",
+  "text": "Here is the dated proof. Tampere University announced the building on May seventh, twenty twenty-four. The biosafety cabinet tender came on May nineteenth, twenty twenty-six.",
+  "src": [
+   "cases/noodi.yaml"
+  ],
+  "placeholders": [
+   "noodi_announce_date",
+   "noodi_tender_date"
+  ]
+ },
+ {
+  "part": 4,
+  "id": "s10",
+  "text": "The time slider replays each public signal on its real date, with its link and the exact quote.",
+  "src": [
+   "ui/public/data/cases.json (noodi)"
   ],
   "placeholders": []
  },
  {
   "part": 4,
   "id": "s11",
-  "text": "Here is the proof. Tampere University announced the building in May twenty twenty-four. The first equipment tender for Noodi came 22 months later.",
+  "text": "Each rule is a playbook that a person can read. This one came from the machine itself.",
   "src": [
-   "ui/public/data/cases.json (noodi)"
+   "ui/public/data/playbooks.json",
+   "playbooks/live/pb-aging-instrument-fleet-replacement.yaml (origin proposed)"
   ],
-  "placeholders": [
-   "noodi_announce_month",
-   "noodi_gap_months"
-  ]
+  "placeholders": []
  },
  {
   "part": 4,
   "id": "s12",
-  "text": "The time slider replays each public signal on its real date, with the link and the exact quote.",
+  "text": "When papers show three or more instruments of one class at a buyer, seven years old or more, expect a replacement tender in 180 to 720 days.",
   "src": [
-   "ui/public/data/cases.json (noodi)"
+   "playbooks/live/pb-aging-instrument-fleet-replacement.yaml"
   ],
-  "placeholders": []
+  "placeholders": [
+   "fleet_min",
+   "age_min",
+   "window_min",
+   "window_max"
+  ]
  },
  {
   "part": 4,
   "id": "s13",
-  "text": "Each rule is a playbook a person can read: a trigger, a time window, the expected purchase, and the checks it passed.",
+  "text": "In the test period, the live playbooks scored 55 hits on 42 tenders, at 66 percent precision. The median lead time is 471 days.",
   "src": [
-   "ui/public/data/playbooks.json"
-  ],
-  "placeholders": []
- },
- {
-  "part": 4,
-  "id": "s14",
-  "text": "In the test period, Backcast saw {{hits}} tenders before publication, at {{precision}} precision, with a median lead time of {{median_lead_days}} days.",
-  "src": [
-   "ui/public/data/backtest.json (overall)"
+   "ui/public/data/backtest.json (overall, baselines Backcast)",
+   "docs/BACKTEST.md (Headline)"
   ],
   "sfx": [
    {
-    "word": "{{hits}}",
+    "word": "55",
     "sound": "ping",
     "volume": 0.25
    },
    {
-    "word": "{{median_lead_days}}",
+    "word": "66",
+    "sound": "ping",
+    "volume": 0.25
+   },
+   {
+    "word": "471",
     "sound": "ping",
     "volume": 0.25
    }
   ],
   "placeholders": [
    "hits",
+   "hit_tenders",
    "precision",
    "median_lead_days"
   ]
  },
  {
   "part": 4,
-  "id": "s15",
-  "text": "The prior information notices give a median of {{b1_median_days}} days. The contract clock gives {{b2_median_days}} days.",
+  "id": "s14",
+  "text": "Prior information notices give a median of 152 days. The contract clock gives 166.",
   "src": [
    "ui/public/data/backtest.json (baselines B1, B2)"
   ],
@@ -220,15 +219,16 @@
  },
  {
   "part": 4,
-  "id": "s16",
-  "text": "The funnel shows each step and its cost: {{llm_cost_total}} for the full run, and {{cost_per_hit}} for each hit.",
+  "id": "s15",
+  "text": "The funnel shows each step and its cost. All model calls cost $4.58, about 4 cents per hit.",
   "src": [
    "ui/public/data/backtest.json (llm_cost_total_usd, cost_per_hit_usd)",
+   "ui/public/data/budget.json",
    "ui/public/data/funnel.json"
   ],
   "sfx": [
    {
-    "word": "{{cost_per_hit}}",
+    "word": "4",
     "sound": "ping",
     "volume": 0.25
    }
@@ -240,41 +240,35 @@
  },
  {
   "part": 5,
-  "id": "s17",
-  "text": "A new building is a strong signal. Every new room needs new equipment.",
+  "id": "s16",
+  "text": "A new building is a strong signal, because every new room needs new equipment.",
   "src": [
    "ui/public/data/buildings/"
+  ],
+  "placeholders": []
+ },
+ {
+  "part": 5,
+  "id": "s17",
+  "text": "Backcast reads the public floor plan and builds a 3D model. Each room gets what similar rooms needed in past tenders.",
+  "src": [
+   "ui/public/data/buildings/",
+   "docs/DECISIONS.md D7"
   ],
   "placeholders": []
  },
  {
   "part": 5,
   "id": "s18",
-  "text": "Backcast reads the floor plan and builds a 3D model. Each room gets the purchases that similar rooms needed in past tenders.",
+  "text": "Click a room to see its evidence: the tender, the date and the quote from the source.",
   "src": [
-   "ui/public/data/buildings/",
-   "engine/backcast/cascade/room_purchase_map.json"
+   "ui/public/data/buildings/"
   ],
   "placeholders": []
  },
  {
   "part": 5,
   "id": "s19",
-  "text": "Click a room to see its evidence: the tender, the date and the quote from the source.",
-  "src": [
-   "ui/public/data/buildings/"
-  ],
-  "sfx": [
-   {
-    "word": "Click",
-    "sound": "click"
-   }
-  ],
-  "placeholders": []
- },
- {
-  "part": 5,
-  "id": "s20",
   "text": "Or walk through the building, and see which rooms still wait for their equipment.",
   "src": [
    "ui/public/data/buildings/"
@@ -283,8 +277,8 @@
  },
  {
   "part": 6,
-  "id": "s21",
-  "text": "For a supplier, Backcast makes a short weekly list: at most 20 signals, each matched to a real product line.",
+  "id": "s20",
+  "text": "For a supplier, the signal desk makes a short weekly list: at most 20 signals, each matched to a real product line.",
   "src": [
    "config.yaml (desk.cap_per_supplier_week)",
    "ui/public/data/cards.json"
@@ -295,57 +289,54 @@
  },
  {
   "part": 6,
-  "id": "s22",
-  "text": "The brief tells the sales team who to contact, what the buyer paid before, what is installed, and what to say.",
+  "id": "s21",
+  "text": "The brief says who to contact, what the buyer paid before, what is installed, and what to say.",
   "src": [
    "ui/public/data/cards.json"
+  ],
+  "hold": 42,
+  "placeholders": []
+ },
+ {
+  "part": 7,
+  "id": "s22",
+  "text": "Viran's own Claude can run all of this, because Backcast is also an M-C-P server.",
+  "src": [
+   "video/tapes/mcp.tape",
+   "docs/INTEGRATION.md"
   ],
   "placeholders": []
  },
  {
   "part": 7,
   "id": "s23",
-  "text": "Viran's own Claude can run all of this, because Backcast is also an MCP server.",
+  "text": "Claude lists the playbooks, explains a signal with its sources, and runs a playbook. Every tool call is on screen.",
   "src": [
    "video/tapes/mcp.tape"
   ],
-  "sfx": [
-   {
-    "at": 0,
-    "sound": "type"
-   }
-  ],
-  "placeholders": []
- },
- {
-  "part": 7,
-  "id": "s24",
-  "text": "Claude lists the playbooks, explains a signal with its sources, and runs a playbook. Each tool call is on screen.",
-  "src": [
-   "video/tapes/mcp.tape"
-  ],
+  "hold": 87,
   "placeholders": []
  },
  {
   "part": 8,
-  "id": "s25",
-  "text": "{{n_live}} live playbooks. {{hits}} tenders seen before they were published. A median lead time of {{median_lead_days}} days.",
+  "id": "s24",
+  "text": "5 live playbooks. 55 hits. A median lead time of 471 days.",
   "src": [
    "ui/public/data/backtest.json (n_live, overall)"
   ],
   "sfx": [
    {
-    "word": "{{n_live}}",
+    "word": "5",
     "sound": "ping",
     "volume": 0.25
    },
    {
-    "word": "{{hits}}",
+    "word": "55",
     "sound": "ping",
     "volume": 0.25
    },
    {
-    "word": "{{median_lead_days}}",
+    "word": "471",
     "sound": "ping",
     "volume": 0.25
    }
@@ -358,10 +349,10 @@
  },
  {
   "part": 8,
-  "id": "s26",
+  "id": "s25",
   "text": "We did not find one signal. We built a machine that finds and proves signals.",
   "src": [
-   "docs/SPEC.md 1.5"
+   "ui/public/data/meta.json (pitch)"
   ],
   "sfx": [
    {
@@ -374,8 +365,8 @@
  },
  {
   "part": 8,
-  "id": "s27",
-  "text": "Backcast. The code and the demo are open on GitHub.",
+  "id": "s26",
+  "text": "Backcast. The demo, the code and the backtest report are on GitHub.",
   "hold": 60,
   "enter": "logo",
   "enterVolume": 0.5,
