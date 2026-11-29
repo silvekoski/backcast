@@ -132,5 +132,5 @@ Links and team
 Built for PromptHack 05, Viran challenge "Win before the tender drops".
 
 ### team
-Team "bob the builder": silvekoski.
+silvekoski, founder. Team "bob the builder".
 

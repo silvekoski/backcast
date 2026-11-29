@@ -518,7 +518,10 @@ function CloseSlide({ d, n, total }: P) {
           <p className="font-rounded text-[56px] leading-[1.1] font-medium">{copyText("tagline")}</p>
           <Md className="text-muted-foreground text-[30px] leading-snug">{t("close.body")}</Md>
           {team ? (
-            <Md className="mt-auto text-[32px] leading-snug">{team}</Md>
+            <div className="mt-auto flex items-center gap-[36px]">
+              <img src={asset("founder.png")} alt="Founder, silvekoski" className="ring-primary/40 size-[220px] shrink-0 rounded-full object-cover ring-[6px]" />
+              <Md className="text-[32px] leading-snug">{team}</Md>
+            </div>
           ) : (
             <div data-team-slot className="border-primary/50 text-primary mt-auto rounded-[24px] border-4 border-dashed p-[28px] text-[26px]">
               Slot: team names. Add them under <code className="font-mono">### team</code> in the deck copy file.

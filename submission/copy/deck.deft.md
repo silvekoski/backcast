@@ -155,7 +155,7 @@ Built for PromptHack 05, Viran challenge "Win before the tender drops".
 - MCP guide: https://github.com/silvekoski/backcast/blob/main/docs/INTEGRATION.md
 
 ### team
-Team "bob the builder": silvekoski.
+silvekoski, founder. Team "bob the builder".
 
 ## Plain-English pass (spec 0.7 checks)
 
