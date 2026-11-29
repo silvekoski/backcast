@@ -61,7 +61,7 @@ The playbook factory
 A playbook is a readable rule. For example: a research infrastructure grant names an instrument, so expect a tender for it. The factory mines rules from real chains and also proposes new rules. A playbook goes live only when it beats the official early notices on tenders it did not learn from.
 
 ### factory.live
-{{n_live}} live playbooks, {{n_proposed}} of them proposed by the machine itself.
+{{n_live_playbooks}}, {{n_proposed}} of them proposed by the machine itself.
 
 ### proof.title
 Proof: one chain, from signal to tender

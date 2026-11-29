@@ -32,9 +32,10 @@ score:
   base: 0.6
   add: []
 expected_cpv_prefixes: []
-suppliers_served: []
+suppliers_served:
+- sup-medtech
 backtest:
-  run_id: fac-20261129-015822
+  run_id: fac-20261129-030826
   train:
     hits: 0
     false_alarms: 0
@@ -48,71 +49,71 @@ backtest:
     hits_missed_by_baselines: 0
     cost_per_hit_usd: null
   test:
-    hits: 0
+    hits: 2
     false_alarms: 0
-    pending: 14
-    precision: null
-    median_lead_days: null
-    share_over_365: null
-    share_under_180: null
-    buyers: 0
-    countries: 0
-    hits_missed_by_baselines: 0
-    cost_per_hit_usd: null
+    pending: 12
+    precision: 1.0
+    median_lead_days: 87.0
+    share_over_365: 0.0
+    share_under_180: 1.0
+    buyers: 2
+    countries: 2
+    hits_missed_by_baselines: 1
+    cost_per_hit_usd: 0.014238
   fold2_test:
-    hits: 0
+    hits: 1
     false_alarms: 0
-    pending: 14
-    precision: null
-    median_lead_days: null
-    share_over_365: null
-    share_under_180: null
-    buyers: 0
-    countries: 0
-    hits_missed_by_baselines: 0
-    cost_per_hit_usd: null
+    pending: 13
+    precision: 1.0
+    median_lead_days: 104.0
+    share_over_365: 0.0
+    share_under_180: 1.0
+    buyers: 1
+    countries: 1
+    hits_missed_by_baselines: 1
+    cost_per_hit_usd: 0.028475
   gate:
   - name: min_hits
     passed: false
-    value: 0
+    value: 2
     threshold: 5
   - name: min_buyers
     passed: false
-    value: 0
+    value: 2
     threshold: 3
   - name: min_precision
-    passed: false
-    value: null
+    passed: true
+    value: 1.0
     threshold: 0.1
   - name: min_median_lead_days
     passed: false
-    value: null
+    value: 87.0
     threshold: 180
   - name: beats_baselines
     passed: false
     value:
-      hits_missed_by_baselines: 0
-      median_lead_advantage_days: null
+      hits_missed_by_baselines: 1
+      median_lead_advantage_days: -79.0
     threshold:
       min_beats_baseline_hits: 2
       or_median_lead_advantage_days: 90
-      baseline_median_lead_days: 205.0
+      baseline_median_lead_days: 166.0
   - name: stable_two_folds
-    passed: false
+    passed: true
     value:
       fold1:
-        hits: 0
-        precision: null
+        hits: 1
+        precision: 1.0
       fold2:
-        hits: 0
-        precision: null
+        hits: 1
+        precision: 1.0
     threshold:
       min_hits_each_fold: 1
       min_precision_each_fold: 0.1
   - name: max_cost_per_hit_usd
-    passed: false
-    value: null
+    passed: true
+    value: 0.014238
     threshold: 0.5
   gate_passed: false
-  consecutive_fails: 2
+  consecutive_fails: 3
 retired_reason: null

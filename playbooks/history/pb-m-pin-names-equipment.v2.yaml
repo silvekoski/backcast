@@ -1,0 +1,133 @@
+id: pb-m-pin-names-equipment
+version: 2
+status: live
+origin: mined
+name: Prior information notice names an instrument or medical device, tender follows
+fields:
+  cpv_prefixes: []
+  buyer_types: []
+countries: all
+trigger:
+  family: contract_clock
+  kinds:
+  - prior_info_notice
+  sources: []
+  rules:
+    all:
+    - field: text
+      op: exists
+      value: null
+    - all: null
+      any:
+      - field: text
+        op: keyword_list
+        value: instruments
+      - field: text
+        op: keyword_list
+        value: lab_equipment
+      - field: text
+        op: keyword_list
+        value: medical_devices
+    any: null
+link:
+  buyer_from: signal.buyer_id
+  unit_from: null
+  expected_purchase_from: text
+llm_steps: []
+window:
+  min_days: 120
+  max_days: 1100
+  typical_days: 350
+score:
+  base: 0.3
+  add:
+  - when: buyer.buyer_type in ['university', 'research_institute', 'hospital']
+    value: 0.15
+  - when: buyer.has_prior_tender_same_cpv == True
+    value: 0.1
+expected_cpv_prefixes: []
+suppliers_served:
+- sup-instruments
+backtest:
+  run_id: bt-20261129-025925
+  train:
+    hits: 22
+    false_alarms: 6
+    pending: 16
+    precision: 0.7857
+    median_lead_days: 532.0
+    share_over_365: 0.727
+    share_under_180: 0.136
+    buyers: 10
+    countries: 2
+    hits_missed_by_baselines: 3
+    cost_per_hit_usd: 0.0
+  test:
+    hits: 19
+    false_alarms: 4
+    pending: 51
+    precision: 0.8261
+    median_lead_days: 605.0
+    share_over_365: 0.737
+    share_under_180: 0.053
+    buyers: 10
+    countries: 3
+    hits_missed_by_baselines: 2
+    cost_per_hit_usd: 0.0
+  fold2_test:
+    hits: 14
+    false_alarms: 3
+    pending: 59
+    precision: 0.8235
+    median_lead_days: 610.0
+    share_over_365: 0.857
+    share_under_180: 0.071
+    buyers: 9
+    countries: 3
+    hits_missed_by_baselines: 4
+    cost_per_hit_usd: 0.0
+  gate:
+  - name: min_hits
+    passed: true
+    value: 14
+    threshold: 5
+  - name: min_buyers
+    passed: true
+    value: 10
+    threshold: 3
+  - name: min_precision
+    passed: true
+    value: 0.8261
+    threshold: 0.1
+  - name: min_median_lead_days
+    passed: true
+    value: 605.0
+    threshold: 180
+  - name: beats_baselines
+    passed: true
+    value:
+      hits_missed_by_baselines: 2
+      median_lead_advantage_days: 439.0
+    threshold:
+      min_beats_baseline_hits: 2
+      or_median_lead_advantage_days: 90
+      baseline_median_lead_days: 166.0
+  - name: stable_two_folds
+    passed: true
+    value:
+      fold1:
+        hits: 15
+        precision: 0.8824
+      fold2:
+        hits: 14
+        precision: 0.8235
+    threshold:
+      min_hits_each_fold: 1
+      min_precision_each_fold: 0.1
+  - name: max_cost_per_hit_usd
+    passed: true
+    value: 0.0
+    threshold: 0.5
+  gate_passed: true
+  consecutive_fails: 0
+retired_reason: null

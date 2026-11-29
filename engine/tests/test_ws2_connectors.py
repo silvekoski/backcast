@@ -28,8 +28,52 @@ def test_research_fi_parse_and_quotes():
                           "role": "leader", "share_eur": 1283533.0}]
     q, lang, qe, needs = research_fi.quotes(r)
     assert lang == "fi" and not needs
-    assert "puhdastilan" in q and q.splitlines()[1] in FINTIMS_HIT["_source"]["projectDescriptionFi"]
-    assert "clean room facility" in qe
+    # projectNameFi holds the English title: the quote keeps only Finnish text, the English title goes to quote_en
+    assert q == "FINTIMS on infrastruktuuri, joka sisältää mittauslaitteiston sekä puhdastilan näytteenkäsittelyyn."
+    assert qe.splitlines() == ["Thermal Ionisation Mass Spectrometer (TIMS) and metal-free clean room facility",
+                               "FINTIMS establishes a mass spectrometric and metal-free clean room facility."]
+
+
+@pytest.mark.pure
+def test_research_fi_swapped_description_fields():
+    # rfi:26333: research.fi stores the English description in the Finnish field and the reverse
+    r = {"title_fi": "Otaniemen mikro- ja nanoteknologioiden infrastruktuuri",
+         "title_en": "Otaniemi Micro- and Nanotechnology Research Infrastructure", "title_sv": "", "desc_sv": "",
+         "desc_fi": "OtaNano is a national research infrastructure offering a wide variety of facilities.",
+         "desc_en": "OtaNano on kansallinen tutkimusinfrastruktuuri, joka tarjoaa laajan valikoiman laitteistoja."}
+    q, lang, qe, needs = research_fi.quotes(r)
+    assert (lang, needs) == ("fi", False)
+    assert q.splitlines() == [r["title_fi"], r["desc_en"]] and qe.splitlines() == [r["title_en"], r["desc_fi"]]
+    sv = {**r, "title_fi": "", "title_en": "", "desc_en": "", "desc_fi": "Den finländska forskningsinfrastrukturen "
+          "för allmän opinion är ett mångvetenskapligt nätverk och det samlar data."}
+    assert research_fi.quotes(sv)[1:] == ("sv", sv["desc_fi"], True)
+    link = {**r, "desc_fi": "", "desc_en": "https://example.org/research-infrastructure"}
+    assert research_fi.quotes(link)[0] == r["title_fi"]
+
+
+@pytest.mark.pure
+def test_lang_guess():
+    from backcast.extract.lang import guess
+    assert guess("FinLive RI on uusi tuotantoeläinten tutkimusinfrastruktuuri.") == "fi"
+    assert guess("Finnish Livestock Research Infrastructure") == "en"
+    assert guess("Diskriminering mellan prostatacancer och benign prostatahyperplasi") == "sv"
+    assert guess("FIN-ML") is None and guess("https://www2.helsinki.fi/en/research-infrastructures") is None
+
+
+@pytest.mark.pure
+def test_grant_fill_rules(monkeypatch):
+    from backcast.extract import grants
+    monkeypatch.setattr(grants, "complete_many", lambda jobs: [grants.CpvGuess(cpv_guess=["38000000-5"])] * len(jobs))
+    base = dict(funding_type="research_infrastructure", purchase_likely=True, cpv_guess=[], org_unit="", quote_en="")
+    ex = {1: grants.GrantExtract(instruments_named=["thermal ionisation mass spectrometer", "electron microscope"],
+                                 product_classes=["other"], expected_purchase="", **base),
+          2: grants.GrantExtract(instruments_named=["research vessel"], product_classes=[], expected_purchase="", **base),
+          3: grants.GrantExtract(instruments_named=[], product_classes=[], expected_purchase="", **base)}
+    assert grants.fill(ex) == [2]
+    assert ex[1].expected_purchase == "thermal ionisation mass spectrometer, electron microscope"
+    assert ex[1].product_classes == ["electron_microscope", "mass_spectrometer"] and ex[1].cpv_guess == ["38511000"]
+    assert ex[2].product_classes == ["other"] and ex[2].cpv_guess == ["38000000"]
+    assert ex[3].expected_purchase == "" and ex[3].cpv_guess == []
 
 
 def test_research_fi_signal_is_stable_and_resolved():

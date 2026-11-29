@@ -47,14 +47,24 @@ const minMax = (xs: (string | null | undefined)[]) => {
 export function FactsPanel({ room, floorName, items, events, day, tab, onTab, focusItem, signals, chains, suppliers, onClose }: Props) {
   const sigIds = useMemo(() => [...new Set(items.flatMap((i) => i.signal_ids ?? []))], [items]);
   const refs = useMemo(() => new Set(items.map((i) => i.timeline.tender_ref).filter(Boolean)), [items]);
+  // Only the chains to this room's own tenders: every room cites the same building-wide signals, so a signal match is no room match.
+  // Each chain keeps its accepted links, one per quote (a press page and its signal copy carry the same quote), and links to its source.
   const roomChains = useMemo(
-    () => chains.filter((c) => refs.has(c.chain.tender_ref) || c.links.some((l) => sigIds.includes(l.signal_id))),
-    [chains, refs, sigIds],
+    () =>
+      chains
+        .filter((c) => refs.has(c.chain.tender_ref))
+        .map((c) => {
+          const seen = new Set<string>();
+          const links = c.links.filter((l) => l.accepted && !seen.has(l.quote) && !!seen.add(l.quote));
+          return { c, links, urls: new Map(c.signals.map((s) => [s.signal_id, s.url])) };
+        })
+        .filter((x) => x.links.length > 0),
+    [chains, refs],
   );
   const roomEvents = useMemo(() => events.filter((e) => e.room_ids?.includes(room.room_id)).sort((a, b) => a.date.localeCompare(b.date)), [events, room.room_id]);
   const start = minMax(items.map((i) => i.window_start));
   const end = minMax(items.map((i) => i.window_end));
-  const published = minMax(items.map((i) => i.timeline.tender_published));
+  const published = minMax(items.map((i) => i.timeline.tender_published).filter((d) => d && d <= day));
   const matched = items.filter((i) => i.supplier_id);
   const winners = items.filter((i) => i.timeline.winner && i.timeline.awarded_at && i.timeline.awarded_at <= day);
 
@@ -116,7 +126,7 @@ export function FactsPanel({ room, floorName, items, events, day, tab, onTab, fo
                     )}
                     {i.playbook_id && <span className="font-mono">{i.playbook_id}</span>}
                   </div>
-                  {i.timeline.tender_ref && (
+                  {i.timeline.tender_ref && (i.timeline.tender_published ?? "") <= day && (
                     <div className="text-xs">
                       Tender {i.timeline.tender_published && `(${date(i.timeline.tender_published)})`}:{" "}
                       <ExtLink href={i.timeline.tender_url}>{i.timeline.tender_ref}</ExtLink>
@@ -174,21 +184,26 @@ export function FactsPanel({ room, floorName, items, events, day, tab, onTab, fo
                 })}
               </div>
             )}
-            {roomChains.map((c) => (
-              <div key={c.chain.chain_id} className="flex flex-col gap-1.5 rounded-xl border p-2.5 text-sm">
-                <div className="text-xs">
-                  Chain to <span className="font-medium">{c.chain.tender_title}</span> ({date(c.chain.tender_published)})
-                </div>
-                {c.links
-                  .filter((l) => l.accepted)
-                  .map((l) => (
+            {roomChains.map(({ c, links, urls }) => {
+              const future = c.chain.tender_published > day;
+              return (
+                <div key={c.chain.chain_id} className={cn("flex flex-col gap-1.5 rounded-xl border p-2.5 text-sm", future && "opacity-45")}>
+                  <div className="text-xs">
+                    Chain to <span className="font-medium">{c.chain.tender_title}</span> ({date(c.chain.tender_published)})
+                    {future && <span className="text-muted-foreground"> later</span>}
+                  </div>
+                  {links.map((l) => (
                     <div key={l.signal_id} className="flex flex-col gap-1">
                       <Quote text={l.quote} />
-                      <span className="text-muted-foreground text-xs">{l.lead_days} days before the tender</span>
+                      <span className="text-muted-foreground flex flex-wrap items-center gap-x-2 text-xs">
+                        {l.lead_days} days before the tender
+                        <ExtLink href={urls.get(l.signal_id)} />
+                      </span>
                     </div>
                   ))}
-              </div>
-            ))}
+                </div>
+              );
+            })}
           </TabsContent>
           <TabsContent value="supplier" className="flex flex-col gap-2 text-sm">
             {matched.length === 0 && <p className="text-muted-foreground">No supplier profile matches the items in this room yet.</p>}

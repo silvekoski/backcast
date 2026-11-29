@@ -2,7 +2,21 @@ import { InfoCircle } from "@untitledui/icons";
 import { ExtLink, Facts, Section } from "@/components/app/bits";
 import { PageHeader } from "@/components/ui/page-header";
 import { dataOr, useData } from "@/lib/data";
-import { date, human } from "@/lib/format";
+import { date, human, num } from "@/lib/format";
+
+const DATASET: Record<string, string> = {
+  notices: "Dataset notices",
+  tenders: "Tenders in the dataset",
+  countries: "Countries",
+  ted_api_notices: "TED API notices",
+  buyers: "Buyers",
+  procedures: "Procedures",
+  signals: "Signals",
+  signal_sources: "Signal sources",
+  installed_base: "Installed base records",
+  chains: "Tender chains",
+  predictions: "Predictions (all playbooks, all dates)",
+};
 
 const PITCH = "We did not find one signal. We built a machine that finds and proves signals.";
 
@@ -68,7 +82,7 @@ export function About() {
               <Facts
                 items={[
                   ...(meta ? ([["Version", meta.version], ["Exported", date(meta.generated_at)]] as [string, string][]) : []),
-                  ...dataset.map(([k, v]): [string, string] => [human(k), typeof v === "string" || typeof v === "number" ? String(v) : JSON.stringify(v)]),
+                  ...dataset.map(([k, v]): [string, string] => [DATASET[k] ?? human(k), typeof v === "number" ? num(v) : String(v)]),
                 ]}
               />
             </Section>

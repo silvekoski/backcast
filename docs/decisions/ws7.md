@@ -31,3 +31,25 @@
 - **MCP test.** A headless Claude Code session in an empty temp folder got only the path of docs/INTEGRATION.md. It connected, listed the playbooks and explained a signal in 7 turns. The transcript is in docs/plans/mcp-test.md. The session runs on Claude Code, not on OpenRouter.
 - **run_playbook and propose_playbooks.** ws4 has no single function for them yet. The MCP server composes the ws4 parts: `harness.triggered` and `runtime.fire` for a run as of a date, and `loop.jobs_for` and `loop._parse` for a proposal. Neither writes a table or a playbook file. A ws4 function with the hook name replaces each one.
 - **backtest_playbook** calls `report.backtest_run(playbook=id, write=False, refresh_yaml=False)`. So it changes no table and no YAML file.
+
+# ws7 review fixes (CLI and MCP)
+
+- **MCP command of the video.** `record_all.sh` starts the server with `python -m backcast.mcp_server`, the same command as docs/INTEGRATION.md. There is no `backcast mcp` command, because the CLI banner must never go to stdout of the JSON-RPC stream. Item 11 of docs/decisions/ws10.md still names the old default.
+- **Desk rules without a playbook file.** The B1 and B2 baselines and the FIRI roadmap rule stay out of `playbooks/`. As files, they would join the backtest and the factory loop. `explain_signal` returns them as a rule object with `kind` (`baseline` or `roadmap`), `name` and `rule_text`. A playbook file gives `kind: playbook`.
+- **Roadmap signals.** The desk builds the roadmap signals in memory, so they are only on the cards. `explain_signal` reads such a signal from the card when the signals table has no row.
+- **Week format.** `export.iso_week()` accepts `2026-W48` and `2026-48` (spec 10.1) and rejects other values. The CLI turns the error into a usage error. The MCP server turns it into a ToolError.
+- **Brief.** `export.brief_for()` reads the exported cards.json, filters by supplier and picks the latest week, then the best rank. When there is no brief, it gives the reason: no card, a removed card with its reason, or a card under the cap. The CLI and the MCP server both use it. `backcast brief` has no `--dry-run`, because it calls no LLM.
+- **Backtest dry run.** `report.backtest_run` has no dry run. The CLI counts the triggered signals of each playbook with LLM steps up to the end of the last fold. Then it adds up `runtime.run_llm_steps(dry_run=True)`. A ws4 dry run replaces this.
+- **Banner and quiet.** A custom root group prints the banner on `backcast`, `backcast --help` and every command. It takes `-q` and `--quiet` from any position on the line.
+- **Budget slices.** `SLICES` in cli.py maps each ledger workstream to a slice in config.yaml. The detective, ws1, ws2 and ws3 count as extraction. Steps with the same prefix before a colon share one row.
+- **Errors.** A bad id or value in the CLI gives one line. A KeyError or ValueError of a workstream function exits with code 1. A usage error exits with code 2. The MCP tools check the date, the fold, the supplier and the week and give a ToolError with the reason.
+
+# ws7 review fixes (area ui)
+
+- **One definition per metric.** A hit is a prediction that hit. The gate and the baseline table count distinct tenders, and the UI says so. Cost per signal and cost per hit come only from the backtest report. `funnel.to_export` copies them into the system and desk runs. Other runs get none.
+- **System funnel.** Its predictions and hits are the backtest headline (live playbooks, test period). Its sources count is the distinct sources of table `signals`, the same count as `signal_sources` in meta.json. The export writes funnel.json after backtest.json.
+- **Funnel chart.** A conversion pill shows only when the count falls and the stage before it is not empty. False alarms and pending stay in the table. A note gives them as shares of the predictions. The page opens on the system run.
+- **Signal detail.** A chain ends the timeline only through an accepted link, and only when its tender came after the last signal of the card. A TED tender reference links to the TED page. A Hilma URL needs the procedure id, which the chain export does not hold, so a Hilma reference stays text.
+- **Dates.** `date()` formats the date part as written, so a timestamp without an offset does not move by one day.
+- **Export text.** `prose()` in format.ts formats ISO dates and removes spec and workstream references from export text. The backtest and desk code still writes these references. The UI never applies it to quotes.
+- **Twin slot.** The cover and the deck show a faded logo until the twin draws. Only the export scripts see the marked slot.

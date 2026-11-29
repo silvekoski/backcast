@@ -1,0 +1,368 @@
+[
+ {
+  "playbook": {
+   "id": "pb-grant-instrument",
+   "version": 1,
+   "status": "live",
+   "origin": "mined",
+   "name": "Fixture playbook pb-grant-instrument",
+   "fields": {
+    "cpv_prefixes": [
+     "386"
+    ],
+    "buyer_types": [
+     "university"
+    ]
+   },
+   "countries": "all",
+   "trigger": {
+    "family": "papers_grants",
+    "kinds": [
+     "infrastructure_grant"
+    ],
+    "sources": [
+     "fixture"
+    ],
+    "rules": {
+     "all": [
+      {
+       "field": "kind",
+       "op": "eq",
+       "value": "infrastructure_grant"
+      }
+     ],
+     "any": null
+    }
+   },
+   "link": {
+    "buyer_from": "signal.buyer_id",
+    "unit_from": null,
+    "expected_purchase_from": "signal.expected_purchase"
+   },
+   "llm_steps": [],
+   "window": {
+    "min_days": 90,
+    "max_days": 540,
+    "typical_days": 270
+   },
+   "score": {
+    "base": 0.5,
+    "add": []
+   },
+   "expected_cpv_prefixes": [
+    "386"
+   ],
+   "suppliers_served": [
+    "sup-a"
+   ],
+   "backtest": {
+    "run_id": "run-fixture",
+    "train": {
+     "hits": 8,
+     "false_alarms": 16,
+     "pending": 1,
+     "precision": 0.3333333333333333,
+     "median_lead_days": 260.0,
+     "share_over_365": 0.3,
+     "share_under_180": 0.2,
+     "buyers": 4,
+     "countries": 2,
+     "hits_missed_by_baselines": 2,
+     "cost_per_hit_usd": 0.12
+    },
+    "test": {
+     "hits": 5,
+     "false_alarms": 10,
+     "pending": 1,
+     "precision": 0.3333333333333333,
+     "median_lead_days": 260.0,
+     "share_over_365": 0.3,
+     "share_under_180": 0.2,
+     "buyers": 4,
+     "countries": 2,
+     "hits_missed_by_baselines": 2,
+     "cost_per_hit_usd": 0.12
+    },
+    "fold2_test": {
+     "hits": 0,
+     "false_alarms": 0,
+     "pending": 0,
+     "precision": null,
+     "median_lead_days": null,
+     "share_over_365": null,
+     "share_under_180": null,
+     "buyers": 0,
+     "countries": 0,
+     "hits_missed_by_baselines": 0,
+     "cost_per_hit_usd": null
+    },
+    "gate": [
+     {
+      "name": "min_hits",
+      "passed": true,
+      "value": 5,
+      "threshold": 5
+     },
+     {
+      "name": "min_precision",
+      "passed": true,
+      "value": 0.33,
+      "threshold": 0.1
+     }
+    ],
+    "gate_passed": true,
+    "consecutive_fails": 0
+   },
+   "retired_reason": null
+  },
+  "note_md": "## Why\n\nFixture note with a **bold** word.\n\n- item one\n- item two\n",
+  "yaml_text": "id: pb-grant-instrument\nversion: 1\nstatus: live\n",
+  "example_chain_ids": [
+   "chain-1"
+  ]
+ },
+ {
+  "playbook": {
+   "id": "pb-permit",
+   "version": 1,
+   "status": "candidate",
+   "origin": "proposed",
+   "name": "Fixture playbook pb-permit",
+   "fields": {
+    "cpv_prefixes": [
+     "386"
+    ],
+    "buyer_types": [
+     "university"
+    ]
+   },
+   "countries": "all",
+   "trigger": {
+    "family": "papers_grants",
+    "kinds": [
+     "infrastructure_grant"
+    ],
+    "sources": [
+     "fixture"
+    ],
+    "rules": {
+     "all": [
+      {
+       "field": "kind",
+       "op": "eq",
+       "value": "infrastructure_grant"
+      }
+     ],
+     "any": null
+    }
+   },
+   "link": {
+    "buyer_from": "signal.buyer_id",
+    "unit_from": null,
+    "expected_purchase_from": "signal.expected_purchase"
+   },
+   "llm_steps": [],
+   "window": {
+    "min_days": 90,
+    "max_days": 540,
+    "typical_days": 270
+   },
+   "score": {
+    "base": 0.5,
+    "add": []
+   },
+   "expected_cpv_prefixes": [
+    "386"
+   ],
+   "suppliers_served": [
+    "sup-a"
+   ],
+   "backtest": {
+    "run_id": "run-fixture",
+    "train": {
+     "hits": 8,
+     "false_alarms": 16,
+     "pending": 1,
+     "precision": 0.3333333333333333,
+     "median_lead_days": 260.0,
+     "share_over_365": 0.3,
+     "share_under_180": 0.2,
+     "buyers": 4,
+     "countries": 2,
+     "hits_missed_by_baselines": 2,
+     "cost_per_hit_usd": 0.12
+    },
+    "test": {
+     "hits": 5,
+     "false_alarms": 10,
+     "pending": 1,
+     "precision": 0.3333333333333333,
+     "median_lead_days": 260.0,
+     "share_over_365": 0.3,
+     "share_under_180": 0.2,
+     "buyers": 4,
+     "countries": 2,
+     "hits_missed_by_baselines": 2,
+     "cost_per_hit_usd": 0.12
+    },
+    "fold2_test": {
+     "hits": 0,
+     "false_alarms": 0,
+     "pending": 0,
+     "precision": null,
+     "median_lead_days": null,
+     "share_over_365": null,
+     "share_under_180": null,
+     "buyers": 0,
+     "countries": 0,
+     "hits_missed_by_baselines": 0,
+     "cost_per_hit_usd": null
+    },
+    "gate": [
+     {
+      "name": "min_hits",
+      "passed": true,
+      "value": 5,
+      "threshold": 5
+     },
+     {
+      "name": "min_precision",
+      "passed": false,
+      "value": 0.33,
+      "threshold": 0.1
+     }
+    ],
+    "gate_passed": false,
+    "consecutive_fails": 0
+   },
+   "retired_reason": null
+  },
+  "note_md": "## Why\n\nFixture note with a **bold** word.\n\n- item one\n- item two\n",
+  "yaml_text": "id: pb-permit\nversion: 1\nstatus: candidate\n",
+  "example_chain_ids": [
+   "chain-1"
+  ]
+ },
+ {
+  "playbook": {
+   "id": "pb-old",
+   "version": 1,
+   "status": "retired",
+   "origin": "human",
+   "name": "Fixture playbook pb-old",
+   "fields": {
+    "cpv_prefixes": [
+     "386"
+    ],
+    "buyer_types": [
+     "university"
+    ]
+   },
+   "countries": "all",
+   "trigger": {
+    "family": "papers_grants",
+    "kinds": [
+     "infrastructure_grant"
+    ],
+    "sources": [
+     "fixture"
+    ],
+    "rules": {
+     "all": [
+      {
+       "field": "kind",
+       "op": "eq",
+       "value": "infrastructure_grant"
+      }
+     ],
+     "any": null
+    }
+   },
+   "link": {
+    "buyer_from": "signal.buyer_id",
+    "unit_from": null,
+    "expected_purchase_from": "signal.expected_purchase"
+   },
+   "llm_steps": [],
+   "window": {
+    "min_days": 90,
+    "max_days": 540,
+    "typical_days": 270
+   },
+   "score": {
+    "base": 0.5,
+    "add": []
+   },
+   "expected_cpv_prefixes": [
+    "386"
+   ],
+   "suppliers_served": [
+    "sup-a"
+   ],
+   "backtest": {
+    "run_id": "run-fixture",
+    "train": {
+     "hits": 8,
+     "false_alarms": 16,
+     "pending": 1,
+     "precision": 0.3333333333333333,
+     "median_lead_days": 260.0,
+     "share_over_365": 0.3,
+     "share_under_180": 0.2,
+     "buyers": 4,
+     "countries": 2,
+     "hits_missed_by_baselines": 2,
+     "cost_per_hit_usd": 0.12
+    },
+    "test": {
+     "hits": 5,
+     "false_alarms": 10,
+     "pending": 1,
+     "precision": 0.3333333333333333,
+     "median_lead_days": 260.0,
+     "share_over_365": 0.3,
+     "share_under_180": 0.2,
+     "buyers": 4,
+     "countries": 2,
+     "hits_missed_by_baselines": 2,
+     "cost_per_hit_usd": 0.12
+    },
+    "fold2_test": {
+     "hits": 0,
+     "false_alarms": 0,
+     "pending": 0,
+     "precision": null,
+     "median_lead_days": null,
+     "share_over_365": null,
+     "share_under_180": null,
+     "buyers": 0,
+     "countries": 0,
+     "hits_missed_by_baselines": 0,
+     "cost_per_hit_usd": null
+    },
+    "gate": [
+     {
+      "name": "min_hits",
+      "passed": true,
+      "value": 5,
+      "threshold": 5
+     },
+     {
+      "name": "min_precision",
+      "passed": false,
+      "value": 0.33,
+      "threshold": 0.1
+     }
+    ],
+    "gate_passed": false,
+    "consecutive_fails": 0
+   },
+   "retired_reason": "Fixture: failed the gate twice."
+  },
+  "note_md": "## Why\n\nFixture note with a **bold** word.\n\n- item one\n- item two\n",
+  "yaml_text": "id: pb-old\nversion: 1\nstatus: retired\n",
+  "example_chain_ids": [
+   "chain-1"
+  ]
+ }
+]

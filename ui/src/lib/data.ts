@@ -8,6 +8,7 @@ import type {
   ExportMeta,
   FunnelExport,
   PlaybookExport,
+  Signal,
   SignalCard,
   SupplierProfile,
   TwinBuilding,
@@ -28,7 +29,9 @@ export type Files = {
   "budget.json": BudgetReport;
 } & Record<`buildings/${string}/building.json`, TwinBuilding> &
   Record<`buildings/${string}/items.json`, TwinItem[]> &
-  Record<`buildings/${string}/events.json`, TwinEvent[]>;
+  Record<`buildings/${string}/events.json`, TwinEvent[]> &
+  Record<`buildings/${string}/signals.json`, Signal[]> &
+  Record<`buildings/${string}/chains.json`, ChainExport[]>;
 
 export type DataFile = keyof Files;
 

@@ -35,7 +35,9 @@ export function BarChart({ data, series, orientation = "vertical", height = 220,
   const horizontal = orientation === "horizontal";
 
   if (horizontal) {
-    const labelW = Math.min(140, width * 0.35);
+    // About 6.5 px per character of 12 px text: room for the longest label, up to 40% of the width.
+    const labelW = Math.min(Math.max(0, ...data.map((d) => d.label.length)) * 6.5 + 12, width * 0.4);
+    const maxChars = Math.max(4, Math.floor((labelW - 12) / 6.5));
     const barH = series.length > 1 ? 12 : 18;
     const rowH = series.length * (barH + GAP) + 12;
     const h = data.length * rowH + 8;
@@ -47,7 +49,8 @@ export function BarChart({ data, series, orientation = "vertical", height = 220,
           {data.map((d, i) => (
             <g key={d.label} transform={`translate(0 ${i * rowH + 4})`}>
               <text x={labelW - 8} y={(rowH - 12) / 2 + 4} textAnchor="end" fontSize={12} fill={TOKENS.fg}>
-                {d.label.length > 20 ? `${d.label.slice(0, 19)}…` : d.label}
+                {d.label.length > maxChars ? `${d.label.slice(0, maxChars - 1)}…` : d.label}
+                <title>{d.label}</title>
               </text>
               {series.map((s, j) => {
                 const v = d.values[s.key] ?? 0;

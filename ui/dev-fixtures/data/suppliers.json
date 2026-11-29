@@ -1,0 +1,54 @@
+[
+ {
+  "supplier_id": "sup-a",
+  "company": "Fixture Supplier A",
+  "website": "https://example.org",
+  "hq_country": "FI",
+  "description": "Fixture supplier.",
+  "product_lines": [
+   {
+    "line_id": "line-1",
+    "name": "Fixture confocal line",
+    "product_class": "confocal_microscope",
+    "models": [],
+    "key_specs": [],
+    "use_cases": [],
+    "departments": [],
+    "cpv_codes": [],
+    "keywords": {},
+    "spec_heavy": true
+   }
+  ],
+  "countries_served": [],
+  "known_wins": [],
+  "award_name_patterns": [],
+  "sources": [],
+  "synthetic": false
+ },
+ {
+  "supplier_id": "sup-b",
+  "company": "Fixture Supplier B",
+  "website": "https://example.org",
+  "hq_country": "FI",
+  "description": "Fixture supplier.",
+  "product_lines": [
+   {
+    "line_id": "line-1",
+    "name": "Fixture confocal line",
+    "product_class": "confocal_microscope",
+    "models": [],
+    "key_specs": [],
+    "use_cases": [],
+    "departments": [],
+    "cpv_codes": [],
+    "keywords": {},
+    "spec_heavy": true
+   }
+  ],
+  "countries_served": [],
+  "known_wins": [],
+  "award_name_patterns": [],
+  "sources": [],
+  "synthetic": true
+ }
+]

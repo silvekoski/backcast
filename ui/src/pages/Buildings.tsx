@@ -39,8 +39,9 @@ export function Buildings({ id }: { id?: string }) {
   const eventsS = useData(building ? (`${base}/events.json` as const) : null);
   const items = dataOr(itemsS, NONE);
   const events = dataOr(eventsS, NONE);
-  const chains = dataOr(useData("chains.json"), NONE);
-  const cards = dataOr(useData("cards.json"), NONE);
+  // Only the chains and signals that this building cites (export.py building_evidence), not all of chains.json and cards.json.
+  const chains = dataOr(useData(building ? (`${base}/chains.json` as const) : null), NONE);
+  const signals = dataOr(useData(building ? (`${base}/signals.json` as const) : null), NONE);
   const suppliers = dataOr(useData("suppliers.json"), NONE);
   const mode = q.get("mode");
   const params: TwinParams = {
@@ -87,7 +88,7 @@ export function Buildings({ id }: { id?: string }) {
                   </div>
                 }
               >
-                <Twin key={data.building_id} building={data} items={items} events={events} chains={chains} cards={cards} suppliers={suppliers} params={params} />
+                <Twin key={data.building_id} building={data} items={items} events={events} chains={chains} signals={signals} suppliers={suppliers} params={params} />
               </Suspense>
               <p className="text-muted-foreground -mt-2 text-xs">
                 Plan source: <ExtLink href={data.plan_source_url} />. {data.plan_license}

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { cn } from "@/lib";
+import { asset, cn } from "@/lib";
 
 // The photo mode of the 3D twin (ws5). The query string keeps the frame URL apart from the parent URL,
 // because browsers block a frame whose URL matches an ancestor's URL without the hash.
@@ -10,7 +10,7 @@ const exporting = () => "__twinExport" in window;
 
 /**
  * The twin photo mode render, live in a frame. It counts as ready when the route draws a canvas.
- * Until then it shows a marked slot, so a missing render is plain to see.
+ * Until then it shows the logo on a soft card. The export scripts get a marked slot, so a missing render is plain to see.
  */
 export function TwinShot({ className, label = "3D twin" }: { className?: string; label?: string }) {
   const ref = useRef<HTMLIFrameElement>(null);
@@ -27,14 +27,19 @@ export function TwinShot({ className, label = "3D twin" }: { className?: string;
   }, []);
   return (
     <div className={cn("relative overflow-hidden", className)} data-twin={live ? "live" : "slot"}>
-      {!live && (
-        <div data-twin-slot className="border-primary/50 bg-primary/5 text-primary absolute inset-0 grid place-items-center rounded-[inherit] border-4 border-dashed p-8 text-center">
-          <div>
-            <div className="font-rounded text-[40px] font-medium">Slot: {label} photo mode render</div>
-            <div className="text-muted-foreground mt-2 font-mono text-[22px]">#/buildings?mode=photo is not ready yet</div>
+      {!live &&
+        (exporting() ? (
+          <div data-twin-slot className="border-primary/50 bg-primary/5 text-primary absolute inset-0 grid place-items-center rounded-[inherit] border-4 border-dashed p-8 text-center">
+            <div>
+              <div className="font-rounded text-[40px] font-medium">Slot: {label} photo mode render</div>
+              <div className="text-muted-foreground mt-2 font-mono text-[22px]">#/buildings?mode=photo is not ready yet</div>
+            </div>
           </div>
-        </div>
-      )}
+        ) : (
+          <div className="absolute inset-0 grid place-items-center">
+            <img src={asset("backcast.svg")} alt="" className="w-1/4 max-w-[240px] opacity-20 motion-safe:animate-pulse" />
+          </div>
+        ))}
       {!exporting() && (
         <iframe
           ref={ref}

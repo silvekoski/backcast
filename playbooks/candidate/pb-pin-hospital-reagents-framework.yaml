@@ -1,0 +1,151 @@
+id: pb-pin-hospital-reagents-framework
+version: 1
+status: candidate
+origin: proposed
+name: Prior information notice for reagents and diagnostic consumables
+fields:
+  cpv_prefixes:
+  - '336'
+  - '243'
+  - '385'
+  buyer_types:
+  - hospital
+  - university
+  - research_institute
+countries: all
+trigger:
+  family: contract_clock
+  kinds:
+  - prior_info_notice
+  sources:
+  - ted
+  - doffin
+  - hilma
+  - boamp
+  - placsp
+  - tenderned
+  - mercell
+  - simap
+  - udbud
+  - eu_supply
+  - soresa
+  - acquistinretepa
+  - ezamawiajacy
+  - uvo
+  - usp_at
+  rules:
+    all:
+    - field: text
+      op: regex
+      value: reagent|reagenti|réactif|reagenzien|reagentti|diagnostic kit|laboratory consumable|laboratoriotarvike|reactivos
+    - field: buyer.buyer_type
+      op: in
+      value:
+      - hospital
+      - university
+      - research_institute
+    any: null
+link:
+  buyer_from: signal.buyer_id
+  unit_from: null
+  expected_purchase_from: '"multi-year supply of laboratory reagents, diagnostic kits and laboratory consumables"'
+llm_steps: []
+window:
+  min_days: 120
+  max_days: 540
+  typical_days: 300
+score:
+  base: 0.35
+  add:
+  - when: buyer.has_prior_tender_same_cpv == True
+    value: 0.15
+  - when: buyer.buyer_type == 'hospital'
+    value: 0.1
+expected_cpv_prefixes:
+- '336'
+- '243'
+- '385'
+suppliers_served: []
+backtest:
+  run_id: fac-20261129-030826
+  train:
+    hits: 1
+    false_alarms: 0
+    pending: 2
+    precision: 1.0
+    median_lead_days: 490.0
+    share_over_365: 1.0
+    share_under_180: 0.0
+    buyers: 1
+    countries: 1
+    hits_missed_by_baselines: 0
+    cost_per_hit_usd: 0.0
+  test:
+    hits: 2
+    false_alarms: 1
+    pending: 2
+    precision: 0.6667
+    median_lead_days: 296.5
+    share_over_365: 0.5
+    share_under_180: 0.5
+    buyers: 2
+    countries: 2
+    hits_missed_by_baselines: 1
+    cost_per_hit_usd: 0.0
+  fold2_test:
+    hits: 0
+    false_alarms: 1
+    pending: 3
+    precision: 0.0
+    median_lead_days: null
+    share_over_365: null
+    share_under_180: null
+    buyers: 0
+    countries: 0
+    hits_missed_by_baselines: 0
+    cost_per_hit_usd: null
+  gate:
+  - name: min_hits
+    passed: false
+    value: 2
+    threshold: 5
+  - name: min_buyers
+    passed: false
+    value: 2
+    threshold: 3
+  - name: min_precision
+    passed: true
+    value: 0.6667
+    threshold: 0.1
+  - name: min_median_lead_days
+    passed: true
+    value: 296.5
+    threshold: 180
+  - name: beats_baselines
+    passed: true
+    value:
+      hits_missed_by_baselines: 1
+      median_lead_advantage_days: 130.5
+    threshold:
+      min_beats_baseline_hits: 2
+      or_median_lead_advantage_days: 90
+      baseline_median_lead_days: 166.0
+  - name: stable_two_folds
+    passed: false
+    value:
+      fold1:
+        hits: 2
+        precision: 1.0
+      fold2:
+        hits: 0
+        precision: 0.0
+    threshold:
+      min_hits_each_fold: 1
+      min_precision_each_fold: 0.1
+  - name: max_cost_per_hit_usd
+    passed: true
+    value: 0.0
+    threshold: 0.5
+  gate_passed: false
+  consecutive_fails: 1
+retired_reason: null

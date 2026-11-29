@@ -61,6 +61,7 @@ interface ItemObj {
   mesh: ItemMesh;
   halo: THREE.Mesh;
   label: HTMLDivElement | null;
+  labelSize: [number, number] | null;
 }
 
 interface Pose {
@@ -140,6 +141,13 @@ export class TwinEngine {
   private size = { w: 1, h: 1 };
   private inset = 0;
   private fps = 0;
+  private paints = 0;
+  // Hover and selection outlines are small meshes over the floor, so a hover change never repaints a floor canvas.
+  private outlines: Partial<Record<"hover" | "sel", THREE.Mesh>> = {};
+  private outlineMats = {
+    hover: new THREE.MeshBasicMaterial({ color: C.primary, transparent: true, opacity: 0.7, depthWrite: false, side: THREE.DoubleSide }),
+    sel: new THREE.MeshBasicMaterial({ color: C.primary, transparent: true, opacity: 1, depthWrite: false, side: THREE.DoubleSide }),
+  };
   private resize: ResizeObserver;
   private off: (() => void)[] = [];
   minimap: HTMLCanvasElement | null = null;
@@ -221,7 +229,7 @@ export class TwinEngine {
     sx.drawImage(shade, -1.6 * pxPerM, 1.6 * pxPerM); // light from the top right: the shadow falls to the bottom left
     const tex = new THREE.CanvasTexture(canvas);
     tex.colorSpace = THREE.SRGBColorSpace;
-    tex.anisotropy = 4;
+    tex.anisotropy = Math.min(16, this.renderer.getMaxAnisotropy() || 4); // walk mode sees the floor at grazing angles
 
     const group = new THREE.Group();
     group.userData.floor = f.floor;
@@ -315,7 +323,7 @@ export class TwinEngine {
         halo.position.set(x, 0.06, z);
         halo.visible = false;
         fo.group.add(mesh.group, halo);
-        this.items.push({ item, room, floor: fo, at, mesh, halo, label: null });
+        this.items.push({ item, room, floor: fo, at, mesh, halo, label: null, labelSize: null });
       });
       // A ring on the floor at each room: it shows in walk mode once the room has a published tender.
       const c = this.planToLocal(fo, centroid(room.polygon));
@@ -342,6 +350,7 @@ export class TwinEngine {
 
   private paint(fo: FloorObj) {
     const { ctx, canvas } = fo;
+    this.paints++;
     const W = canvas.width;
     const H = canvas.height;
     const pxPerM = W / fo.w;
@@ -374,18 +383,17 @@ export class TwinEngine {
       ctx.fillStyle = g;
       ctx.fillRect(o.at[0] * W - 1.6 * r, o.at[1] * H - 1.6 * r, 3.2 * r, 3.2 * r);
     }
-    ctx.globalAlpha = 0.78;
+    // The plan has about 5 px per metre, so at eye height the ink is a smear: walk mode draws it fainter.
+    ctx.globalAlpha = this.view === "walk" ? 0.35 : 0.78;
     ctx.drawImage(fo.ink, 0, 0);
     ctx.globalAlpha = 1;
     for (const r of fo.rooms) {
       const st = this.roomStates.get(r.room_id) ?? "hidden";
-      const sel = r.room_id === this.selected;
-      const hov = r.room_id === this.hovered?.room_id;
-      if (!sel && !hov && RANK[st] < RANK.signal) continue;
+      if (RANK[st] < RANK.signal) continue;
       path(r.polygon);
-      ctx.setLineDash(st === "signal" && !sel && !hov ? [10, 8] : []);
-      ctx.lineWidth = (sel ? 0.9 : hov ? 0.6 : 0.4) * pxPerM;
-      ctx.strokeStyle = st === "awarded" && !sel && !hov ? C.good : C.primary;
+      ctx.setLineDash(st === "signal" ? [10, 8] : []);
+      ctx.lineWidth = 0.4 * pxPerM;
+      ctx.strokeStyle = st === "awarded" ? C.good : C.primary;
       ctx.stroke();
     }
     ctx.setLineDash([]);
@@ -471,16 +479,48 @@ export class TwinEngine {
   }
 
   setSelected(roomId: string | null) {
-    const prev = this.selected;
     this.selected = roomId;
-    for (const id of [prev, roomId]) {
-      const r = this.building.rooms.find((x) => x.room_id === id);
-      const fo = r && this.floors.find((f) => f.f.floor === r.floor);
-      if (fo) this.paint(fo);
+    this.outline("sel", this.building.rooms.find((x) => x.room_id === roomId) ?? null);
+  }
+
+  /** A flat band along the room outline, laid over the floor texture. */
+  private outline(kind: "hover" | "sel", room: TwinRoom | null) {
+    let m = this.outlines[kind];
+    if (!m) {
+      // One mesh per kind with a buffer for the largest room: a hover change rewrites the buffer and builds no new render object.
+      const g = new THREE.BufferGeometry();
+      g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(Math.max(4, ...this.building.rooms.map((r) => r.polygon.length)) * 18), 3));
+      m = new THREE.Mesh(g, this.outlineMats[kind]);
+      m.position.y = WALL_H + 0.05; // on the wall tops: walls stand on the room outlines and would hide a band on the floor
+      m.renderOrder = 2;
+      m.frustumCulled = false; // the bounds change with each room
+      this.outlines[kind] = m;
     }
+    const fo = room && this.floors.find((f) => f.f.floor === room.floor);
+    m.visible = !!fo;
+    if (!room || !fo) return;
+    const hw = (kind === "sel" ? 1.2 : 0.8) / 2;
+    const pts = room.polygon.map((p) => this.planToLocal(fo, [p[0]!, p[1]!]));
+    const pos: number[] = [];
+    pts.forEach((a, i) => {
+      const b = pts[(i + 1) % pts.length]!;
+      const len = Math.hypot(b.x - a.x, b.z - a.z);
+      if (len < 1e-6) return;
+      const dx = (b.x - a.x) / len;
+      const dz = (b.z - a.z) / len;
+      // Square caps (each segment runs on by half the width) fill the corners.
+      const [ax, az, bx, bz, nx, nz] = [a.x - dx * hw, a.z - dz * hw, b.x + dx * hw, b.z + dz * hw, -dz * hw, dx * hw];
+      pos.push(ax + nx, 0, az + nz, ax - nx, 0, az - nz, bx + nx, 0, bz + nz, bx + nx, 0, bz + nz, ax - nx, 0, az - nz, bx - nx, 0, bz - nz);
+    });
+    const attr = m.geometry.getAttribute("position") as THREE.BufferAttribute;
+    (attr.array as Float32Array).set(pos);
+    attr.needsUpdate = true;
+    m.geometry.setDrawRange(0, pos.length / 3);
+    if (m.parent !== fo.group) fo.group.add(m);
   }
 
   setFloor(sel: FloorSel, animate = true) {
+    const changed = sel !== this.floorSel; // flyTo already switched the floor: do not undo its flight with home()
     this.floorSel = sel;
     if (!this.floors.length) return;
     const span = Math.max(...this.floors.map((f) => Math.max(f.w, f.h)));
@@ -488,7 +528,7 @@ export class TwinEngine {
       fo.group.visible = sel === "all" || fo.f.floor <= sel;
       fo.group.position.y = sel === "all" ? i * span * 0.16 : fo.f.elevation_m;
     });
-    if (animate && this.view !== "walk") this.home(true);
+    if (animate && changed && this.view !== "walk") this.home(true);
     // In walk mode a floor change moves the walker to the same plan spot on the new floor.
     const to = this.floors.find((f) => f.f.floor === sel);
     const from = this.walk.floor;
@@ -574,16 +614,46 @@ export class TwinEngine {
   /** Frame the visible floors. */
   home(animate = true) {
     if (!this.floors.length) return Promise.resolve();
-    const vis = this.visibleFloors();
-    const top = vis[0] ?? this.floors[0]!;
-    const w = Math.max(...vis.map((f) => f.w));
-    const h = Math.max(...vis.map((f) => f.h));
-    const phi = this.phiFor(this.lastOverview);
-    const ys = vis.map((f) => f.group.position.y);
-    const y = this.floorSel === "all" ? (Math.min(...ys) + Math.max(...ys)) / 2 : top.group.position.y;
-    const theta = this.lastOverview === "top" ? 0 : -0.55;
-    const tall = this.floorSel === "all" ? Math.max(...ys) - Math.min(...ys) : 0;
-    return this.go({ target: new THREE.Vector3(0, y, 0), radius: this.fitDistance(w, h + tall * Math.sin(phi), phi), phi, theta }, animate);
+    return this.go(this.fitPose(this.phiFor(this.lastOverview), this.lastOverview === "top" ? 0 : -0.55), animate);
+  }
+
+  /**
+   * Pose at (phi, theta) whose view holds the visible floors (slab to wall top) inside the screen less the margins (CSS px).
+   * Projects the floor corners and corrects the radius and the target a few times, so the framing is tight at any angle.
+   */
+  private fitPose(phi: number, theta: number, m = { top: 64, bottom: 124, side: 24 }): Pose {
+    const sel = this.floorSel === "all" ? this.visibleFloors() : this.visibleFloors().slice(0, 1);
+    const pts = sel.flatMap((f) =>
+      [-0.5, 0.5].flatMap((sx) => [-0.5, 0.5].flatMap((sz) => [0, WALL_H].map((dy) => new THREE.Vector3(sx * f.w, f.group.position.y + dy, sz * f.h)))),
+    );
+    const box = new THREE.Box3().setFromPoints(pts);
+    const target = box.getCenter(new THREE.Vector3());
+    if (sel.length === 1) target.y = sel[0]!.group.position.y;
+    let radius = box.getSize(new THREE.Vector3()).length() * 1.5;
+    const { w, h } = this.size;
+    const fx = [-1 + (2 * m.side) / w, 1 - (2 * m.side) / w];
+    const fy = [-1 + (2 * m.bottom) / h, 1 - (2 * m.top) / h];
+    const saved = this.pose();
+    const v = new THREE.Vector3();
+    const right = new THREE.Vector3();
+    const up = new THREE.Vector3();
+    for (let k = 0; k < 8; k++) {
+      this.setPose({ target, radius, phi, theta });
+      this.camera.updateMatrixWorld();
+      let [x0, x1, y0, y1] = [Infinity, -Infinity, Infinity, -Infinity];
+      for (const p of pts) {
+        v.copy(p).project(this.camera);
+        [x0, x1, y0, y1] = [Math.min(x0, v.x), Math.max(x1, v.x), Math.min(y0, v.y), Math.max(y1, v.y)];
+      }
+      const half = radius * Math.tan(THREE.MathUtils.degToRad(this.camera.fov) / 2);
+      right.setFromMatrixColumn(this.camera.matrixWorld, 0);
+      up.setFromMatrixColumn(this.camera.matrixWorld, 1);
+      target.addScaledVector(right, ((x0 + x1 - fx[0]! - fx[1]!) / 2) * half * this.camera.aspect);
+      target.addScaledVector(up, ((y0 + y1 - fy[0]! - fy[1]!) / 2) * half);
+      radius *= Math.max((x1 - x0) / (fx[1]! - fx[0]!), (y1 - y0) / (fy[1]! - fy[0]!));
+    }
+    this.setPose(saved);
+    return { target, radius, phi, theta };
   }
 
   setView(view: View) {
@@ -593,10 +663,17 @@ export class TwinEngine {
     if (view === "walk") {
       this.enterWalk();
     } else {
-      if (was === "walk") this.exitWalk();
       this.lastOverview = view;
-      const p = this.pose();
-      this.go({ ...p, phi: this.phiFor(view), theta: view === "top" ? 0 : p.theta === 0 ? -0.55 : p.theta, radius: p.radius }, true);
+      if (was === "walk") {
+        // Fly from the walker spot back to the selected room, or to the whole floor.
+        this.exitWalk();
+        void (this.selected ? this.flyTo(this.selected) : this.home(true));
+      } else if (this.floorSel === "all") {
+        void this.home(true); // the spread stack has a different size from above and in 3D: frame it again
+      } else {
+        const p = this.pose();
+        this.go({ ...p, phi: this.phiFor(view), theta: view === "top" ? 0 : p.theta === 0 ? -0.55 : p.theta, radius: p.radius }, true);
+      }
     }
     this.syncRings();
     this.applyControlMode();
@@ -629,14 +706,10 @@ export class TwinEngine {
   /** A clean three-quarter shot of the visible floors for photo mode. */
   photo() {
     if (this.view === "walk") return Promise.resolve();
-    const vis = this.visibleFloors();
-    const w = Math.max(...vis.map((f) => f.w));
-    const h = Math.max(...vis.map((f) => f.h));
-    const ys = vis.map((f) => f.group.position.y);
     this.view = "orbit";
     this.lastOverview = "orbit";
     this.applyControlMode();
-    return this.go({ target: new THREE.Vector3(0, (Math.min(...ys) + Math.max(...ys)) / 2, 0), radius: this.fitDistance(w, h, 0.9) * 0.7, phi: 0.9, theta: -0.62 }, true, 1200);
+    return this.go(this.fitPose(0.9, -0.62, { top: 20, bottom: 44, side: 20 }), true, 1200);
   }
 
   // ---------- walk ----------
@@ -660,7 +733,7 @@ export class TwinEngine {
     if (document.pointerLockElement === this.renderer.domElement) document.exitPointerLock();
     this.camera.fov = 35;
     this.camera.near = 1;
-    this.camera.updateProjectionMatrix();
+    this.fit(); // the overview projection, with the panel offset
     this.scaleItems();
     this.paintAll();
     const fo = this.walk.floor;
@@ -860,11 +933,9 @@ export class TwinEngine {
       if (room) this.hooks.hover(room, this.pointer.x, this.pointer.y);
       return;
     }
-    const prev = this.hovered;
     this.hovered = room;
     this.hooks.hover(room, this.pointer.x, this.pointer.y);
-    const floors = new Set([prev?.floor, room?.floor]);
-    for (const fo of this.floors) if (floors.has(fo.f.floor)) this.paint(fo);
+    this.outline("hover", room);
     this.renderer.domElement.style.cursor = room ? "pointer" : "";
   }
 
@@ -992,15 +1063,38 @@ export class TwinEngine {
 
   private placeLabels() {
     const v = new THREE.Vector3();
+    const placed: [number, number, number, number][] = [];
+    const seen = new Set<string>();
+    const hits = (x0: number, y0: number, x1: number, y1: number) => placed.some((r) => x0 < r[2] && x1 > r[0] && y0 < r[3] && y1 > r[1]);
     for (const o of this.items) {
       if (!o.label) continue;
-      const shown = o.floor.group.visible && o.mesh.group.visible;
-      o.mesh.group.getWorldPosition(v);
-      v.y += o.mesh.height * o.mesh.group.scale.y + 0.6;
-      v.project(this.camera);
-      const ok = shown && v.z < 1 && v.z > -1;
+      // HTML labels ignore depth, so the floors under the slab keep theirs hidden. One label per tender and floor.
+      const key = `${o.floor.f.floor}|${o.item.timeline.tender_ref ?? o.item.item_id}`;
+      let ok = o.floor.group.visible && o.mesh.group.visible && (this.floorSel === "all" || o.floor.f.floor === this.floorSel) && !seen.has(key);
+      let x = 0;
+      let y = 0;
+      if (ok) {
+        o.mesh.group.getWorldPosition(v);
+        v.y += o.mesh.height * o.mesh.group.scale.y + 0.6;
+        v.project(this.camera);
+        ok = v.z < 1 && v.z > -1;
+        x = ((v.x + 1) / 2) * this.size.w;
+        y = ((1 - v.y) / 2) * this.size.h;
+      }
+      if (ok) {
+        seen.add(key);
+        if (!o.labelSize) {
+          o.label.style.display = "";
+          if (o.label.offsetWidth) o.labelSize = [o.label.offsetWidth, o.label.offsetHeight];
+        }
+        const [w, h] = o.labelSize ?? [120, 20];
+        // A label that would cover a placed one moves up a step, at most four times, and then hides.
+        for (let k = 0; k < 4 && hits(x - w / 2, y - h, x + w / 2, y); k++) y -= h + 2;
+        ok = !hits(x - w / 2, y - h, x + w / 2, y);
+        if (ok) placed.push([x - w / 2, y - h, x + w / 2, y]);
+      }
       o.label.style.display = ok ? "" : "none";
-      if (ok) o.label.style.transform = `translate(-50%, -100%) translate(${((v.x + 1) / 2) * this.size.w}px, ${((1 - v.y) / 2) * this.size.h}px)`;
+      if (ok) o.label.style.transform = `translate(-50%, -100%) translate(${x}px, ${y}px)`;
     }
   }
 
@@ -1012,7 +1106,7 @@ export class TwinEngine {
       if (m?.map && (m.map as THREE.CanvasTexture).isCanvasTexture && o.parent?.userData.floor !== undefined) textures++;
       if ((o as THREE.InstancedMesh).isInstancedMesh) walls += (o as THREE.InstancedMesh).count;
     });
-    return { backend: this.backend, fps: Math.round(this.fps), floors: this.floors.length, floorTextures: textures, wallBoxes: walls, items: this.items.length, view: this.view, floor: this.floorSel, day: this.day };
+    return { backend: this.backend, fps: Math.round(this.fps), paints: this.paints, labels: [...this.labels.children].filter((e) => (e as HTMLElement).style.display !== "none").map((e) => e.textContent), floors: this.floors.length, floorTextures: textures, wallBoxes: walls, items: this.items.length, view: this.view, floor: this.floorSel, day: this.day };
   }
 
   dispose() {

@@ -1,0 +1,116 @@
+[
+ {
+  "case_id": "fintims",
+  "title": "FINTIMS (fixture)",
+  "summary": "Fixture case summary.",
+  "buyer_name": "Fixture University B",
+  "country": "FI",
+  "events": [
+   {
+    "date": "2024-01-15",
+    "kind": "grant",
+    "title": "Grant decision",
+    "url": "https://example.org/fixture/case/0",
+    "source": "fixture",
+    "quote": "Fixture quote for Grant decision.",
+    "found_by": "pb-grant-instrument",
+    "signal_id": null,
+    "notice_ref": null,
+    "verified": true
+   },
+   {
+    "date": "2024-11-10",
+    "kind": "tender",
+    "title": "Tender published",
+    "url": "https://example.org/fixture/case/300",
+    "source": "fixture",
+    "quote": null,
+    "found_by": "pb-grant-instrument",
+    "signal_id": null,
+    "notice_ref": null,
+    "verified": true
+   }
+  ],
+  "lead_days": 300,
+  "playbook_ids": [],
+  "building_id": null,
+  "corrections": []
+ },
+ {
+  "case_id": "noodi",
+  "title": "Noodi (fixture)",
+  "summary": "Fixture case summary for the building cascade.",
+  "buyer_name": "Fixture University A",
+  "country": "FI",
+  "events": [
+   {
+    "date": "2025-05-29",
+    "kind": "tender",
+    "title": "Fixture tender",
+    "url": "https://example.org/fixture/case/500",
+    "source": "fixture",
+    "quote": null,
+    "found_by": "pb-grant-instrument",
+    "signal_id": null,
+    "notice_ref": null,
+    "verified": true
+   },
+   {
+    "date": "2024-01-15",
+    "kind": "signal",
+    "title": "Board minutes",
+    "url": "https://example.org/fixture/case/0",
+    "source": "fixture",
+    "quote": "Fixture quote for Board minutes.",
+    "found_by": "pb-grant-instrument",
+    "signal_id": null,
+    "notice_ref": null,
+    "verified": true
+   },
+   {
+    "date": "2024-05-14",
+    "kind": "construction",
+    "title": "Permit",
+    "url": "https://example.org/fixture/case/120",
+    "source": "fixture",
+    "quote": "Fixture quote for Permit.",
+    "found_by": "pb-grant-instrument",
+    "signal_id": null,
+    "notice_ref": null,
+    "verified": true
+   },
+   {
+    "date": "2024-10-01",
+    "kind": "prior_info",
+    "title": "Prior information notice",
+    "url": "https://example.org/fixture/case/260",
+    "source": "fixture",
+    "quote": "Fixture quote for Prior information notice.",
+    "found_by": "pb-grant-instrument",
+    "signal_id": null,
+    "notice_ref": null,
+    "verified": true
+   },
+   {
+    "date": "2025-07-28",
+    "kind": "award",
+    "title": "Award",
+    "url": "https://example.org/fixture/case/560",
+    "source": "fixture",
+    "quote": "Fixture quote for Award.",
+    "found_by": "pb-grant-instrument",
+    "signal_id": null,
+    "notice_ref": null,
+    "verified": true
+   }
+  ],
+  "lead_days": 500,
+  "playbook_ids": [
+   "pb-grant-instrument"
+  ],
+  "building_id": "noodi",
+  "corrections": [
+   "Fixture correction."
+  ]
+ }
+]

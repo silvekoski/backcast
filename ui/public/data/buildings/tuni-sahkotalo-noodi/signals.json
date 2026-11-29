@@ -1,0 +1,101 @@
+[
+ {
+  "buyer_id": "FI-28445618",
+  "buyer_name": "Tampereen kaupunki (zoning plan 8757)",
+  "country": "FI",
+  "cpv_guess": [
+   "39",
+   "38",
+   "33",
+   "32"
+  ],
+  "date_confidence": "medium",
+  "details_json": "{\"building_id\": \"tuni-sahkotalo-noodi\", \"page\": 23, \"origin\": \"web\", \"is_lab\": true, \"is_new_build\": true, \"date_note\": \"document dated 5.6.2023, file stored under /2023-06/; end of that month used as a conservative public date\", \"works\": false, \"design\": false, \"cpv_codes\": []}",
+  "expected_purchase": "construction works, then fit-out",
+  "extractor": "cascade.signals.v1",
+  "family": "permits_construction",
+  "kind": "zoning_plan",
+  "language": "fi",
+  "location": null,
+  "org_unit": null,
+  "product_classes": [
+   "construction_works"
+  ],
+  "public_date": "2023-06-30",
+  "quote": "Uudisosaan tullaan siis keskittämään laboratoriotoimintoja",
+  "quote_en": "Laboratory activities will therefore be concentrated in the new part",
+  "retrieved_at": "2026-11-29T01:19:41",
+  "signal_id": "constr-08e37b76fa929963",
+  "source": "tampere_zoning",
+  "synthetic": false,
+  "title": "Zoning plan 8757 proposal: Sähkötalo new part will hold laboratories",
+  "url": "https://www.tampere.fi/sites/default/files/2023-06/3_asemakaavahdotuksen_selostus_ehdotus_8757.pdf",
+  "value_tier": "unknown"
+ },
+ {
+  "buyer_id": "FI-28445618",
+  "buyer_name": "Tampere University",
+  "country": "FI",
+  "cpv_guess": [
+   "39",
+   "38",
+   "33",
+   "32"
+  ],
+  "date_confidence": "high",
+  "details_json": "{\"building_id\": \"tuni-sahkotalo-noodi\", \"published_on_page\": \"7.5.2024\", \"origin\": \"web\", \"is_lab\": true, \"is_new_build\": true, \"works\": false, \"design\": false, \"cpv_codes\": []}",
+  "expected_purchase": "construction works, then fit-out",
+  "extractor": "cascade.signals.v1",
+  "family": "permits_construction",
+  "kind": "construction_project",
+  "language": "en",
+  "location": null,
+  "org_unit": null,
+  "product_classes": [
+   "construction_works"
+  ],
+  "public_date": "2024-05-07",
+  "quote": "Tampere University is embarking on a major renovation and expansion of the Sähkötalo building on the Hervanta campus. The multi-phased construction project will begin in June 2024 and continue until 2027, marking the largest undertaking in the University’s ongoing Facilities Programme.",
+  "quote_en": "Tampere University is embarking on a major renovation and expansion of the Sähkötalo building on the Hervanta campus. The multi-phased construction project will begin in June 2024 and continue until 2027, marking the largest undertaking in the University’s ongoing Facilities Programme.",
+  "retrieved_at": "2026-11-29T01:19:41",
+  "signal_id": "constr-1718f94f58dc4215",
+  "source": "tuni_news",
+  "synthetic": false,
+  "title": "Tampere University is embarking on a major renovation and expansion of the Sähkötalo building on the Hervanta campus",
+  "url": "https://tuni.fi/en/news/construction-set-begin-new-experimental-research-hub-hervanta-campus-tampere-university",
+  "value_tier": ">10M"
+ },
+ {
+  "buyer_id": "FI-28445618",
+  "buyer_name": "Tampere University",
+  "country": "FI",
+  "cpv_guess": [
+   "39",
+   "38",
+   "33",
+   "32"
+  ],
+  "date_confidence": "high",
+  "details_json": "{\"building_id\": \"tuni-sahkotalo-noodi\", \"published_on_page\": \"28.10.2025\", \"origin\": \"web\", \"is_lab\": true, \"is_new_build\": true, \"works\": false, \"design\": false, \"cpv_codes\": []}",
+  "expected_purchase": "construction works, then fit-out",
+  "extractor": "cascade.signals.v1",
+  "family": "permits_construction",
+  "kind": "construction_project",
+  "language": "en",
+  "location": null,
+  "org_unit": null,
+  "product_classes": [
+   "construction_works"
+  ],
+  "public_date": "2025-10-28",
+  "quote": "The construction of Noodi, a state-of-the-art research infrastructure and new hub for experimental research, is progressing on the Hervanta campus of Tampere University. The building has now reached roof height, with completion scheduled for the summer of 2026.",
+  "quote_en": "The construction of Noodi, a state-of-the-art research infrastructure and new hub for experimental research, is progressing on the Hervanta campus of Tampere University. The building has now reached roof height, with completion scheduled for the summer of 2026.",
+  "retrieved_at": "2026-11-29T01:19:41",
+  "signal_id": "constr-47c03f210068b8fe",
+  "source": "tuni_news",
+  "synthetic": false,
+  "title": "The construction of Noodi, a state-of-the-art research infrastructure and new hub for experimental research, is progressing on the Hervanta campus of Tampere University",
+  "url": "https://www.tuni.fi/en/news/construction-noodi-within-sahkotalo-building-reaches-roof-level-one-finlands-largest",
+  "value_tier": ">10M"
+ }
+]

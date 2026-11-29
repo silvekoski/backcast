@@ -5,15 +5,15 @@
   "countries": 32,
   "installed_base": 1934,
   "notices": 28524,
-  "predictions": 13606,
+  "predictions": 18541,
   "procedures": 17153,
   "signal_sources": 48,
-  "signals": 11866,
-  "ted_api_notices": 4555,
+  "signals": 11867,
+  "ted_api_notices": 157935,
   "tenders": 12850
  },
  "default_building": "tuni-sahkotalo-noodi",
- "generated_at": "2026-11-29T01:40:47",
+ "generated_at": "2026-11-29T03:29:13",
  "links": {
   "demo": "https://silvekoski.github.io/backcast/",
   "repo": "https://github.com/silvekoski/backcast"
@@ -25,5 +25,7 @@
   "sup-medtech"
  ],
  "version": "1.0.0",
- "weeks": []
+ "weeks": [
+  "2026-W48"
+ ]
 }

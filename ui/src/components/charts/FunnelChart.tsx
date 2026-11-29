@@ -21,7 +21,8 @@ export function FunnelChart({ steps, ariaLabel, color = "var(--chart)" }: Funnel
     <ol className="m-0 flex list-none flex-col items-center p-0" aria-label={ariaLabel}>
       {steps.map((s, i) => {
         const prev = steps[i - 1];
-        const conv = prev ? (prev.value ? s.value / prev.value : 0) : null;
+        // A pill only for a real narrowing step: no pill after an empty stage or where the unit changes and the count grows.
+        const conv = prev && prev.value > 0 && s.value <= prev.value ? s.value / prev.value : null;
         const next = steps[i + 1];
         const topW = w(s.value);
         const botW = next ? w(next.value) : topW * 0.92;

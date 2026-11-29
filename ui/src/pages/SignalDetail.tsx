@@ -3,9 +3,10 @@ import { Empty, ExtLink, Facts, Loaded, Quote, Section, SyntheticBadge, Table } 
 import { Badge } from "@/components/ui/badge";
 import { PageHeader } from "@/components/ui/page-header";
 import { dataOr, useData } from "@/lib/data";
-import { date, daysBetween, eur, human, NA } from "@/lib/format";
+import { date, daysBetween, eur, human, NA, noticeUrl, prose } from "@/lib/format";
 import { Link } from "@/lib/router";
 import type { Brief, ChainExport, PlaybookExport, SignalCard, SupplierProfile } from "@/types/backcast";
+import { queueOf } from "./Signals";
 
 export function SignalDetail({ id }: { id: string }) {
   const state = useData("cards.json");
@@ -13,7 +14,7 @@ export function SignalDetail({ id }: { id: string }) {
   const chains = dataOr(useData("chains.json"), []);
   const suppliers = dataOr(useData("suppliers.json"), []);
   const card = state.status === "ready" ? state.data.find((c) => c.card_id === id) : undefined;
-  if (card) return <Detail card={card} playbooks={playbooks} chains={chains} suppliers={suppliers} />;
+  if (card) return <Detail card={card} rank={queueOf(state.status === "ready" ? state.data : [], card.supplier_id, card.week).indexOf(card) + 1} playbooks={playbooks} chains={chains} suppliers={suppliers} />;
   return (
     <>
       <PageHeader icon={<Inbox01 />} title="Signal" crumbs={[{ label: "Signals", to: "/signals" }, { label: id }]} />
@@ -22,28 +23,30 @@ export function SignalDetail({ id }: { id: string }) {
   );
 }
 
-function Detail({ card, playbooks, chains, suppliers }: { card: SignalCard; playbooks: PlaybookExport[]; chains: ChainExport[]; suppliers: SupplierProfile[] }) {
+function Detail({ card, rank, playbooks, chains, suppliers }: { card: SignalCard; rank: number; playbooks: PlaybookExport[]; chains: ChainExport[]; suppliers: SupplierProfile[] }) {
   const signals = [...(card.signals ?? [])].sort((a, b) => a.public_date.localeCompare(b.public_date));
   const pb = playbooks.find((p) => p.playbook.id === card.playbook_id);
-  // A backtest card can share signals with a real chain. Then the timeline ends at the real tender.
+  // A card can share an accepted signal with a real chain. When that tender came after the last signal of the card, the timeline ends there.
   const ids = new Set(signals.map((s) => s.signal_id));
-  const chain = chains.find((c) => c.signals.some((s) => ids.has(s.signal_id)) || c.links.some((l) => ids.has(l.signal_id)));
+  const last = signals[signals.length - 1]?.public_date ?? "";
+  const chain = chains.find((c) => c.chain.tender_published > last && c.links.some((l) => l.accepted && ids.has(l.signal_id)));
+  const back = `/signals?supplier=${encodeURIComponent(card.supplier_id)}&week=${encodeURIComponent(card.week)}`;
   const supplier = suppliers.find((s) => s.supplier_id === card.supplier_id);
   const line = supplier?.product_lines.find((l) => l.line_id === card.product_line_id);
 
   return (
     <>
-      <PageHeader icon={<Inbox01 />} title={card.title} crumbs={[{ label: "Signals", to: "/signals" }, { label: card.title }]}>
+      <PageHeader icon={<Inbox01 />} title={card.title} crumbs={[{ label: "Signals", to: back }, { label: card.title }]}>
         <div className="flex flex-wrap items-center gap-2">
           <Badge tone={card.status === "removed" ? "warn" : card.status === "sent" ? "good" : "neutral"}>{human(card.status)}</Badge>
-          <Badge>Rank {card.rank}</Badge>
+          {rank > 0 && <Badge>Rank {rank}</Badge>}
           <Badge>Week {card.week}</Badge>
           {signals.some((s) => s.synthetic) && <SyntheticBadge item={{ synthetic: true }} />}
         </div>
       </PageHeader>
       {card.status === "removed" && card.removed_reason && (
         <p className="text-warn flex items-center gap-2 text-sm">
-          <AlertTriangle className="size-4" /> Removed by the review pass: {card.removed_reason}
+          <AlertTriangle className="size-4" /> Removed by the review pass: {prose(card.removed_reason)}
         </p>
       )}
 
@@ -90,7 +93,9 @@ function Detail({ card, playbooks, chains, suppliers }: { card: SignalCard; play
                         {signals[0] && <span className="text-muted-foreground">{daysBetween(signals[0].public_date, chain.chain.tender_published)} days after the first signal</span>}
                       </div>
                       <p className="text-sm font-medium">{chain.chain.tender_title}</p>
-                      <p className="text-muted-foreground font-mono text-xs">Notice {chain.chain.tender_ref}</p>
+                      <ExtLink href={noticeUrl(chain.chain.tender_ref)} className="font-mono text-xs">
+                        Notice {chain.chain.tender_ref}
+                      </ExtLink>
                     </div>
                   ) : (
                     <div className="flex flex-col gap-1">
@@ -141,7 +146,7 @@ function Detail({ card, playbooks, chains, suppliers }: { card: SignalCard; play
                 </div>
               )}
               <p className="text-muted-foreground text-xs font-medium">Rule that fired</p>
-              <pre className="bg-muted overflow-x-auto rounded-lg p-2 font-mono text-xs whitespace-pre-wrap">{card.rule_text}</pre>
+              <pre className="bg-muted overflow-x-auto rounded-lg p-2 font-mono text-xs whitespace-pre-wrap">{prose(card.rule_text)}</pre>
             </div>
           </Section>
           {chain && (
@@ -150,10 +155,10 @@ function Detail({ card, playbooks, chains, suppliers }: { card: SignalCard; play
                 items={[
                   ["Tender", chain.chain.tender_title],
                   ["Published", date(chain.chain.tender_published)],
-                  ["Earliest lead", chain.chain.earliest_lead_days != null ? `${chain.chain.earliest_lead_days} days` : NA],
+                  ["Earliest lead in the chain", chain.chain.earliest_lead_days != null ? `${chain.chain.earliest_lead_days} days` : NA],
                 ]}
               />
-              {chain.chain.explanation && <p className="text-muted-foreground text-sm">{chain.chain.explanation}</p>}
+              {chain.chain.explanation && <p className="text-muted-foreground text-sm">{prose(chain.chain.explanation)}</p>}
             </Section>
           )}
         </div>

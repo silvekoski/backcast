@@ -4,7 +4,7 @@ import { Empty, ExtLink, Facts, Loaded, Quote, Section, SyntheticBadge, Table } 
 import { Badge } from "@/components/ui/badge";
 import { PageHeader } from "@/components/ui/page-header";
 import { dataOr, useData } from "@/lib/data";
-import { date, days, human, NA, num, pct, usd } from "@/lib/format";
+import { date, days, human, NA, noticeUrl, num, pct, usd } from "@/lib/format";
 import type { ChainExport, PlaybookExport } from "@/types/backcast";
 import { statusTone } from "./Playbooks";
 
@@ -21,7 +21,24 @@ export function PlaybookDetail({ id }: { id: string }) {
   );
 }
 
-const show = (v: unknown) => (v == null ? NA : typeof v === "number" ? (Number.isInteger(v) ? String(v) : v.toFixed(3)) : typeof v === "string" ? v : JSON.stringify(v));
+const GATE: Record<string, string> = {
+  min_hits: "Distinct tenders hit",
+  min_buyers: "Buyers with a hit",
+  min_precision: "Precision",
+  min_median_lead_days: "Median lead days",
+  beats_baselines: "Beats the baselines",
+  stable_two_folds: "Stable in two folds",
+  max_cost_per_hit_usd: "Signal cost per hit (USD)",
+};
+/** A gate value as text. Objects become labelled pairs, for example "fold1: hits 10, precision 0.833". */
+const show = (v: unknown): string =>
+  v == null
+    ? NA
+    : typeof v === "number"
+      ? Number.isInteger(v) ? num(v) : v.toFixed(3)
+      : typeof v === "object"
+        ? Object.entries(v).map(([k, x]) => `${human(k).toLowerCase()} ${show(x)}`).join(", ")
+        : String(v);
 
 function Detail({ pb, chains }: { pb: PlaybookExport; chains: ChainExport[] }) {
   const p = pb.playbook;
@@ -60,7 +77,7 @@ function Detail({ pb, chains }: { pb: PlaybookExport; chains: ChainExport[] }) {
                   <th className="n">Over 365 days</th>
                   <th className="n">Buyers</th>
                   <th className="n">Missed by baselines</th>
-                  <th className="n">Cost per hit</th>
+                  <th className="n">Signal cost per hit</th>
                 </tr>
               </thead>
               <tbody>
@@ -80,6 +97,7 @@ function Detail({ pb, chains }: { pb: PlaybookExport; chains: ChainExport[] }) {
                 ))}
               </tbody>
             </Table>
+            <p className="text-muted-foreground text-xs">Hits count predictions. The gate counts distinct tenders. Signal cost per hit is the extraction cost of the signals behind the hits.</p>
           </Section>
 
           <Section title="Note">
@@ -117,10 +135,9 @@ function Detail({ pb, chains }: { pb: PlaybookExport; chains: ChainExport[] }) {
                   <li key={g.name} className="flex items-start gap-2">
                     {g.passed ? <CheckCircle className="text-good mt-0.5 size-4 shrink-0" aria-label="Passed" /> : <XCircle className="text-bad mt-0.5 size-4 shrink-0" aria-label="Failed" />}
                     <div className="min-w-0">
-                      <div className="font-medium">{human(g.name)}</div>
-                      <div className="text-muted-foreground font-mono text-xs">
-                        value {show(g.value)}, threshold {show(g.threshold)}
-                      </div>
+                      <div className="font-medium">{GATE[g.name] ?? human(g.name)}</div>
+                      <div className="text-muted-foreground text-xs">Value: {show(g.value)}</div>
+                      <div className="text-muted-foreground text-xs">Threshold: {show(g.threshold)}</div>
                     </div>
                   </li>
                 ))}
@@ -160,7 +177,7 @@ function ChainCard({ c }: { c: ChainExport }) {
         {c.chain.earliest_lead_days != null && <Badge tone="good">{c.chain.earliest_lead_days} days lead</Badge>}
       </div>
       <p className="text-muted-foreground text-xs">
-        {c.chain.buyer_name ?? NA} · tender published {date(c.chain.tender_published)} · <span className="font-mono">{c.chain.tender_ref}</span>
+        {c.chain.buyer_name ?? NA} · tender published {date(c.chain.tender_published)} · <ExtLink href={noticeUrl(c.chain.tender_ref)} className="font-mono">{c.chain.tender_ref}</ExtLink>
       </p>
       <ol className="m-0 flex list-none flex-col gap-2 p-0">
         {signals.map((s) => (

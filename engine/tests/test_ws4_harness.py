@@ -94,11 +94,11 @@ def test_hit_inside_window_and_period_with_lead_from_signal_date():
     assert p["outcome"] == "hit" and p["matched_notice_ref"] == "call" and p["lead_days"] == 37
 
 
-def test_own_tender_and_ted_history_do_not_count():
+def test_own_tender_does_not_count_but_a_ted_api_tender_does():
     preds, _ = run([S("a", date(2026, 5, 25), tender="T3")], [N("call", "T3", date(2026, 7, 1))])
     assert preds[0]["outcome"] != "hit"
-    preds, _ = run([S("a", date(2026, 5, 25))], [N("old", "ted:1", date(2026, 7, 1), origin="ted_api")])
-    assert preds[0]["outcome"] != "hit" and preds[0]["local_ted_ref"] == "old"
+    preds, _ = run([S("a", date(2026, 5, 25))], [N("ted", "ted:1", date(2026, 7, 1), origin="ted_api")])
+    assert preds[0]["outcome"] == "hit" and preds[0]["hit_origin"] == "ted_api"
 
 
 def test_pending_is_never_a_false_alarm():

@@ -35,3 +35,7 @@
 - `BacktestResult`: add `base_rate: float | None` and `lift: float | None` (R18 check). Workaround: the numbers are in docs/BACKTEST.md, `backtest_runs.config_json` and data/backtest/last_run.json.
 - `BacktestReport`: add `baseline_results: list[BacktestResult]` (B1 and B2 through the same harness: hits, false alarms, precision). Workaround: they are in the table `backtest_results` with `slice_kind = "baseline"` and in docs/BACKTEST.md.
 - docs/PLAYBOOK_SPEC.md: link fields are expressions in the same language as `score.add[].when` (a dotted path still works). `fields.buyer_types` is a filter when it is not empty.
+
+## Twin review fixes (2026-11-29)
+
+- Request: add `"buildings/<id>/signals.json": list[Signal]` and `"buildings/<id>/chains.json": list[ChainExport]` to `models.EXPORT_MODELS`. Workaround until then: `export.BUILDING_EXTRA` holds the two keys, and `ui/src/lib/data.ts` types them.

@@ -22,8 +22,8 @@ from mcp.server.mcpserver.resources import FunctionResource
 from backcast import funnel
 from backcast.config import path
 from backcast.db.store import connect, read_rows
-from backcast.export import NotReady, budget_report, call, chain_exports, hook, read_export
-from backcast.models import Playbook
+from backcast.export import NotReady, brief_for, budget_report, call, chain_exports, hook, iso_week, read_export, supplier_ids
+from backcast.models import Playbook, Signal
 
 STATUSES = ("live", "candidate", "retired")
 CAP = 20  # R6: at most about 20 signals per supplier per week
@@ -35,7 +35,13 @@ HOOKS: dict[str, tuple[str, ...]] = {
     "backtest_playbook": ("backcast.backtest.report:backtest_run", "backcast.backtest.harness:backtest_playbook"),
     "get_signals": ("backcast.desk.run:get_signals",),
     "propose_playbooks": ("backcast.factory.propose:propose", "backcast.factory.loop:propose_playbooks"),
-    "brief": ("backcast.desk.run:get_brief", "backcast.brief.brief:brief", "backcast.brief.brief:build", "backcast.brief:brief"),
+}
+FOLDS = (None, 0, 1, 2)
+RULE_NAMES = {  # desk rules that have no playbook file
+    "B1_prior_info": "Baseline B1: prior information notice",
+    "B2_contract_end": "Baseline B2: contract end date",
+    "B2_cancellation": "Baseline B2: cancelled procedure",
+    "roadmap-firi-2025": "FIRI roadmap 2025 to 2028: candidate forward rule",
 }
 
 mcp = MCPServer(
@@ -151,7 +157,10 @@ def run_playbook(id: str, as_of: str | None = None, countries: list[str] | None 
     """Run one playbook as of a date (YYYY-MM-DD, default today) and return its open predictions (top 50 by score).
     countries: ISO codes such as ["FI", "SE"], default all. Publishes nothing and writes no table."""
     load_playbook(id)
-    d = date.fromisoformat(as_of) if as_of else date.today()
+    try:
+        d = date.fromisoformat(as_of) if as_of else date.today()
+    except ValueError:
+        raise ToolError(f"as_of must be a date such as 2026-06-01, not {as_of!r}.") from None
     try:
         preds = _ws("run_playbook", playbook_id=id, as_of=d, countries=countries, use_llm=use_llm, write=False, publish=False)
     except ToolError:
@@ -164,6 +173,8 @@ def backtest_playbook(id: str, fold: int | None = None) -> Any:
     """Backtest one playbook. fold: none for all folds, 0 for train and test, 1 or 2 for the stability folds.
     Returns hits, false alarms, precision, lead days and the gate checks. Writes no table and no playbook file."""
     load_playbook(id)
+    if fold not in FOLDS:
+        raise ToolError("fold must be empty (all folds), 0 (train and test), 1 or 2.")
     res = _ws("backtest_playbook", playbook=id, playbook_id=id, fold=fold, write=False, refresh_yaml=False, publish=False)
     if isinstance(res, dict) and id in res.get("playbooks", {}):
         return {"run_id": res["run_id"], "folds": res["folds"], "periods": res["periods"], **res["playbooks"][id]}
@@ -205,6 +216,12 @@ def propose_playbooks(n: int = 3, dry_run: bool = False) -> Any:
 @mcp.tool()
 def get_signals(supplier_id: str, week: str | None = None) -> dict:
     """Return the capped signal cards (at most 20) for a supplier and an ISO week such as 2026-W48 (default: latest)."""
+    if supplier_id not in (known := supplier_ids()):
+        raise ToolError(f"No supplier {supplier_id}. Suppliers: {', '.join(known)}.")
+    try:
+        week = iso_week(week)
+    except ValueError as e:
+        raise ToolError(str(e)) from None
     exported = [c for c in _cards() if c["supplier_id"] == supplier_id]
     try:  # ws6 desk store: every card of the week, not only the exported ones
         cards = _ws("get_signals", supplier_id=supplier_id, week=week) or exported
@@ -230,7 +247,8 @@ def get_chain(tender_id: str) -> list[dict]:
 @mcp.tool()
 def explain_signal(signal_id: str) -> dict:
     """Return the full path of one signal: source, quote, rule, playbook, score and funnel stage."""
-    rows = read_rows("signals", "WHERE signal_id = ?", [signal_id])
+    rows = read_rows("signals", "WHERE signal_id = ?", [signal_id]) or [  # roadmap signals live only on the cards
+        Signal.model_validate(x) for c in _cards() for x in c["signals"] if x["signal_id"] == signal_id][:1]
     if not rows:
         raise ToolError(f"No signal {signal_id}.")
     s = rows[0]
@@ -249,7 +267,9 @@ def explain_signal(signal_id: str) -> dict:
     playbook = None
     if pid and pid in playbook_files():
         pb, _, md = load_playbook(pid)
-        playbook = {**_summary(pb), "trigger": pb.trigger.model_dump(mode="json"), "note_md": md[:1500]}
+        playbook = {"kind": "playbook", **_summary(pb), "trigger": pb.trigger.model_dump(mode="json"), "note_md": md[:1500]}
+    elif pid:
+        playbook = _rule(pid, card)
 
     if card and card["status"] != "removed":
         stage = "after the cap" if card["status"] in ("queued", "sent") else "ranked"
@@ -279,14 +299,28 @@ def explain_signal(signal_id: str) -> dict:
     })
 
 
+def _rule(pid: str, card: dict | None) -> dict:
+    """A desk rule with no playbook file: the B1 and B2 baselines of the backtest, and the FIRI roadmap rule."""
+    try:
+        from backcast.desk.roadmap import PLAYBOOK_ID, RULE
+        from backcast.desk.run import CONTRACT_CLOCK_RULES
+        texts = {**CONTRACT_CLOCK_RULES, PLAYBOOK_ID: RULE}
+    except ImportError:
+        texts = {}
+    kind = "roadmap" if pid.startswith("roadmap") else "baseline"
+    return {"kind": kind, "id": pid, "name": RULE_NAMES.get(pid, pid),
+            "rule_text": texts.get(pid) or (card["rule_text"] if card else None),
+            "note": "A fixed desk rule, not a playbook file." +
+                    (" The backtest reports this baseline next to the playbooks." if kind == "baseline" else "")}
+
+
 @mcp.tool()
 def get_brief(signal_id: str, supplier_id: str | None = None) -> Any:
     """Return the supplier brief for a signal or card id: contacts, price range, installed base, talking points."""
-    for c in _cards():
-        if c.get("brief") and (supplier_id in (None, c["supplier_id"])) and (
-                c["card_id"] == signal_id or any(x["signal_id"] == signal_id for x in c["signals"])):
-            return c["brief"]
-    return _ws("brief", signal_id=signal_id, supplier_id=supplier_id, write=False)
+    try:
+        return brief_for(signal_id, supplier_id)
+    except LookupError as e:
+        raise ToolError(str(e)) from None
 
 
 @mcp.tool()

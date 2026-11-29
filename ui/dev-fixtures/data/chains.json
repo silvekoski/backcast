@@ -1,0 +1,88 @@
+[
+ {
+  "chain": {
+   "chain_id": "chain-1",
+   "tender_ref": "FIXTURE-2025-001",
+   "tender_id": "t-1",
+   "tender_title": "Fixture tender: confocal microscope",
+   "tender_published": "2025-02-18",
+   "buyer_id": "buyer-a",
+   "buyer_name": "Fixture University A",
+   "country": "FI",
+   "cpv_codes": [],
+   "purchase_kind": "unknown",
+   "links_json": "[]",
+   "earliest_lead_days": 400,
+   "families": [
+    "papers_grants"
+   ],
+   "explanation": "Fixture explanation.",
+   "detective_version": "v1",
+   "llm_cost_usd": 0.0
+  },
+  "links": [
+   {
+    "signal_id": "sig-1",
+    "lead_days": 360,
+    "score": 0.9,
+    "accepted": true,
+    "reason": "fixture",
+    "quote": "Fixture quote 1."
+   }
+  ],
+  "signals": [
+   {
+    "signal_id": "sig-1",
+    "family": "permits_construction",
+    "source": "fixture",
+    "url": "https://example.org/fixture/signal/1",
+    "public_date": "2024-02-24",
+    "date_confidence": "high",
+    "retrieved_at": "2026-11-28T12:00:00",
+    "language": "fi",
+    "title": "Fixture signal 1",
+    "quote": "Esimerkkilainaus 1 lähdekielellä.",
+    "quote_en": "Fixture quote 1 in English.",
+    "buyer_id": "buyer-a",
+    "buyer_name": "Fixture University A",
+    "org_unit": null,
+    "location": null,
+    "country": null,
+    "kind": "infrastructure_grant",
+    "expected_purchase": null,
+    "cpv_guess": [],
+    "product_classes": [],
+    "value_tier": "unknown",
+    "extractor": "fixture.v1",
+    "details_json": "{}",
+    "synthetic": true
+   },
+   {
+    "signal_id": "sig-2",
+    "family": "minutes",
+    "source": "fixture",
+    "url": "https://example.org/fixture/signal/2",
+    "public_date": "2024-04-04",
+    "date_confidence": "high",
+    "retrieved_at": "2026-11-28T12:00:00",
+    "language": "en",
+    "title": "Fixture signal 2",
+    "quote": "Fixture quote 2 in the source language.",
+    "quote_en": "Fixture quote 2 in English.",
+    "buyer_id": "buyer-a",
+    "buyer_name": "Fixture University A",
+    "org_unit": null,
+    "location": null,
+    "country": null,
+    "kind": "infrastructure_grant",
+    "expected_purchase": null,
+    "cpv_guess": [],
+    "product_classes": [],
+    "value_tier": "unknown",
+    "extractor": "fixture.v1",
+    "details_json": "{}",
+    "synthetic": true
+   }
+  ]
+ }
+]

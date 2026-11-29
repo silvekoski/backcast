@@ -5,10 +5,10 @@ import { niceTicks } from "@/components/charts/format";
 import { TipRow, Tooltip, useTip, useWidth } from "@/components/charts/useChart";
 import { PageHeader } from "@/components/ui/page-header";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useData } from "@/lib/data";
-import { date, days, NA, num, pct, usd } from "@/lib/format";
+import { dataOr, useData } from "@/lib/data";
+import { date, days, NA, num, pct, prose, usd } from "@/lib/format";
 import { Link } from "@/lib/router";
-import type { BacktestReport, BacktestResult } from "@/types/backcast";
+import type { BacktestReport, BacktestResult, SupplierProfile } from "@/types/backcast";
 
 // KpiTile takes a number; NaN stands for "no value".
 const orNaN = (n: number | null | undefined) => (n == null ? Number.NaN : n);
@@ -16,6 +16,7 @@ const safe = (f: (n: number) => string) => (n: number) => (Number.isFinite(n) ? 
 
 export function Backtest() {
   const state = useData("backtest.json");
+  const suppliers = dataOr(useData("suppliers.json"), []);
   return (
     <>
       <PageHeader icon={<BarChart07 />} title="Backtest">
@@ -23,13 +24,16 @@ export function Backtest() {
           The playbooks run on past data as of each date. A hit is a predicted tender that the buyer later published inside the window. The test period is held out from playbook mining.
         </p>
       </PageHeader>
-      <Loaded state={state}>{(r) => <Report r={r} />}</Loaded>
+      <Loaded state={state}>{(r) => <Report r={r} suppliers={suppliers} />}</Loaded>
     </>
   );
 }
 
-function Report({ r }: { r: BacktestReport }) {
+function Report({ r, suppliers }: { r: BacktestReport; suppliers: SupplierProfile[] }) {
   const o = r.overall;
+  const tenders = r.baselines.find((b) => b.baseline === "Backcast")?.tenders_covered;
+  const company = (id: string) => suppliers.find((s) => s.supplier_id === id)?.company ?? id;
+  const unmatched = suppliers.filter((s) => !r.by_supplier?.some((x) => x.slice_value === s.supplier_id)).map((s) => s.company);
   const breakdowns = [
     ["field", "Field", r.by_field],
     ["country", "Country", r.by_country],
@@ -46,14 +50,14 @@ function Report({ r }: { r: BacktestReport }) {
       </p>
 
       <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-        <KpiTile label="Hits (test)" value={o.hits ?? 0} hint={`${num(o.false_alarms)} false alarms, ${num(o.pending)} pending`} />
+        <KpiTile label="Hit predictions (test)" value={o.hits ?? 0} hint={`${tenders != null ? `${num(tenders)} distinct tenders. ` : ""}${num(o.false_alarms)} false alarms, ${num(o.pending)} pending`} />
         <KpiTile label="Precision" value={orNaN(o.precision)} format={safe((n) => pct(n))} />
         <KpiTile label="Recall of addressable tenders" value={orNaN(o.recall_addressable)} format={safe((n) => pct(n))} />
-        <KpiTile label="Median lead time" value={orNaN(o.median_lead_days)} format={safe((n) => days(n))} />
-        <KpiTile label="Hits with lead over 365 days" value={orNaN(o.share_over_365)} format={safe((n) => pct(n))} />
-        <KpiTile label="Hits missed by all baselines" value={o.hits_missed_by_baselines ?? 0} />
+        <KpiTile label="Median lead time" value={orNaN(o.median_lead_days)} format={safe((n) => days(n))} hint="Of the hit predictions" />
+        <KpiTile label="Hit predictions with lead over 365 days" value={orNaN(o.share_over_365)} format={safe((n) => pct(n))} />
+        <KpiTile label="Hit tenders missed by all baselines" value={o.hits_missed_by_baselines ?? 0} />
         <KpiTile label="LLM cost, total" value={r.llm_cost_total_usd} format={safe(usd)} hint={`${usd(r.cost_per_signal_usd)} per signal`} />
-        <KpiTile label="LLM cost per hit" value={orNaN(r.cost_per_hit_usd)} format={safe(usd)} hint={`${usd(r.cost_per_playbook_usd)} per playbook`} />
+        <KpiTile label="LLM cost per hit" value={orNaN(r.cost_per_hit_usd)} format={safe(usd)} hint={`Signal and playbook spend / hit predictions. ${usd(r.cost_per_playbook_usd)} per playbook`} />
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
@@ -76,7 +80,8 @@ function Report({ r }: { r: BacktestReport }) {
                   {r.baselines.map((b) => (
                     <tr key={b.baseline} className={b.baseline === "Backcast" ? "bg-primary/5 font-medium" : undefined}>
                       <td>
-                        <span className="font-mono text-xs">{b.baseline}</span> <span>{b.name}</span>
+                        {b.baseline !== "Backcast" && <span className="font-mono text-xs">{b.baseline} </span>}
+                        <span>{b.name}</span>
                       </td>
                       <td className="n">{num(b.tenders_covered)}</td>
                       <td className="n whitespace-nowrap">{days(b.median_lead_days)}</td>
@@ -86,6 +91,7 @@ function Report({ r }: { r: BacktestReport }) {
                   ))}
                 </tbody>
               </Table>
+              <p className="text-muted-foreground text-xs">Each row counts distinct tenders, with the best lead of each tender. The tiles above count hit predictions.</p>
               <BarChart
                 orientation="horizontal"
                 data={r.baselines.map((b) => ({ label: b.baseline, values: { covered: b.tenders_covered } }))}
@@ -112,17 +118,24 @@ function Report({ r }: { r: BacktestReport }) {
           </TabsList>
           {breakdowns.map(([k, label, rows]) => (
             <TabsContent key={k} value={k}>
-              <Breakdown rows={rows ?? []} label={label} playbook={k === "playbook"} />
+              <Breakdown rows={rows ?? []} label={label} playbook={k === "playbook"} name={k === "supplier" ? company : undefined} />
+              {k === "supplier" && (
+                <p className="text-muted-foreground mt-3 text-xs">
+                  A prediction counts for a supplier only when it matches one of its product lines.
+                  {unmatched.length > 0 && ` No prediction matched a product line of ${unmatched.join(", ")}.`}
+                </p>
+              )}
             </TabsContent>
           ))}
         </Tabs>
+        <p className="text-muted-foreground text-xs">Signal cost per hit: the extraction cost of the signals behind the hits of each row. Signals from rule-only sources cost nothing.</p>
       </Section>
 
       {r.known_limits && r.known_limits.length > 0 && (
         <Section title="Known limits">
           <ul className="m-0 flex list-disc flex-col gap-1 pl-5 text-sm">
             {r.known_limits.map((x, i) => (
-              <li key={i}>{x}</li>
+              <li key={i}>{prose(x)}</li>
             ))}
           </ul>
         </Section>
@@ -131,7 +144,7 @@ function Report({ r }: { r: BacktestReport }) {
   );
 }
 
-function Breakdown({ rows, label, playbook }: { rows: BacktestResult[]; label: string; playbook: boolean }) {
+function Breakdown({ rows, label, playbook, name = (id) => id }: { rows: BacktestResult[]; label: string; playbook: boolean; name?: (id: string) => string }) {
   if (rows.length === 0) return <Empty title={`No breakdown by ${label.toLowerCase()}`} image="suggestions" />;
   const sorted = [...rows].sort((a, b) => (b.hits ?? 0) - (a.hits ?? 0));
   return (
@@ -148,7 +161,7 @@ function Breakdown({ rows, label, playbook }: { rows: BacktestResult[]; label: s
             <th className="n">Median lead</th>
             <th className="n">Over 365 days</th>
             <th className="n">Buyers</th>
-            <th className="n">Cost per hit</th>
+            <th className="n">Signal cost per hit</th>
           </tr>
         </thead>
         <tbody>
@@ -160,7 +173,7 @@ function Breakdown({ rows, label, playbook }: { rows: BacktestResult[]; label: s
                     {x.slice_value}
                   </Link>
                 ) : (
-                  x.slice_value
+                  name(x.slice_value)
                 )}
               </td>
               <td className="n">{num(x.hits)}</td>
@@ -178,7 +191,7 @@ function Breakdown({ rows, label, playbook }: { rows: BacktestResult[]; label: s
       </Table>
       <BarChart
         orientation="horizontal"
-        data={sorted.slice(0, 12).map((x) => ({ label: x.slice_value, values: { hits: x.hits ?? 0, fa: x.false_alarms ?? 0 } }))}
+        data={sorted.slice(0, 12).map((x) => ({ label: name(x.slice_value), values: { hits: x.hits ?? 0, fa: x.false_alarms ?? 0 } }))}
         series={[
           { key: "hits", label: "Hits", color: SERIES[0] },
           { key: "fa", label: "False alarms", color: SERIES[1] },

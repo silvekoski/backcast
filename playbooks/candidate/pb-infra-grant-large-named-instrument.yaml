@@ -43,33 +43,34 @@ score:
     value: 0.05
 expected_cpv_prefixes:
 - '38'
-suppliers_served: []
+suppliers_served:
+- sup-instruments
 backtest:
-  run_id: fac-20261129-015822
+  run_id: fac-20261129-030826
   train:
-    hits: 1
-    false_alarms: 7
+    hits: 2
+    false_alarms: 6
     pending: 8
-    precision: 0.125
-    median_lead_days: 180.0
+    precision: 0.25
+    median_lead_days: 396.5
+    share_over_365: 0.5
+    share_under_180: 0.0
+    buyers: 2
+    countries: 1
+    hits_missed_by_baselines: 0
+    cost_per_hit_usd: 0.115104
+  test:
+    hits: 1
+    false_alarms: 0
+    pending: 11
+    precision: 1.0
+    median_lead_days: 229.0
     share_over_365: 0.0
     share_under_180: 0.0
     buyers: 1
     countries: 1
     hits_missed_by_baselines: 0
-    cost_per_hit_usd: 0.227559
-  test:
-    hits: 0
-    false_alarms: 0
-    pending: 12
-    precision: null
-    median_lead_days: null
-    share_over_365: null
-    share_under_180: null
-    buyers: 0
-    countries: 0
-    hits_missed_by_baselines: 0
-    cost_per_hit_usd: null
+    cost_per_hit_usd: 0.250762
   fold2_test:
     hits: 0
     false_alarms: 0
@@ -85,35 +86,35 @@ backtest:
   gate:
   - name: min_hits
     passed: false
-    value: 0
+    value: 1
     threshold: 5
   - name: min_buyers
     passed: false
-    value: 0
+    value: 1
     threshold: 3
   - name: min_precision
-    passed: false
-    value: null
+    passed: true
+    value: 1.0
     threshold: 0.1
   - name: min_median_lead_days
-    passed: false
-    value: null
+    passed: true
+    value: 229.0
     threshold: 180
   - name: beats_baselines
     passed: false
     value:
       hits_missed_by_baselines: 0
-      median_lead_advantage_days: null
+      median_lead_advantage_days: 63.0
     threshold:
       min_beats_baseline_hits: 2
       or_median_lead_advantage_days: 90
-      baseline_median_lead_days: 205.0
+      baseline_median_lead_days: 166.0
   - name: stable_two_folds
     passed: false
     value:
       fold1:
-        hits: 0
-        precision: null
+        hits: 1
+        precision: 1.0
       fold2:
         hits: 0
         precision: null
@@ -121,9 +122,9 @@ backtest:
       min_hits_each_fold: 1
       min_precision_each_fold: 0.1
   - name: max_cost_per_hit_usd
-    passed: false
-    value: null
+    passed: true
+    value: 0.250762
     threshold: 0.5
   gate_passed: false
-  consecutive_fails: 1
+  consecutive_fails: 2
 retired_reason: null

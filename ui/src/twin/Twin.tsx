@@ -1,5 +1,6 @@
 import { Camera01, CursorClick01, HelpCircle, PauseCircle, PlayCircle, User01 } from "@untitledui/icons";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ExtLink } from "@/components/app/bits";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -7,7 +8,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { dataUrl } from "@/lib/data";
 import { date as fmtDate, human } from "@/lib/format";
 import { asset, cn } from "@/lib";
-import type { ChainExport, SignalCard, Signal, SupplierProfile, TwinBuilding, TwinEvent, TwinItem, TwinRoom } from "@/types/backcast";
+import type { ChainExport, Signal, SupplierProfile, TwinBuilding, TwinEvent, TwinItem, TwinRoom } from "@/types/backcast";
 import { C, STATE_COLOR, TwinEngine, type FloorSel } from "./engine";
 import { FactsPanel, StateBadge, type FactsTab } from "./FactsPanel";
 import { dateRange, dayToMs, itemState, msToDay, RANK, roomState, type ItemState } from "./model";
@@ -59,12 +60,13 @@ interface Props {
   items: TwinItem[];
   events: TwinEvent[];
   chains: ChainExport[];
-  cards: SignalCard[];
+  /** The signals that the items cite (buildings/<id>/signals.json). */
+  signals: Signal[];
   suppliers: SupplierProfile[];
   params: TwinParams;
 }
 
-export function Twin({ building, items, events, chains, cards, suppliers, params }: Props) {
+export function Twin({ building, items, events, chains, signals: itemSignals, suppliers, params }: Props) {
   const hostRef = useRef<HTMLDivElement>(null);
   const labelsRef = useRef<HTMLDivElement>(null);
   const tipRef = useRef<HTMLDivElement>(null);
@@ -87,13 +89,22 @@ export function Twin({ building, items, events, chains, cards, suppliers, params
     return [...count].sort((a, b) => b[1] - a[1])[0]?.[0] ?? building.floors[0]?.floor ?? 1;
   });
   const [selected, setSelected] = useState<{ roomId: string; itemId?: string; tab: FactsTab } | null>(null);
-  const [hover, setHover] = useState<TwinRoom | null>(null);
+  const setHover = useRef<(room: TwinRoom | null) => void>(() => undefined);
   const [status, setStatus] = useState<{ ready: boolean; backend?: string; error?: string }>({ ready: false });
   const [help, setHelp] = useState(false);
   const [locked, setLocked] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [webgl, setWebgl] = useState(!!params.webgl);
   const prevMode = useRef<Mode>("replay");
+  const [exitHint, setExitHint] = useState(false);
+  const hintTimer = useRef(0);
+  // Photo mode hides every control: a tap or a key that enters it shows the way out for 2 s. Scripts and the URL get a clean frame.
+  const showExitHint = useCallback(() => {
+    setExitHint(true);
+    window.clearTimeout(hintTimer.current);
+    hintTimer.current = window.setTimeout(() => setExitHint(false), 2000);
+  }, []);
+  const exitPhoto = useCallback(() => setModeState((m) => (m === "photo" ? (prevMode.current === "photo" ? "replay" : prevMode.current) : m)), []);
   const play = useRef<{ stop: boolean } | null>(null);
 
   const byRoom = useMemo(() => {
@@ -103,10 +114,10 @@ export function Twin({ building, items, events, chains, cards, suppliers, params
   }, [items]);
   const signals = useMemo(() => {
     const m = new Map<string, Signal>();
+    for (const s of itemSignals) m.set(s.signal_id, s);
     for (const c of chains) for (const s of c.signals) m.set(s.signal_id, s);
-    for (const c of cards) for (const s of c.signals ?? []) m.set(s.signal_id, s);
     return m;
-  }, [chains, cards]);
+  }, [chains, itemSignals]);
   const rState = useCallback((id: string): ItemState => roomState(byRoom.get(id) ?? [], day), [byRoom, day]);
 
   const openRoom = useCallback((room: TwinRoom, itemId?: string, tab: FactsTab = "items") => {
@@ -121,7 +132,7 @@ export function Twin({ building, items, events, chains, cards, suppliers, params
     setStatus({ ready: false });
     const engine = new TwinEngine(host, labels, building, items, (f) => dataUrl(`buildings/${building.building_id}/${f}`), {
       hover: (room, x, y) => {
-        setHover((h) => (h?.room_id === room?.room_id ? h : room));
+        setHover.current(room);
         if (tipRef.current) tipRef.current.style.transform = `translate(${x + 14}px, ${y + 14}px)`;
       },
       select: (room, itemId, tab) => openRoom(room, itemId, tab),
@@ -129,9 +140,10 @@ export function Twin({ building, items, events, chains, cards, suppliers, params
       lost: () => setWebgl(true),
     }, { webgl, floor, day });
     engineRef.current = engine;
+    // A disposed engine (StrictMode runs this effect twice in dev) also settles: only the current one sets the status.
     engine.ready.then(
-      () => setStatus({ ready: true, backend: engine.backend }),
-      (e: unknown) => setStatus({ ready: false, error: e instanceof Error ? e.message : String(e) }),
+      () => engineRef.current === engine && setStatus({ ready: true, backend: engine.backend }),
+      (e: unknown) => engineRef.current === engine && setStatus({ ready: false, error: e instanceof Error ? e.message : String(e) }),
     );
     return () => {
       engine.dispose();
@@ -150,6 +162,18 @@ export function Twin({ building, items, events, chains, cards, suppliers, params
   useEffect(() => {
     engineRef.current?.setSelected(selected?.roomId ?? null);
   }, [selected?.roomId, status.ready]);
+  // A room opened on another floor brings its floor up (the engine shows it too), so the floor buttons stay true.
+  useEffect(() => {
+    const f = building.rooms.find((r) => r.room_id === selected?.roomId)?.floor;
+    if (f != null) setFloor((cur) => (cur === "all" || cur === f ? cur : f));
+  }, [selected?.roomId, building.rooms]);
+  // A floor change closes the facts of a room on another floor.
+  useEffect(() => {
+    setSelected((s) => {
+      const f = s && building.rooms.find((r) => r.room_id === s.roomId)?.floor;
+      return s && floor !== "all" && f !== floor ? null : s;
+    });
+  }, [floor, building.rooms]);
   useEffect(() => {
     // 22rem panel plus its 0.75rem margin.
     engineRef.current?.setInset(selected && mode !== "walk" && mode !== "photo" ? 364 : 0);
@@ -274,16 +298,17 @@ export function Twin({ building, items, events, chains, cards, suppliers, params
         setModeState((m) => {
           if (m === "photo") return prevMode.current === "photo" ? "replay" : prevMode.current;
           prevMode.current = m;
+          showExitHint();
           return "photo";
         });
       } else if (e.code === "Escape") {
-        setModeState((m) => (m === "photo" ? (prevMode.current === "photo" ? "replay" : prevMode.current) : m));
+        exitPhoto();
         setHelp(false);
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [exitPhoto, showExitHint]);
 
   const room = selected ? building.rooms.find((r) => r.room_id === selected.roomId) : undefined;
   const floorName = (f: number) => building.floors.find((x) => x.floor === f)?.name ?? `Floor ${f}`;
@@ -304,6 +329,7 @@ export function Twin({ building, items, events, chains, cards, suppliers, params
         "relative overflow-hidden bg-[#eeecf8] select-none",
         photo ? "fixed inset-0 z-[60]" : "h-[calc(100dvh-12.5rem)] min-h-[520px] rounded-2xl border",
       )}
+      onPointerDown={photo ? showExitHint : undefined}
     >
       <div ref={hostRef} className="absolute inset-0" />
       <div ref={labelsRef} className={cn("pointer-events-none absolute inset-0 overflow-hidden", photo && "hidden")} />
@@ -314,7 +340,10 @@ export function Twin({ building, items, events, chains, cards, suppliers, params
           {status.error ? (
             <div className="flex max-w-md flex-col items-center gap-1 text-center text-sm">
               <p className="text-bad">The 3D view needs WebGPU or WebGL 2, and this browser did not start either.</p>
-              <code className="text-muted-foreground font-mono text-xs">{status.error}</code>
+              <details className="text-muted-foreground text-xs">
+                <summary className="cursor-pointer">Technical details</summary>
+                <code className="font-mono">{status.error}</code>
+              </details>
             </div>
           ) : (
             <div className="text-muted-foreground flex items-center gap-2 text-sm">
@@ -324,23 +353,33 @@ export function Twin({ building, items, events, chains, cards, suppliers, params
         </div>
       )}
 
+      {/* Plan attribution: inside the frame, and in photo mode, because the deck and cover shots carry the plan. */}
+      {status.ready && (
+        <div
+          className={cn("absolute right-3 z-20 rounded-md bg-white/85 px-2 py-0.5 text-[11px] shadow-sm", photo ? "bottom-3" : "bottom-[5.75rem]")}
+          title={building.plan_license}
+        >
+          <span className="text-muted-foreground">Plan: </span>
+          <ExtLink href={building.plan_source_url}>{hostOf(building.plan_source_url)}</ExtLink>
+        </div>
+      )}
+      {photo && (
+        <button
+          onClick={exitPhoto}
+          aria-hidden={!exitHint}
+          tabIndex={exitHint ? 0 : -1}
+          className={cn(
+            "absolute top-3 left-1/2 z-30 -translate-x-1/2 cursor-pointer rounded-xl border bg-white/90 px-3 py-1.5 text-sm shadow-sm transition-opacity duration-300",
+            exitHint ? "opacity-100" : "pointer-events-none opacity-0",
+          )}
+        >
+          Exit photo mode (P or Esc)
+        </button>
+      )}
+
       {status.ready && !photo && (
         <>
-          {/* Hovered room */}
-          <div
-            ref={tipRef}
-            className={cn("pointer-events-none absolute top-0 left-0 z-20 rounded-lg border bg-white/95 px-2.5 py-1.5 text-sm shadow-md", (!hover || mode === "walk") && "hidden")}
-          >
-            {hover && (
-              <>
-                <div className="font-medium">{hover.label}</div>
-                <div className="text-muted-foreground flex items-center gap-1.5 text-xs">
-                  {human(hover.room_type)}
-                  {rState(hover.room_id) !== "hidden" && <StateBadge state={rState(hover.room_id)} />}
-                </div>
-              </>
-            )}
-          </div>
+          <HoverTip bind={setHover} tipRef={tipRef} walk={mode === "walk"} rState={rState} />
 
           {/* Modes */}
           <div className="absolute top-3 left-3 z-30 flex flex-wrap items-center gap-2">
@@ -350,7 +389,10 @@ export function Twin({ building, items, events, chains, cards, suppliers, params
                   key={m.id}
                   role="tab"
                   aria-selected={mode === m.id}
-                  onClick={() => setMode(m.id)}
+                  onClick={() => {
+                    setMode(m.id);
+                    if (m.id === "photo") showExitHint();
+                  }}
                   title={m.id === "photo" ? "Photo mode (P)" : undefined}
                   className={cn(
                     "text-muted-foreground hover:text-foreground flex h-8 cursor-pointer items-center gap-1.5 rounded-lg px-2.5 text-sm font-medium [&_svg]:size-4",
@@ -538,6 +580,38 @@ export function Twin({ building, items, events, chains, cards, suppliers, params
     </div>
   );
 }
+
+/** The hovered room. It keeps its own state, so a hover change re-renders only this tip and not the whole twin. */
+function HoverTip({ bind, tipRef, walk, rState }: { bind: React.RefObject<(room: TwinRoom | null) => void>; tipRef: React.RefObject<HTMLDivElement | null>; walk: boolean; rState: (id: string) => ItemState }) {
+  const [hover, setHover] = useState<TwinRoom | null>(null);
+  useEffect(() => {
+    bind.current = (room) => setHover((h) => (h?.room_id === room?.room_id ? h : room));
+    return () => {
+      bind.current = () => undefined;
+    };
+  }, [bind]);
+  return (
+    <div ref={tipRef} className={cn("pointer-events-none absolute top-0 left-0 z-20 rounded-lg border bg-white/95 px-2.5 py-1.5 text-sm shadow-md", (!hover || walk) && "hidden")}>
+      {hover && (
+        <>
+          <div className="font-medium">{hover.label}</div>
+          <div className="text-muted-foreground flex items-center gap-1.5 text-xs">
+            {human(hover.room_type)}
+            {rState(hover.room_id) !== "hidden" && <StateBadge state={rState(hover.room_id)} />}
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+const hostOf = (u: string) => {
+  try {
+    return new URL(u).hostname;
+  } catch {
+    return u;
+  }
+};
 
 const STATE_LABEL_SHORT: Record<Exclude<ItemState, "hidden">, string> = {
   predicted: "predicted",

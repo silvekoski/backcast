@@ -58,19 +58,19 @@ expected_cpv_prefixes:
 - '33'
 suppliers_served: []
 backtest:
-  run_id: fac-20261129-015822
+  run_id: fac-20261129-030826
   train:
-    hits: 0
-    false_alarms: 1
-    pending: 16
-    precision: 0.0
-    median_lead_days: null
-    share_over_365: null
-    share_under_180: null
-    buyers: 0
-    countries: 0
+    hits: 2
+    false_alarms: 0
+    pending: 15
+    precision: 1.0
+    median_lead_days: 950.5
+    share_over_365: 1.0
+    share_under_180: 0.0
+    buyers: 1
+    countries: 1
     hits_missed_by_baselines: 0
-    cost_per_hit_usd: null
+    cost_per_hit_usd: 0.0
   test:
     hits: 0
     false_alarms: 3
@@ -120,7 +120,7 @@ backtest:
     threshold:
       min_beats_baseline_hits: 2
       or_median_lead_advantage_days: 90
-      baseline_median_lead_days: 205.0
+      baseline_median_lead_days: 166.0
   - name: stable_two_folds
     passed: false
     value:
@@ -138,5 +138,5 @@ backtest:
     value: null
     threshold: 0.5
   gate_passed: false
-  consecutive_fails: 2
+  consecutive_fails: 3
 retired_reason: null

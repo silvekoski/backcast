@@ -7,7 +7,8 @@ Counting rules:
   the same tender count once.
 - hits_missed_by_baselines: hit tenders that neither B1 nor B2 (backtest/baselines.py) covers.
 - Base rate: for each resolved prediction, the share of buyers of the same type and country that publish a tender
-  with an overlapping CPV prefix inside the same window. The mean over the playbook's predictions is the base rate.
+  with an overlapping CPV prefix inside the same window. Buyers and tenders come from the same universe as the hits
+  (buyers of the TED API universe, dataset and TED tenders). The mean over the playbook's predictions is the base rate.
   lift = precision / base rate. The base rate needs only a CPV match while a hit also needs a text match, so the
   lift is a conservative (low) estimate.
 """
@@ -106,8 +107,11 @@ class BaseRate:
         self.d = d
         self.by_cc = defaultdict(list)       # (country, cpv2) -> [(first date, buyer_id, cpv codes)]
         self.pop = defaultdict(set)          # (country, buyer type) -> buyers with a tender
+        # Same universe as the hits: buyers of the TED API universe with their dataset and TED tenders. Without a
+        # universe (tests, old data) the dataset tenders of every buyer.
+        obs = getattr(d, "universe_buyers", None)
         for tid, m in d.tender_meta.items():
-            if m["origin"] != "dataset" or not m["buyer_id"]:
+            if not m["buyer_id"] or (m["buyer_id"] not in obs if obs else m["origin"] != "dataset"):
                 continue
             btype = d.buyer_type(m["buyer_id"]) or "other"
             self.pop[(m["country"], btype)].add(m["buyer_id"])
@@ -180,3 +184,12 @@ def playbook_cost(pb, d, period_end: date, psc: dict[str, float], led: dict | No
     led = led or ledger()
     usd += sum(v for (ws, step), v in led["by_step"].items() if ws == "factory" and step == f"llm_step:{pb.id}")
     return usd
+
+
+def chance_p(hits: int, false_alarms: int, base: float | None) -> float | None:
+    """Chance of `hits` or more hits in hits + false_alarms resolved predictions when each one hits with the base
+    rate (binomial tail). The base rate needs only a CPV match, so this overstates the chance (a cautious p-value)."""
+    if not hits or base is None:
+        return None
+    from scipy.stats import binom
+    return float(binom.sf(hits - 1, hits + false_alarms, base))

@@ -47,7 +47,7 @@ export function ExtLink({ href, children, className }: { href: string | null | u
   if (!url) return <span className={cn("text-muted-foreground", className)}>{children ?? href ?? "No link"}</span>;
   return (
     <a href={url} target="_blank" rel="noreferrer" className={cn("text-primary inline-flex items-center gap-1 hover:underline [&_svg]:size-3.5 [&_svg]:shrink-0", className)}>
-      <span className="min-w-0 break-all">{children ?? new URL(url).hostname}</span>
+      <span className={cn("min-w-0", children == null && "break-all")}>{children ?? new URL(url).hostname}</span>
       <LinkExternal01 aria-hidden />
     </a>
   );

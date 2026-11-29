@@ -50,7 +50,7 @@ uv run backcast fetch minutes               # council and board minutes
 uv run backcast papers                      # paper reader and installed base
 uv run backcast detect --sample 120         # tender detective: signals before real tenders
 uv run backcast factory run                 # mine, propose, compile, backtest, gate and retire playbooks
-uv run backcast backtest                    # backtest the live playbooks
+uv run backcast backtest                    # backtest the live and candidate playbooks
 uv run backcast desk --week 2026-W48        # signal cards, at most 20 per supplier per week
 uv run backcast export ui                   # static JSON in ui/public/data/
 uv run backcast budget                      # LLM spend and the amount left
@@ -58,8 +58,10 @@ uv run backcast budget                      # LLM spend and the amount left
 
 Notes:
 
-- `uv run backcast --quiet <command>` hides the logo banner.
+- `--quiet` (or `-q`) hides the logo banner. It works at any position on the command line.
 - A step that another part of the project has not shipped yet prints "not available yet" and stops with exit code 2. It does not crash.
+- An unknown id or a bad value (week, supplier, tender, playbook) prints one line with the reason and stops with exit code 1 or 2.
+- `backcast brief <signal_id> --supplier <id>` reads the briefs that `backcast desk` wrote. It calls no LLM.
 - The LLM client caches every call. A repeated call costs nothing. Non-demo calls stop at USD 27 of the USD 30 budget.
 
 ## 4. Connect the MCP server
@@ -102,12 +104,12 @@ Nothing in this server publishes a playbook or sends a signal to a client. The t
 | `list_playbooks(status)` | `list_playbooks(status="live")` | Playbooks with their test hits, precision, median lead days and gate result. `status` is `live`, `candidate`, `retired` or `all`. |
 | `get_playbook(id)` | `get_playbook(id="pb-k7-grant-names-instrument")` | The YAML text, the markdown note and a summary. |
 | `run_playbook(id, as_of, countries)` | `run_playbook(id="pb-k7-grant-names-instrument", as_of="2026-06-01", countries=["FI"])` | The open predictions of one playbook as of a date: buyer, expected purchase, CPV prefixes, window and score. It returns the top 50 by score. |
-| `backtest_playbook(id, fold)` | `backtest_playbook(id="pb-k7-grant-names-instrument", fold=0)` | Hits, false alarms, precision, lead days and gate checks for one playbook. `fold` is empty for all folds, `0` for train and test, `1` or `2` for the stability folds. |
+| `backtest_playbook(id, fold)` | `backtest_playbook(id="pb-m-pin-names-equipment")` | Hits, false alarms, precision, lead days and gate checks for one playbook. `fold` is empty for all folds, `0` for train and test, `1` or `2` for the stability folds. Only a run on all folds computes the gate checks. That run takes about one minute. |
 | `propose_playbooks(n, dry_run)` | `propose_playbooks(n=3, dry_run=true)` | New candidate playbooks from the factory. With `dry_run` it returns the cost estimate only. |
-| `get_signals(supplier_id, week)` | `get_signals(supplier_id="sup-instruments", week="2026-W48")` | The signal cards for one supplier and week. There are at most 20, in rank order. |
+| `get_signals(supplier_id, week)` | `get_signals(supplier_id="sup-instruments", week="2026-W48")` | The signal cards for one supplier and week. There are at most 20, in rank order. `week` is `2026-W48` or `2026-48`. An unknown supplier or week format gives an error with the reason. |
 | `get_chain(tender_id)` | `get_chain(tender_id="ted:FI:790608-2024")` | The signals that the tender detective found before one real tender, with lead days. |
-| `explain_signal(signal_id)` | `explain_signal(signal_id="rfi:26333")` | The full path of one signal: source URL and date, exact quote and English text, rule, playbook, score and funnel stage. |
-| `get_brief(signal_id, supplier_id)` | `get_brief(signal_id="rfi:26333", supplier_id="sup-instruments")` | The supplier brief: contacts, price range, installed base, talking points. |
+| `explain_signal(signal_id)` | `explain_signal(signal_id="cc:ted:NL:639544-2026")` | The full path of one signal: source URL and date, exact quote and English text, rule, playbook, score and funnel stage. `playbook.kind` is `playbook` for a playbook file. It is `baseline` for the B1 and B2 desk rules and `roadmap` for the FIRI roadmap rule. |
+| `get_brief(signal_id, supplier_id)` | `get_brief(signal_id="cc:ted:NL:639544-2026", supplier_id="sup-instruments")` | The supplier brief: contacts, price range, installed base, talking points. Only cards after the cap have a brief. For other signals the error gives the reason, for example "removed at the review pass". |
 | `get_funnel(run_id)` | `get_funnel()`, then `get_funnel(run_id="system")` | Without `run_id`: the list of runs. With it: stage counts, the rule at each stage and the LLM cost at each stage. |
 | `get_building(building_id)` | `get_building(building_id="tuni-sahkotalo-noodi")` | The 3D twin data: floors, rooms, predicted items and events. |
 | `budget_status()` | `budget_status()` | Spend by workstream, step and model, and the remaining budget. |

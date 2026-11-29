@@ -5,9 +5,11 @@
   (playbook, buyer, CPV, purchase) key at that date form one signal set and one prediction. While that prediction's
   window is open, later signals with the same key do not fire again.
 - The window never starts before as_of. A window that closed before as_of gives no prediction.
-- Outcome (ws1 hit matcher): hit when a dataset tender (competition, or an award without a call) of the predicted
-  buyer matches inside the window and its first call is inside the evaluated period. A prediction cannot hit the
-  tender its own signal came from. False alarm when the window closed inside the data. Else pending.
+- Outcome (ws1 hit matcher): hit when a tender (competition, or an award without a call) of the predicted buyer
+  matches inside the window and its first call is inside the evaluated period. The tender can be a dataset tender or
+  a TED API notice (connectors/ted_universe.py, origin "ted_api"): same rule for playbooks and baselines.
+  `hit_origin` says which. A prediction cannot hit the tender its own signal came from. False alarm when the window
+  closed inside the data. Else pending.
 - Lead time = first call date of the matched tender minus the earliest signal public date.
   Signals with date_confidence "low" stay out of lead time metrics (`lead_ok` False).
 - Periods: train = 365 days before train_end. Test fold 0 = test_start..data end. Fold 1 = test_start..fold2_split,
@@ -23,10 +25,11 @@ from datetime import date, timedelta
 from functools import lru_cache
 
 from backcast.config import config
-from backcast.db.store import connect
+from backcast.db.store import connect, table_path
 from backcast.factory import runtime as R
 
 TENDER_TYPES = ("competition", "award")
+TWIN_DAYS = 7  # a TED API tender this close to the own tender of the signal counts as its copy
 
 
 @dataclass(frozen=True)
@@ -97,12 +100,18 @@ class Data:
             if r["first"]:
                 self.first_date[r["tender_id"]] = r["first"]
                 self.tender_meta[r["tender_id"]] = r
-        # buyer history for derived flags: sorted first-call dates with CPV codes
+        # buyer history for derived flags: sorted first-call dates with CPV codes. The TED API hit universe only
+        # scores outcomes, so it stays out of the flags and the playbooks fire as before.
+        uni = table_path("notices", "ted_api_test")
+        uni = {r[0] for r in con.execute("SELECT DISTINCT tender_id FROM read_parquet(?)", [uni.as_posix()])
+               .fetchall()} if uni.exists() else set()
         hist = defaultdict(list)
         for tid, m in self.tender_meta.items():
-            if m["buyer_id"]:
+            if m["buyer_id"] and tid not in uni:
                 hist[m["buyer_id"]].append((m["first"], tuple(sorted({c[:3] for c in m["cpv"] or [] if c}))))
         self.history = {b: sorted(v) for b, v in hist.items()}
+        # buyers seen in the TED API universe: their tenders are fully observed (dataset plus TED)
+        self.universe_buyers = {self.tender_meta[t]["buyer_id"] for t in uni if t in self.tender_meta} - {None}
         self._matcher = None
 
     @property
@@ -234,13 +243,14 @@ def score(preds: list[dict], period: Period, d: Data | None = None) -> list[dict
         sigs = [d.by_id[s] for s in p["signal_ids"] if s in d.by_id]
         first_sig = min((s["public_date"] for s in sigs), default=p["as_of"])
         p.update(outcome=None, matched_notice_ref=None, lead_days=None, matched_tender=None, hit_buyer=None,
-                 hit_country=None, local_ted_ref=None, borderline=False,
+                 hit_country=None, local_ted_ref=None, hit_origin=None, borderline=False,
                  lead_ok=all(s["date_confidence"] != "low" for s in sigs if s["public_date"] == first_sig))
-        hit = None
+        hits = []
         if ws <= we:
             own = own_tenders(p, d)
+            own_days = [d.first_date[t] for t in own if t in d.first_date]
             for c in d.matcher.match(p["buyer_id"], p["buyer_name"], p["country"], p["cpv_prefixes"],
-                                     p["expected_purchase"], ws, we, digits, top_k=25):
+                                     p["expected_purchase"], ws, we, digits, top_k=100):
                 if c["verdict"] == "borderline":
                     p["borderline"] = True
                 if c["verdict"] != "hit" or c["notice_type"] not in TENDER_TYPES or c["tender_id"] in own:
@@ -248,16 +258,17 @@ def score(preds: list[dict], period: Period, d: Data | None = None) -> list[dict
                 fd = d.first_date.get(c["tender_id"], c["published_at"])
                 if not max(ws, period.start) <= fd <= we:
                     continue  # tender already public before the window or outside the period
-                if c.get("origin") != "dataset":
-                    p["local_ted_ref"] = p["local_ted_ref"] or c["notice_ref"]  # TED history, reported apart
-                    continue
-                hit = (c, fd)
-                break
+                if (c.get("origin") or "dataset") != "dataset" and any(abs((fd - x).days) <= TWIN_DAYS for x in own_days):
+                    continue  # likely the TED copy of the own tender (a national portal notice is also on TED)
+                hits.append((c, fd))
+        # best-ranked dataset hit first, so the dataset hit count stays as before the TED API universe
+        hit = min(hits, key=lambda h: (h[0].get("origin") or "dataset") != "dataset", default=None)
         if hit:
             c, fd = hit
             p.update(outcome="hit", matched_notice_ref=c["notice_ref"], matched_tender=c["tender_id"],
                      lead_days=(fd - first_sig).days, hit_buyer=c.get("buyer_id") or p["buyer_id"],
-                     hit_country=c.get("country") or p["country"], matched_url=c.get("url"))
+                     hit_country=c.get("country") or p["country"], matched_url=c.get("url"),
+                     hit_origin=c.get("origin") or "dataset")
         elif p["window_end"] <= period.end:
             p["outcome"] = "false_alarm"
         else:
@@ -290,10 +301,23 @@ def ted_api_check(preds: list[dict], limit: int = 200) -> int:
 # --------------------------------------------------------------------------- one playbook, all periods
 
 @lru_cache(maxsize=4)
+def _baseline_leads(start: date, end: date) -> list[dict]:
+    """B1 and B2 lead rows (baselines.compute) for the dataset test tenders plus the TED API tenders, so that
+    "missed by B1 and B2" and the gate baseline use the same tender universe as the hits."""
+    from backcast.backtest.baselines import compute, load_signals
+    rows = compute(start, end)
+    have = {r["procedure_id"] for r in rows}  # in case the procedure linker ran over the TED API notices too
+    ted = [dict(procedure_id=t, call_ref=None, call_date=m["first"], buyer_id=m["buyer_id"], country=m["country"],
+                cpv_codes=m["cpv"], prior_info_ref=None, prior_info_date=None, link_method="")
+           for t, m in data().tender_meta.items()
+           if m["origin"] == "ted_api" and start <= m["first"] <= end and t not in have]
+    return rows + (compute(start, end, ted, load_signals()) if ted else [])
+
+
+@lru_cache(maxsize=4)
 def covered_tenders(start: date, end: date) -> frozenset:
     """Tender ids whose first call B1 or B2 (backtest/baselines.py) saw coming."""
-    from backcast.backtest.baselines import compute
-    rows = compute(start, end)
+    rows = _baseline_leads(start, end)
     refs = [r["call_ref"] for r in rows if r["b1_lead"] is not None or r["b2_lead"] is not None]
     tid = dict(connect().execute("SELECT notice_ref, tender_id FROM notices WHERE notice_ref IN (SELECT unnest(?))",
                                  [refs]).fetchall()) if refs else {}
@@ -304,9 +328,10 @@ def covered_tenders(start: date, end: date) -> frozenset:
 @lru_cache(maxsize=1)
 def baseline_median() -> float | None:
     """The larger median lead of B1 and B2 over the test tenders (the gate compares against the stronger one)."""
-    from backcast.backtest.baselines import baseline_rows, compute
+    from backcast.backtest.baselines import baseline_rows
     p = periods()["test"]
-    meds = [r.median_lead_days for r in baseline_rows(compute(p.start, p.end))[1:] if r.median_lead_days is not None]
+    meds = [r.median_lead_days for r in baseline_rows(_baseline_leads(p.start, p.end))[1:]
+            if r.median_lead_days is not None]
     return max(meds) if meds else None
 
 

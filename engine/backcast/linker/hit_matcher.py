@@ -255,8 +255,9 @@ SELECT notice_ref, tender_id, notice_type, published_at, origin, country, title,
        buyer_raw_id, cpv_codes, url
 FROM notices
 WHERE notice_type IN ('competition', 'prior_info')
-   OR (notice_type = 'award' AND tender_id NOT IN (SELECT tender_id FROM notices WHERE notice_type = 'competition'))
-"""
+   OR (notice_type = 'award' AND tender_id NOT IN (SELECT tender_id FROM notices WHERE notice_type = 'competition')
+       AND (origin = 'dataset' OR procedure_type = 'neg-wo-call'))
+"""  # a TED API award counts only without a call. Else its call came earlier (in the dataset or in TED).
 
 
 @lru_cache(maxsize=1)

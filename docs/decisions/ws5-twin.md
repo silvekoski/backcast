@@ -30,3 +30,14 @@
 
 - **App.tsx crash on navigation.** `useEffect(() => window.scrollTo(0, 0), [path])` returns a Promise in Chromium 157 (`window.scrollTo` now returns a Promise). React calls the Promise as a cleanup on the next route change and throws "destroy is not a function". In dev it fails on the first render (StrictMode). Fix: `useEffect(() => { window.scrollTo(0, 0); }, [path]);`. I did not edit App.tsx because it is not in my brief.
 - The ws7 smoke test opens each route in a new page, so it does not see this crash.
+
+## Review fixes (twin area, 2026-11-29)
+
+17. **Evidence per building.** `backcast export ui` now writes `buildings/<id>/signals.json` (the signals that the items cite) and `buildings/<id>/chains.json` (the chains to the item tenders). The Buildings page reads these two files and no longer loads `cards.json` and `chains.json` (2.4 MB). Every item signal id now resolves to a quote and a URL. The test is `engine/tests/test_ws5_twin_evidence.py`.
+18. **Room chains.** A room shows only the chains to its own tender refs. A chain shows its accepted links once per quote, with the source link of each signal. A chain with no accepted link does not show. A tender, a published range and a chain after the slider date are hidden or faded with the tag "later".
+19. **Hover and selection.** The outline of the hovered or selected room is a flat band on the wall tops (one reused mesh for each kind). A hover change does not repaint a floor canvas. The hovered room tip has its own React state, so a hover change does not render the whole twin again.
+20. **Winner labels.** Only the selected floor shows labels (all floors in "All"). Items of one tender share one label. A label that covers another label moves up, at most four steps, and then hides.
+21. **Framing.** Home and photo mode fit the projected corners of the visible floors into the free part of the view. Top and 3D on "All" frame the stack again. Leaving walk mode flies to the selected room or to the floor.
+22. **Photo mode.** A plan attribution chip shows in the frame and in photo mode. The Photo button, the P key or a tap show "Exit photo mode (P or Esc)" for 2 s. A photo from the URL or from `__twin.setMode` has no hint, so the deck and video shots stay clean.
+23. **Walk mode.** The ink is fainter in walk mode, and the floor texture uses the maximum anisotropy. The plans have about 5 px per metre and the Noodi wing has no interior walls in the walls layer. More detail needs new source data.
+24. **Ready status.** Only the current engine sets the ready status. In dev, StrictMode disposed the first engine, and its ready promise opened walk mode on an engine without controls.

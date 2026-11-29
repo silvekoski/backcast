@@ -1,5 +1,5 @@
 import { dataOr, useData, type DataState } from "@/lib/data";
-import { date, num, pct, usd } from "@/lib/format";
+import { date, num, pct, plural, usd } from "@/lib/format";
 import type { BacktestReport, BudgetReport, Case, ExportMeta, FunnelExport, PlaybookExport, SignalCard, TwinBuilding, TwinItem } from "@/types/backcast";
 
 export type DeckData = {
@@ -62,6 +62,7 @@ export function vars(d: Omit<DeckData, "vars">) {
     n_countries: num(bt.n_countries),
     n_addressable: num(bt.n_addressable),
     n_live: num(bt.n_live),
+    n_live_playbooks: plural(bt.n_live, "live playbook"),
     n_proposed: num(bt.n_proposed_live),
     n_candidate: num(bt.n_candidate),
     n_retired: num(bt.n_retired),

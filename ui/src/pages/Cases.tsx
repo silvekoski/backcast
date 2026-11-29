@@ -21,6 +21,20 @@ const KIND_COLOR: Record<string, string> = {
 const kindColor = (k: string) => KIND_COLOR[k] ?? "#8059e8";
 
 const isNoodi = (c: Case) => /noodi/i.test(`${c.case_id} ${c.title}`);
+const hasTender = (c: Case) => c.events.some((e) => e.kind === "tender");
+// Short tab labels. The card shows the full title.
+const SHORT: Record<string, string> = { noodi: "Noodi", fintims: "FINTIMS", "turku-microscope": "Turku", "fi-roadmap": "Forward list" };
+// Noodi first, then the other cases with a tender, then the forward list.
+const order = (c: Case) => (isNoodi(c) ? 0 : hasTender(c) ? 1 : 2);
+
+/** Text with its URLs as links. */
+function Linked({ text }: { text: string }) {
+  return (
+    <>
+      {text.split(/(https?:\/\/[^\s)]+[^\s).,;'])/).map((part, i) => (i % 2 ? <ExtLink key={i} href={part} /> : part))}
+    </>
+  );
+}
 
 export function Cases({ id }: { id?: string }) {
   const state = useData("cases.json");
@@ -28,7 +42,7 @@ export function Cases({ id }: { id?: string }) {
     <>
       <PageHeader icon={<Calendar />} title="Cases">
         <p className="text-muted-foreground max-w-3xl text-sm">
-          Each case follows real public signals to a real tender. Every event has a date, a source link and a quote. Press Replay to step through the events in date order.
+          Each deep case follows real public signals to a real tender. The forward list has no tender yet. Every event has a date, a source link and a quote. Press Replay to step through the events in date order.
         </p>
       </PageHeader>
       <Loaded state={state}>
@@ -36,7 +50,7 @@ export function Cases({ id }: { id?: string }) {
           cases.length === 0 ? (
             <Empty title="No cases yet" image="meetings" />
           ) : (
-            <CaseList cases={[...cases].sort((a, b) => Number(isNoodi(b)) - Number(isNoodi(a)))} id={id} />
+            <CaseList cases={[...cases].sort((a, b) => order(a) - order(b))} id={id} />
           )
         }
       </Loaded>
@@ -49,18 +63,19 @@ function CaseList({ cases, id }: { cases: Case[]; id?: string }) {
   return (
     <>
       {cases.length > 1 && (
-        <nav aria-label="Cases" className="bg-muted flex max-w-full gap-1 self-start overflow-x-auto rounded-xl p-1">
+        <nav aria-label="Cases" className="bg-muted flex max-w-full flex-wrap gap-1 self-start rounded-xl p-1">
           {cases.map((c) => (
             <Link
               key={c.case_id}
               to={`/cases/${encodeURIComponent(c.case_id)}`}
               aria-current={c === current ? "page" : undefined}
+              title={c.title}
               className={cn(
                 "text-muted-foreground flex h-8 shrink-0 items-center rounded-lg px-3 text-sm font-medium",
                 c === current && "bg-card text-foreground shadow-sm",
               )}
             >
-              {c.title}
+              {SHORT[c.case_id] ?? c.title}
             </Link>
           ))}
         </nav>
@@ -170,7 +185,9 @@ function CaseDetail({ c }: { c: Case }) {
             <p className="text-muted-foreground text-sm">Facts from the first brief that the sources did not confirm.</p>
             <ul className="m-0 flex list-disc flex-col gap-1 pl-5 text-sm">
               {c.corrections.map((x, i) => (
-                <li key={i}>{x}</li>
+                <li key={i}>
+                  <Linked text={x} />
+                </li>
               ))}
             </ul>
           </Section>

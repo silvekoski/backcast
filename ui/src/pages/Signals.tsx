@@ -7,7 +7,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { Select } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { dataOr, useData } from "@/lib/data";
-import { date, human } from "@/lib/format";
+import { date, human, plural } from "@/lib/format";
 import { Link } from "@/lib/router";
 import type { SignalCard, SupplierProfile } from "@/types/backcast";
 
@@ -30,25 +30,34 @@ export function Signals() {
 }
 
 const uniq = (xs: string[]) => [...new Set(xs)];
+const query = () => new URLSearchParams(window.location.hash.split("?")[1] ?? "");
+
+/** The queue of one supplier and week in rank order. The review pass keeps the rank of a removed card, so the UI numbers the queue itself. */
+export const queueOf = (cards: SignalCard[], supplier: string, week: string) =>
+  cards.filter((c) => c.supplier_id === supplier && c.week === week && c.status !== "removed").sort((a, b) => a.rank - b.rank);
 
 function Inbox({ cards, suppliers }: { cards: SignalCard[]; suppliers: SupplierProfile[] }) {
   const ids = uniq(cards.map((c) => c.supplier_id)).sort();
   const weeks = uniq(cards.map((c) => c.week)).sort().reverse();
-  const [supplier, setSupplier] = useState(ids[0]!);
-  const [week, setWeek] = useState(weeks[0]!);
+  // The choice lives in the URL, so the way back from a card keeps it.
+  const [supplier, setSupplierState] = useState(() => ids.find((x) => x === query().get("supplier")) ?? ids[0]!);
+  const [week, setWeekState] = useState(() => weeks.find((x) => x === query().get("week")) ?? weeks[0]!);
+  const keep = (s: string, w: string) => history.replaceState(null, "", `#/signals?supplier=${encodeURIComponent(s)}&week=${encodeURIComponent(w)}`);
+  const setSupplier = (s: string) => (setSupplierState(s), keep(s, week));
+  const setWeek = (w: string) => (setWeekState(w), keep(supplier, w));
   const name = (id: string) => suppliers.find((s) => s.supplier_id === id)?.company ?? id;
 
   const mine = cards.filter((c) => c.supplier_id === supplier && c.week === week).sort((a, b) => a.rank - b.rank);
-  const queue = mine.filter((c) => c.status !== "removed");
+  const queue = queueOf(cards, supplier, week);
   const removed = mine.filter((c) => c.status === "removed");
   const profile = suppliers.find((s) => s.supplier_id === supplier);
 
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-end gap-4">
-        <div className="flex w-72 flex-col gap-1.5">
+        <div className="flex max-w-full min-w-72 flex-col gap-1.5">
           <Label htmlFor="supplier">Supplier</Label>
-          <Select id="supplier" value={supplier} onChange={(e) => setSupplier(e.target.value)}>
+          <Select id="supplier" className="w-auto max-w-full" value={supplier} onChange={(e) => setSupplier(e.target.value)}>
             {ids.map((id) => (
               <option key={id} value={id}>
                 {name(id)}
@@ -79,7 +88,7 @@ function Inbox({ cards, suppliers }: { cards: SignalCard[]; suppliers: SupplierP
             <Empty title="No cards for this supplier and week" />
           ) : (
             <>
-              <CardList cards={queue.slice(0, CAP)} />
+              <CardList cards={queue.slice(0, CAP)} numbered />
               {queue.length > CAP && (
                 <p className="text-muted-foreground text-sm">
                   {queue.length - CAP} more cards stay in the queue. The cap is {CAP} cards per supplier per week.
@@ -96,16 +105,16 @@ function Inbox({ cards, suppliers }: { cards: SignalCard[]; suppliers: SupplierP
   );
 }
 
-function CardList({ cards }: { cards: SignalCard[] }) {
+function CardList({ cards, numbered = false }: { cards: SignalCard[]; numbered?: boolean }) {
   return (
     <ol className="m-0 flex list-none flex-col gap-2 p-0">
-      {cards.map((c) => (
+      {cards.map((c, i) => (
         <li key={c.card_id}>
           <Link
             to={`/signals/${encodeURIComponent(c.card_id)}`}
             className="bg-card hover:border-primary/40 flex gap-4 rounded-2xl border p-4 shadow-[0_1px_2px_rgb(16_24_40/0.05)] transition-colors"
           >
-            <span className="text-muted-foreground w-6 shrink-0 pt-0.5 text-right font-mono text-sm tabular-nums">{c.rank}</span>
+            <span className="text-muted-foreground w-6 shrink-0 pt-0.5 text-right font-mono text-sm tabular-nums">{numbered ? i + 1 : ""}</span>
             <div className="flex min-w-0 flex-1 flex-col gap-1">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="font-medium">{c.title}</span>
@@ -123,7 +132,7 @@ function CardList({ cards }: { cards: SignalCard[] }) {
                 <Badge className="font-mono">{c.playbook_id}</Badge>
                 <Badge>Value {c.value_tier}</Badge>
                 {c.product_line_id && <Badge>Product {c.product_line_id}</Badge>}
-                <Badge>{(c.signals ?? []).length} signals</Badge>
+                <Badge>{plural((c.signals ?? []).length, "signal")}</Badge>
                 {c.signals?.[0] && <Badge>{human(c.signals[0].family)}</Badge>}
               </div>
             </div>

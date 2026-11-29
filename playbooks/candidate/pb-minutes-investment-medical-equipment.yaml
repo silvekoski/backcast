@@ -59,7 +59,7 @@ expected_cpv_prefixes:
 - '38'
 suppliers_served: []
 backtest:
-  run_id: fac-20261129-015822
+  run_id: fac-20261129-030826
   train:
     hits: 0
     false_alarms: 0
@@ -121,7 +121,7 @@ backtest:
     threshold:
       min_beats_baseline_hits: 2
       or_median_lead_advantage_days: 90
-      baseline_median_lead_days: 205.0
+      baseline_median_lead_days: 166.0
   - name: stable_two_folds
     passed: false
     value:
@@ -139,5 +139,5 @@ backtest:
     value: null
     threshold: 0.5
   gate_passed: false
-  consecutive_fails: 2
+  consecutive_fails: 3
 retired_reason: null

@@ -1,0 +1,22 @@
+{
+ "generated_at": "2026-11-29T06:00:00",
+ "version": "0.0.0-fixture",
+ "pitch": "We did not find one signal. We built a machine that finds and proves signals.",
+ "dataset": {
+  "name": "fixture",
+  "notices": 1000
+ },
+ "links": {
+  "repository": "https://example.org/repo",
+  "video": "https://example.org/video"
+ },
+ "default_building": "noodi",
+ "weeks": [
+  "2026-W47",
+  "2026-W48"
+ ],
+ "suppliers": [
+  "sup-a",
+  "sup-b"
+ ]
+}

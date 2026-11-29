@@ -53,3 +53,13 @@ def test_api_reads_tables_and_filters_by_column():
     same = c.get("/tables/signals", params={"signal_id": row["signal_id"]}).json()["rows"]
     assert [r["signal_id"] for r in same] == [row["signal_id"]]
     assert c.get("/tables/signals", params={"no_such_column": 1}).status_code == 400
+
+
+def test_each_sent_card_traces_to_a_playbook_or_a_named_rule():
+    from backcast.mcp_server import _cards, explain_signal
+    one_per_rule = {c["playbook_id"]: c for c in _cards() if c["status"] == "sent"}
+    assert one_per_rule
+    for pid, c in one_per_rule.items():
+        pb = explain_signal(c["signals"][0]["signal_id"])["playbook"]
+        assert pb and pb["id"] == pid and pb["kind"] in ("playbook", "baseline", "roadmap"), pid
+        assert pb.get("name") and (pb["kind"] == "playbook" or pb["rule_text"]), pid

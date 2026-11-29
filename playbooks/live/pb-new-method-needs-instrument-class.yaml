@@ -1,6 +1,6 @@
 id: pb-new-method-needs-instrument-class
 version: 1
-status: candidate
+status: live
 origin: proposed
 name: Paper adopts a new method that needs a heavy instrument
 fields:
@@ -51,71 +51,72 @@ score:
     value: 0.1
 expected_cpv_prefixes:
 - '38'
-suppliers_served: []
+suppliers_served:
+- sup-instruments
 backtest:
-  run_id: fac-20261129-015822
+  run_id: fac-20261129-030826
   train:
-    hits: 1
-    false_alarms: 13
-    pending: 20
-    precision: 0.0714
-    median_lead_days: 269.0
-    share_over_365: 0.0
+    hits: 8
+    false_alarms: 10
+    pending: 16
+    precision: 0.4444
+    median_lead_days: 378.5
+    share_over_365: 0.5
     share_under_180: 0.0
-    buyers: 1
-    countries: 1
-    hits_missed_by_baselines: 0
-    cost_per_hit_usd: 0.059993
+    buyers: 7
+    countries: 4
+    hits_missed_by_baselines: 3
+    cost_per_hit_usd: 0.007499
   test:
-    hits: 2
+    hits: 7
     false_alarms: 5
-    pending: 22
-    precision: 0.2857
-    median_lead_days: 680.0
-    share_over_365: 1.0
+    pending: 17
+    precision: 0.5833
+    median_lead_days: 471.0
+    share_over_365: 0.714
     share_under_180: 0.0
-    buyers: 2
-    countries: 2
-    hits_missed_by_baselines: 2
-    cost_per_hit_usd: 0.032552
+    buyers: 6
+    countries: 4
+    hits_missed_by_baselines: 4
+    cost_per_hit_usd: 0.009301
   fold2_test:
-    hits: 1
+    hits: 6
     false_alarms: 4
-    pending: 23
-    precision: 0.2
-    median_lead_days: 723.0
-    share_over_365: 1.0
+    pending: 18
+    precision: 0.6
+    median_lead_days: 453.0
+    share_over_365: 0.667
     share_under_180: 0.0
-    buyers: 1
-    countries: 1
-    hits_missed_by_baselines: 1
-    cost_per_hit_usd: 0.065105
+    buyers: 5
+    countries: 3
+    hits_missed_by_baselines: 3
+    cost_per_hit_usd: 0.010851
   gate:
   - name: min_hits
-    passed: false
-    value: 2
+    passed: true
+    value: 6
     threshold: 5
   - name: min_buyers
-    passed: false
-    value: 2
+    passed: true
+    value: 6
     threshold: 3
   - name: min_precision
     passed: true
-    value: 0.2857
+    value: 0.5833
     threshold: 0.1
   - name: min_median_lead_days
     passed: true
-    value: 680.0
+    value: 471.0
     threshold: 180
   - name: beats_baselines
     passed: true
     value:
-      hits_missed_by_baselines: 2
-      median_lead_advantage_days: 475.0
+      hits_missed_by_baselines: 4
+      median_lead_advantage_days: 305.0
     threshold:
       min_beats_baseline_hits: 2
       or_median_lead_advantage_days: 90
-      baseline_median_lead_days: 205.0
+      baseline_median_lead_days: 166.0
   - name: stable_two_folds
     passed: true
     value:
@@ -123,15 +124,15 @@ backtest:
         hits: 1
         precision: 0.25
       fold2:
-        hits: 1
-        precision: 0.2
+        hits: 6
+        precision: 0.6
     threshold:
       min_hits_each_fold: 1
       min_precision_each_fold: 0.1
   - name: max_cost_per_hit_usd
     passed: true
-    value: 0.032552
+    value: 0.009301
     threshold: 0.5
-  gate_passed: false
-  consecutive_fails: 2
+  gate_passed: true
+  consecutive_fails: 0
 retired_reason: null

@@ -40,78 +40,78 @@ expected_cpv_prefixes: []
 suppliers_served:
 - sup-medtech
 backtest:
-  run_id: fac-20261129-015822
+  run_id: fac-20261129-030826
   train:
-    hits: 7
-    false_alarms: 42
-    pending: 564
-    precision: 0.1429
-    median_lead_days: 43.0
-    share_over_365: 0.286
-    share_under_180: 0.714
-    buyers: 7
-    countries: 5
-    hits_missed_by_baselines: 5
+    hits: 27
+    false_alarms: 33
+    pending: 553
+    precision: 0.45
+    median_lead_days: 94.0
+    share_over_365: 0.333
+    share_under_180: 0.556
+    buyers: 21
+    countries: 9
+    hits_missed_by_baselines: 6
     cost_per_hit_usd: 0.0
   test:
-    hits: 38
-    false_alarms: 76
-    pending: 1187
-    precision: 0.3333
-    median_lead_days: 140.0
-    share_over_365: 0.105
-    share_under_180: 0.684
-    buyers: 28
-    countries: 14
-    hits_missed_by_baselines: 17
+    hits: 88
+    false_alarms: 65
+    pending: 1148
+    precision: 0.5752
+    median_lead_days: 129.5
+    share_over_365: 0.114
+    share_under_180: 0.705
+    buyers: 65
+    countries: 17
+    hits_missed_by_baselines: 22
     cost_per_hit_usd: 0.0
   fold2_test:
-    hits: 22
-    false_alarms: 64
-    pending: 1200
-    precision: 0.2558
-    median_lead_days: 169.5
-    share_over_365: 0.045
-    share_under_180: 0.591
-    buyers: 18
-    countries: 10
-    hits_missed_by_baselines: 9
+    hits: 69
+    false_alarms: 56
+    pending: 1161
+    precision: 0.552
+    median_lead_days: 157.0
+    share_over_365: 0.101
+    share_under_180: 0.594
+    buyers: 54
+    countries: 15
+    hits_missed_by_baselines: 14
     cost_per_hit_usd: 0.0
   gate:
   - name: min_hits
     passed: true
-    value: 34
+    value: 82
     threshold: 5
   - name: min_buyers
     passed: true
-    value: 28
+    value: 65
     threshold: 3
   - name: min_precision
     passed: true
-    value: 0.3333
+    value: 0.5752
     threshold: 0.1
   - name: min_median_lead_days
     passed: false
-    value: 140.0
+    value: 129.5
     threshold: 180
   - name: beats_baselines
     passed: true
     value:
-      hits_missed_by_baselines: 17
-      median_lead_advantage_days: -65.0
+      hits_missed_by_baselines: 22
+      median_lead_advantage_days: -36.5
     threshold:
       min_beats_baseline_hits: 2
       or_median_lead_advantage_days: 90
-      baseline_median_lead_days: 205.0
+      baseline_median_lead_days: 166.0
   - name: stable_two_folds
     passed: true
     value:
       fold1:
-        hits: 19
-        precision: 0.5135
+        hits: 35
+        precision: 0.6731
       fold2:
-        hits: 22
-        precision: 0.2558
+        hits: 69
+        precision: 0.552
     threshold:
       min_hits_each_fold: 1
       min_precision_each_fold: 0.1
@@ -120,5 +120,5 @@ backtest:
     value: 0.0
     threshold: 0.5
   gate_passed: false
-  consecutive_fails: 2
+  consecutive_fails: 3
 retired_reason: null

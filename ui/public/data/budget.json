@@ -1,6 +1,13 @@
 {
  "lines": [
   {
+   "calls": 272,
+   "cost_usd": 1.283246,
+   "model": "anthropic/claude-sonnet-5.5",
+   "step": "judge",
+   "workstream": "detective"
+  },
+  {
    "calls": 1285,
    "cost_usd": 0.867074,
    "model": "anthropic/claude-haiku-5.5",
@@ -8,25 +15,39 @@
    "workstream": "ws3"
   },
   {
-   "calls": 71,
-   "cost_usd": 0.759274,
+   "calls": 4,
+   "cost_usd": 0.335652,
    "model": "anthropic/claude-sonnet-5.5",
-   "step": "judge",
-   "workstream": "detective"
+   "step": "propose_angles",
+   "workstream": "factory"
   },
   {
-   "calls": 1176,
-   "cost_usd": 0.256174,
+   "calls": 12,
+   "cost_usd": 0.307986,
+   "model": "anthropic/claude-sonnet-5.5",
+   "step": "repair",
+   "workstream": "factory"
+  },
+  {
+   "calls": 2871,
+   "cost_usd": 0.258984,
    "model": "anthropic/claude-haiku-5.5",
    "step": "grant_extract",
    "workstream": "ws2"
   },
   {
-   "calls": 705,
-   "cost_usd": 0.183055,
+   "calls": 2115,
+   "cost_usd": 0.183881,
    "model": "anthropic/claude-haiku-5.5",
    "step": "cordis_extract",
    "workstream": "ws2"
+  },
+  {
+   "calls": 3,
+   "cost_usd": 0.133722,
+   "model": "anthropic/claude-sonnet-5.5",
+   "step": "propose_mined",
+   "workstream": "factory"
   },
   {
    "calls": 234,
@@ -34,6 +55,20 @@
    "model": "anthropic/claude-haiku-5.5",
    "step": "minutes_extract",
    "workstream": "ws2"
+  },
+  {
+   "calls": 356,
+   "cost_usd": 0.058358,
+   "model": "anthropic/claude-haiku-5.5",
+   "step": "brief_pitch",
+   "workstream": "desk"
+  },
+  {
+   "calls": 410,
+   "cost_usd": 0.038973,
+   "model": "anthropic/claude-haiku-5.5",
+   "step": "desk_review",
+   "workstream": "desk"
   },
   {
    "calls": 308,
@@ -92,11 +127,11 @@
    "workstream": "ws3"
   },
   {
-   "calls": 43,
-   "cost_usd": 0.006717,
+   "calls": 185,
+   "cost_usd": 0.004966,
    "model": "anthropic/claude-haiku-5.5",
-   "step": "desk_review",
-   "workstream": "desk"
+   "step": "terms",
+   "workstream": "detective"
   },
   {
    "calls": 4,
@@ -113,13 +148,6 @@
    "workstream": "ws2"
   },
   {
-   "calls": 53,
-   "cost_usd": 0.003813,
-   "model": "anthropic/claude-haiku-5.5",
-   "step": "terms",
-   "workstream": "detective"
-  },
-  {
    "calls": 2,
    "cost_usd": 0.003693,
    "model": "anthropic/claude-haiku-5.5",
@@ -131,6 +159,13 @@
    "cost_usd": 0.003678,
    "model": "anthropic/claude-haiku-5.5",
    "step": "keywords:it",
+   "workstream": "ws2"
+  },
+  {
+   "calls": 179,
+   "cost_usd": 0.003284,
+   "model": "anthropic/claude-haiku-5.5",
+   "step": "grant_cpv",
    "workstream": "ws2"
   },
   {
@@ -288,8 +323,8 @@
    "workstream": "dev"
   }
  ],
- "remaining_usd": 27.702242,
- "spent_usd": 2.297758,
+ "remaining_usd": 26.302222,
+ "spent_usd": 3.697778,
  "stop_usd": 27.0,
  "total_usd": 30.0
 }

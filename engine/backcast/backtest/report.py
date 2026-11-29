@@ -28,7 +28,7 @@ FOLDS = {None: ("train", "test", "fold1", "fold2"), 0: ("train", "test"), 1: ("f
 PRED_KEYS = ("prediction_id", "playbook_id", "as_of", "signal_ids", "buyer_id", "buyer_name", "country",
              "expected_purchase", "cpv_prefixes", "window_start", "window_end", "outcome", "matched_notice_ref",
              "matched_tender", "lead_days", "lead_ok", "hit_buyer", "hit_country", "matched_url", "ted_ref",
-             "ted_url", "local_ted_ref", "class_match")
+             "ted_url", "local_ted_ref", "class_match", "hit_origin")
 
 
 def _j(x):
@@ -36,12 +36,22 @@ def _j(x):
 
 
 def dump_playbook(pb: Playbook, raw: dict | None, file: Path) -> None:
-    """Write a playbook YAML. Keeps window.anchor_from from the raw YAML (not in the model yet)."""
+    """Write a playbook YAML. Keeps window.anchor_from from the raw YAML (not in the model yet).
+    A live playbook file is never rewritten (spec 7.4): the old file moves to playbooks/history/<id>.v<N>.yaml and
+    the new file gets version N+1. pb.version is updated too."""
     import yaml
     d = json.loads(pb.model_dump_json())
     anchor = ((raw or {}).get("window") or {}).get("anchor_from")
     if anchor:
         d["window"]["anchor_from"] = anchor
+    if file.exists() and file.parent.name == "live":
+        old = yaml.safe_load(file.read_text()) or {}
+        if {**old, "version": d["version"]} != d:
+            v = max(int(old.get("version") or 1), pb.version)
+            hist = path("playbooks") / "history" / f"{file.stem}.v{v}.yaml"
+            hist.parent.mkdir(parents=True, exist_ok=True)
+            hist.write_text(file.read_text())
+            pb.version = d["version"] = v + 1
     file.parent.mkdir(parents=True, exist_ok=True)
     tmp = file.with_suffix(".tmp")
     tmp.write_text(yaml.safe_dump(d, sort_keys=False, allow_unicode=True, width=110))
@@ -110,11 +120,7 @@ def backtest_run(playbook: str | None = None, fold: int | None = None, ted_limit
         for preds in ev["preds"].values():
             for p in preds:
                 p["class_match"] = _class_match(p, d)
-    summary = summarize(run_id, folds, pbs, evals, base, d, P)
-    if write:
-        _write_tables(run_id, folds, pbs, evals, base, summary)
-        LAST_RUN.parent.mkdir(parents=True, exist_ok=True)
-        LAST_RUN.write_text(json.dumps(summary, default=_j, indent=1))
+    # YAML first, so the summary and the playbooks table show the new version and numbers
     if refresh_yaml and {"train", "test", "fold1", "fold2"} <= set(folds):
         for pid, (pb, raw, f) in pbs.items():
             ev = evals[pid]
@@ -124,7 +130,20 @@ def backtest_run(playbook: str | None = None, fold: int | None = None, ted_limit
             pb.backtest.fold2_test = M.period_stats(ev["results"]["fold2"])
             pb.backtest.gate, pb.backtest.gate_passed = ev["gate"], ev["gate_passed"]
             dump_playbook(pb, raw, f)
+    summary = summarize(run_id, folds, pbs, evals, base, d, P)
+    if write:
+        _write_tables(run_id, folds, pbs, evals, base, summary)
+        LAST_RUN.parent.mkdir(parents=True, exist_ok=True)
+        LAST_RUN.write_text(json.dumps(summary, default=_j, indent=1))
     return summary
+
+
+def by_origin(preds: list[dict]) -> dict:
+    """Hits and distinct hit tenders by origin of the matched tender (dataset or TED API)."""
+    hits = [p for p in preds if p["outcome"] == "hit"]
+    return {o: {"hits": sum(p.get("hit_origin") == o for p in hits),
+                "distinct_tenders": len({p["matched_tender"] for p in hits if p.get("hit_origin") == o})}
+            for o in ("dataset", "ted_api")}
 
 
 def summarize(run_id, folds, pbs, evals, base, d, P) -> dict:
@@ -145,7 +164,10 @@ def summarize(run_id, folds, pbs, evals, base, d, P) -> dict:
              "gate": [g.model_dump() for g in ev.get("gate", [])], "gate_passed": ev.get("gate_passed", False)}
         tp = ev["preds"].get("test", [])
         hits = [p for p in tp if p["outcome"] == "hit"]
+        rt = ev["results"].get("test")
         e.update(distinct_tenders=M.distinct_hits(tp), class_match_hits=sum(bool(p["class_match"]) for p in hits),
+                 hit_origin=by_origin(tp),
+                 chance_p=M.chance_p(rt.hits, rt.false_alarms, ev.get("base_rate")) if rt else None,
                  ted_api_hits=sum(1 for p in tp if p.get("ted_url")), local_ted_history_hits=sum(
                      1 for p in tp if p.get("local_ted_ref") and p["outcome"] != "hit"),
                  borderline_only=sum(1 for p in tp if p["outcome"] != "hit" and p.get("borderline")),
@@ -154,7 +176,11 @@ def summarize(run_id, folds, pbs, evals, base, d, P) -> dict:
     for bid, ev in base.items():
         out["baselines"][bid] = {"results": {f: r.model_dump() for f, r in ev["results"].items()},
                                  "base_rate": ev.get("base_rate"), "lift": ev.get("lift"),
-                                 "distinct_tenders": M.distinct_hits(ev["preds"].get("test", []))}
+                                 "distinct_tenders": M.distinct_hits(ev["preds"].get("test", [])),
+                                 "hit_origin": by_origin(ev["preds"].get("test", []))}
+    out["n_tested"] = len(evals)
+    for e in out["playbooks"].values():  # Bonferroni: the chance that any of the n_tested passes by luck
+        e["chance_p_adjusted"] = min(1.0, e["chance_p"] * len(evals)) if e.get("chance_p") is not None else None
     if "test" not in folds:
         return out
     # slices over the overall scope, test fold 0
@@ -173,6 +199,7 @@ def summarize(run_id, folds, pbs, evals, base, d, P) -> dict:
     out["slices"]["overall_all"] = M.result(allp, run_id, 0, "test", "overall", "all evaluated playbooks", cov,
                                             addr).model_dump()
     out["overall_distinct_tenders"] = M.distinct_hits(tp)
+    out["overall_origin"] = by_origin(tp)
 
     def group(key):
         g = defaultdict(list)
@@ -197,7 +224,8 @@ def summarize(run_id, folds, pbs, evals, base, d, P) -> dict:
                       "window_not_open_yet": sum(1 for p in pend if p["window_start"] > test.end)}
     # baseline rows (tender coverage) plus Backcast
     from backcast.backtest.baselines import baseline_rows, compute
-    rows = baseline_rows(compute(test.start, test.end))
+    rows = baseline_rows(H._baseline_leads(test.start, test.end))  # same tender universe as the hits
+    out["n_tenders_test_dataset"] = baseline_rows(compute(test.start, test.end))[0].tenders_covered
     leads = defaultdict(list)
     for p in tp:
         if p["outcome"] == "hit" and p["lead_ok"]:
@@ -269,7 +297,7 @@ def _write_tables(run_id, folds, pbs, evals, base, summary) -> None:
                           llm_cost_usd=sum(v for (ws, step), v in M.ledger()["by_step"].items()
                                            if ws == "factory" and step.startswith("llm_step:"))),
               FunnelStage(stage="predictions", count=len(tp), rule="one per signal set; window open at as-of"),
-              FunnelStage(stage="hits", count=oc["hit"], rule="ws1 hit matcher, verdict hit, dataset tender"),
+              FunnelStage(stage="hits", count=oc["hit"], rule="ws1 hit matcher, verdict hit, dataset or TED API tender"),
               FunnelStage(stage="false alarms", count=oc["false_alarm"], rule="window closed, no tender"),
               FunnelStage(stage="pending", count=oc["pending"], rule="window still open at the data end")]
     write_table("funnel_runs", [FunnelRun(run_id=run_id, created_at=datetime.now(), kind="backtest",
@@ -287,6 +315,10 @@ def _write_tables(run_id, folds, pbs, evals, base, summary) -> None:
 
 
 # --------------------------------------------------------------------------- report files
+
+def _p(x):
+    return "n/a" if x is None else f"{x:.2g}"
+
 
 def _fmt(x, pct=False):
     if x is None:
@@ -361,8 +393,13 @@ def known_limits(s: dict) -> list[str]:
     out = [
         f"The dataset covers about one year. {p.get('n', 0):,} predictions are pending because their window is "
         f"still open on the last dataset date ({p.get('data_end')}). Pending predictions are not false alarms.",
-        "The dataset is a sample of all tenders. A false alarm can be a real tender that the sample does not hold. "
-        "TED API checks are reported apart and never change an outcome.",
+        "Hits come from the dataset and from TED API notices of the same buyers (calls, and awards without a call). "
+        "A false alarm can still be a real tender on a national portal that is neither in the dataset nor on TED.",
+        "A national portal notice in the dataset can also be on TED under another number. These twins are not "
+        "removed. Two predictions can then hit one tender under two tender ids, so distinct tender counts can be "
+        "too high. This affects B1 and B2 the same way.",
+        "The TED API universe covers only the buyers of the predictions and signals. The base rate uses the buyers "
+        "of that universe that have at least one TED notice, so it is a high estimate and the lift a low one.",
         "A hit needs the ws1 hit matcher verdict 'hit'. Borderline matches are not hits and no LLM adjudicates them "
         "in this run.",
         "Lead time is counted from the earliest signal public date, not from the as-of date of the prediction.",
@@ -371,9 +408,9 @@ def known_limits(s: dict) -> list[str]:
     ]
     if s.get("overall_scope") != "live":
         out.append("No playbook is live, so the overall numbers cover every evaluated playbook.")
-    out.append(f"{len(s.get('playbooks', {}))} playbooks were checked against the test gate in this run. Testing many candidates on one "
-               "test period raises the chance that one passes by luck. The fold check and the lift reduce this risk, "
-               "but they do not remove it.")
+    out.append(f"{s.get('n_tested', len(s.get('playbooks', {})))} playbooks were tested on the same test period "
+               "(multiple testing). With many tries, one playbook can pass the gate by luck. The adjusted chance "
+               "p-value and the fold check reduce this risk, but they do not remove it.")
     out.append("TED notices from before eForms (late 2023) have only a CPV label as title. Signals from them carry "
                "generic text, so matches based on that text are weak.")
     for pid, e in sorted(s.get("playbooks", {}).items()):
@@ -383,6 +420,12 @@ def known_limits(s: dict) -> list[str]:
                        f"with the prediction. Its hits come from {r.get('buyers', 0)} buyers in "
                        f"{r.get('countries', 0)} {'country' if r.get('countries') == 1 else 'countries'}. {r.get('hits_missed_by_baselines', 0)} hit tenders were "
                        "missed by B1 and B2.")
+            from backcast.linker.hit_matcher import product_classes
+            ncls = max((len(product_classes(x["expected_purchase"] or "")) for x in e["examples"]), default=0)
+            if ncls >= 4:
+                out.append(f"{pid} (live): its expected purchase names {ncls} product classes, so a tender that "
+                           "names any one of them is a text match. Its hits are easier to get than for a playbook "
+                           "that names one class.")
     return out
 
 
@@ -400,20 +443,31 @@ def render_md(s: dict) -> str:
          "signals with a public date on or before that date.",
          "- Each signal set fires once, on the first as-of date where it is visible. The window never starts before "
          "the as-of date.",
-         "- A hit is a dataset tender of the same buyer that the ws1 hit matcher scores as a hit inside the window. "
-         "Its first call must be inside the evaluated period, so train tenders never count in test numbers. "
-         "A prediction cannot hit the tender that its own signal came from.",
+         "- A hit is a tender of the same buyer that the ws1 hit matcher scores as a hit inside the window. The "
+         "tender can be in the dataset or be a TED API notice of the same buyer (a call, or an award without a call). "
+         "The same rule applies to the playbooks and to B1 and B2. When both match, the dataset tender counts.",
+         "- The first call of the tender must be inside the evaluated period, so train tenders never count in test "
+         "numbers. A prediction cannot hit the tender that its own signal came from, or a TED copy of it (first call "
+         "7 days or less from the own tender).",
          "- A false alarm is a closed window with no matching tender. A pending prediction has an open window. "
          "Pending is never a false alarm.",
          "- Lead time is the first call date of the tender minus the earliest signal public date. Signals with a "
          "low date confidence stay out of lead time numbers.", ""]
     if "overall" in s["slices"]:
         o = s["slices"]["overall"]
+        live_txt = ", ".join(f"{pid} v{e['version']}, origin {e['origin']}" for pid, e in sorted(s["playbooks"].items())
+                             if e["status"] == "live")
         L += ["## Headline", "",
-              f"- Scope: {s['overall_scope']}. Test tenders: {s.get('n_tenders_test', 0):,}. "
-              f"Addressable tenders (CPV and text match a supplier product line): {s.get('n_addressable', 0):,}.",
-              f"- Hits: {o['hits']:,} predictions on {s.get('overall_distinct_tenders', 0):,} distinct tenders. "
-              f"False alarms: {o['false_alarms']:,}. Pending: {o['pending']:,}. Precision: {_fmt(o['precision'])}.",
+              f"- Scope: {s['overall_scope']} ({live_txt or 'no live playbook'}). "
+              f"Test tenders: {s.get('n_tenders_test', 0):,} (dataset {s.get('n_tenders_test_dataset', 0):,}, "
+              f"the rest TED API notices of the same buyers). "
+              f"Addressable dataset tenders (CPV and text match a supplier product line): {s.get('n_addressable', 0):,}.",
+              f"- Hits: {o['hits']:,} predictions on {s.get('overall_distinct_tenders', 0):,} distinct tenders "
+              f"(dataset {s['overall_origin']['dataset']['hits']} hits on "
+              f"{s['overall_origin']['dataset']['distinct_tenders']} tenders, TED API "
+              f"{s['overall_origin']['ted_api']['hits']} hits on {s['overall_origin']['ted_api']['distinct_tenders']} "
+              f"tenders). False alarms: {o['false_alarms']:,}. Pending: {o['pending']:,}. "
+              f"Precision: {_fmt(o['precision'])}.",
               f"- Median lead time: {_fmt(o['median_lead_days'])} days. Share of hits with 365 days or more: "
               f"{_fmt(o['share_over_365'], True)}. Share under 180 days: {_fmt(o['share_under_180'], True)}.",
               f"- Recall on the addressable set: {_fmt(o['recall_addressable'])}. Hits that B1 and B2 missed: "
@@ -424,35 +478,60 @@ def render_md(s: dict) -> str:
         for r in s.get("baseline_rows", []):
             L.append(f"| {r['baseline']}: {r['name']} | {r['tenders_covered']:,} | {_fmt(r['median_lead_days'])} | "
                      f"{_fmt(r['share_over_365'], True)} | {_fmt(r['share_under_180'], True)} |")
-        L += ["", "B1 and B2 also run through the same harness as predictions:", "",
-              "| Baseline | Hits | Distinct tenders | False alarms | Pending | Precision | Median lead | Base rate | Lift |",
-              "|---|---:|---:|---:|---:|---:|---:|---:|---:|"]
+        L += ["", "The tender universe of this table is the dataset plus the TED API notices of the same buyers.", "",
+              "B1 and B2 also run through the same harness and universe as the playbooks:", "",
+              "| Baseline | Hits | Dataset hits | TED API hits | Distinct tenders | False alarms | Pending | Precision | "
+              "Median lead | Base rate | Lift |",
+              "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
         for bid, e in sorted(s["baselines"].items()):
             r = e["results"].get("test")
             if r:
-                L.append(f"| {bid} | {r['hits']:,} | {e['distinct_tenders']:,} | {r['false_alarms']:,} | "
+                og = e.get("hit_origin") or {"dataset": {"hits": "n/a"}, "ted_api": {"hits": "n/a"}}
+                L.append(f"| {bid} | {r['hits']:,} | {og['dataset']['hits']} | {og['ted_api']['hits']} | "
+                         f"{e['distinct_tenders']:,} | {r['false_alarms']:,} | "
                          f"{r['pending']:,} | {_fmt(r['precision'])} | {_fmt(r['median_lead_days'])} | "
                          f"{_fmt(e['base_rate'])} | {_fmt(e['lift'])} |")
         L.append("")
     L += ["## Playbooks on the test period", "",
-          "| Playbook | Origin | Status | Hits | Distinct tenders | Strict hits | False alarms | Pending | Precision | "
-          "Median lead | 365+ | <180 | Buyers | Countries | Missed by B1/B2 | Cost per hit (USD) | Base rate | Lift | Gate |",
-          "|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|"]
+          "| Playbook | Origin | Status | Hits | Dataset / TED API hits | Distinct tenders | Strict hits | False alarms | "
+          "Pending | Precision | Median lead | 365+ | <180 | Buyers | Countries | Missed by B1/B2 | Cost per hit (USD) | "
+          "Base rate | Lift | Chance p | Gate |",
+          "|---|---|---|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|"]
     for pid, e in sorted(s["playbooks"].items(), key=lambda x: (-x[1]["gate_passed"], x[0])):
         r = e["results"].get("test")
         if not r:
             continue
         fails = [c["name"] for c in e["gate"] if not c["passed"]]
-        L.append(f"| {pid} v{e['version']} | {e['origin']} | {e['status']} | {r['hits']} | {e['distinct_tenders']} | "
+        og = e.get("hit_origin") or {}
+        L.append(f"| {pid} v{e['version']} | {e['origin']} | {e['status']} | {r['hits']} | "
+                 f"{og.get('dataset', {}).get('hits', 'n/a')} / {og.get('ted_api', {}).get('hits', 'n/a')} | "
+                 f"{e['distinct_tenders']} | "
                  f"{e['class_match_hits']} | {r['false_alarms']} | {r['pending']} | {_fmt(r['precision'])} | "
                  f"{_fmt(r['median_lead_days'])} | {_fmt(r['share_over_365'], True)} | "
                  f"{_fmt(r['share_under_180'], True)} | {r['buyers']} | {r['countries']} | "
                  f"{r['hits_missed_by_baselines']} | {_fmt(r['cost_per_hit_usd'])} | {_fmt(e['base_rate'])} | "
-                 f"{_fmt(e['lift'])} | {'pass' if e['gate_passed'] else 'fail: ' + ', '.join(fails)} |")
+                 f"{_fmt(e['lift'])} | {_p(e.get('chance_p'))} | "
+                 f"{'pass' if e['gate_passed'] else 'fail: ' + ', '.join(fails)} |")
     L += ["", "A strict hit shares a product class with the prediction. The other hits match on buyer, CPV and words.",
           "Base rate: the share of buyers of the same type and country that tender the same CPV class in a window of "
           "the same length. Lift = precision / base rate. A lift near 1 means the playbook is no better than chance.",
-          ""]
+          "Chance p: the probability of this many hits or more if each resolved prediction hit with the base rate "
+          "(binomial tail). The base rate needs only a CPV match, so this p-value is cautious (too high).", ""]
+    n = s.get("n_tested", len(s["playbooks"]))
+    passed = [(pid, e) for pid, e in sorted(s["playbooks"].items()) if e["gate_passed"]]
+    L += ["## Multiple testing", "",
+          f"{n} playbooks were tested on the same test period ({P['test'][0]} to {P['test'][1]}). The gate is a filter "
+          "over many tries. If each playbook had a small chance to pass by luck, the chance that at least one of "
+          f"the {n} passes by luck is much larger. So a single pass is weaker evidence than it looks.",
+          f"A Bonferroni check multiplies each chance p-value by {n}. A playbook with an adjusted p-value under 0.05 "
+          "is unlikely to be a lucky pass, even after the many tries."]
+    for pid, e in passed:
+        L.append(f"- {pid} ({e['origin']}, {e['status']}): chance p {_p(e.get('chance_p'))}, adjusted "
+                 f"{_p(e.get('chance_p_adjusted'))}.")
+    if not passed:
+        L.append("- No playbook passed the gate in this run.")
+    L += ["- The fold check also helps: a lucky pass must repeat in both test folds. The test period is still one "
+          "period of about six months, and all playbooks share it.", ""]
     L += ["## Train period and folds", "",
           "| Playbook | Train hits | Train false alarms | Train precision | Fold 1 hits | Fold 1 precision | "
           "Fold 2 hits | Fold 2 precision |", "|---|---:|---:|---:|---:|---:|---:|---:|"]
@@ -493,14 +572,15 @@ def render_md(s: dict) -> str:
               f"their window is still open. {p['window_not_open_yet']:,} of them have a window that opens after the "
               "data end. Window end by quarter: " + ", ".join(f"{k} {v:,}" for k, v in
                                                               p["window_end_by_quarter"].items()) + ".", ""]
-    ted = {pid: (e["ted_api_hits"], e["stats"].get("test", {}).get("ted_queries", 0), e["local_ted_history_hits"])
-           for pid, e in s["playbooks"].items()}
-    L += ["## TED checks (reported apart)", "",
-          "The dataset is a sample. For false alarms, the harness asks the TED API for the same buyer, CPV division and "
-          "window. A TED hit needs a real notice URL. TED hits never change the outcome above.", "",
-          "| Playbook | TED queries | False alarms with a TED hit | Local TED history matches |", "|---|---:|---:|---:|"]
-    for pid, (h, q, loc) in sorted(ted.items()):
-        L.append(f"| {pid} | {q} | {h} | {loc} |")
+    L += ["## Hits by origin (test period)", "",
+          "Dataset: the tender is in the Hugging Face dataset. TED API: the tender is a TED notice of the same buyer that "
+          "the dataset does not hold (connectors/ted_universe.py). Every TED API hit has a real notice URL.", "",
+          "| Playbook | Dataset hits | Dataset tenders | TED API hits | TED API tenders |", "|---|---:|---:|---:|---:|"]
+    for pid, e in sorted(list(s["playbooks"].items()) + list(s["baselines"].items())):
+        og = e.get("hit_origin")
+        if og and (og["dataset"]["hits"] or og["ted_api"]["hits"]):
+            L.append(f"| {pid} | {og['dataset']['hits']} | {og['dataset']['distinct_tenders']} | "
+                     f"{og['ted_api']['hits']} | {og['ted_api']['distinct_tenders']} |")
     L.append("")
     ex = [(pid, x) for pid, e in s["playbooks"].items() for x in e["examples"]]
     if ex:
@@ -525,8 +605,8 @@ def render_md(s: dict) -> str:
                                                           sorted(c["per_signal_by_source"].items())) + ".", ""]
     L += ["## How to reproduce", "", "```",
           "uv run python -m backcast.backtest.report          # backtest every live and candidate playbook",
-          "uv run python -m backcast.factory.loop --dry-run   # factory counts and cost estimate",
-          "uv run python -m backcast.factory.loop             # mine, propose, compile, backtest, gate, write",
+          "uv run python -m backcast.factory.loop --dry-run --patterns 0 --angles 6 --rounds 1   # cost estimate",
+          "uv run python -m backcast.factory.loop --patterns 0 --angles 6 --rounds 1   # one round of new angles",
           "uv run pytest -q engine/tests/test_ws4_*.py", "```", "",
           "## Known limits", ""] + [f"- {x}" for x in known_limits(s)] + [""]
     return "\n".join(L)

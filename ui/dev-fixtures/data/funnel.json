@@ -1,0 +1,104 @@
+[
+ {
+  "run_id": "run-desk",
+  "created_at": "2026-11-28T06:00:00",
+  "kind": "desk",
+  "stages": [
+   {
+    "stage": "Sources scanned",
+    "count": 12,
+    "rule": "Fixture rule for Sources scanned.",
+    "llm_cost_usd": 0.0
+   },
+   {
+    "stage": "Items fetched",
+    "count": 50000,
+    "rule": "Fixture rule for Items fetched.",
+    "llm_cost_usd": 0.0
+   },
+   {
+    "stage": "After prefilter",
+    "count": 4000,
+    "rule": "Fixture rule for After prefilter.",
+    "llm_cost_usd": 0.0
+   },
+   {
+    "stage": "Read by an LLM",
+    "count": 900,
+    "rule": "Fixture rule for Read by an LLM.",
+    "llm_cost_usd": 1.8
+   },
+   {
+    "stage": "Signals extracted",
+    "count": 300,
+    "rule": "Fixture rule for Signals extracted.",
+    "llm_cost_usd": 0.4
+   },
+   {
+    "stage": "Predictions",
+    "count": 120,
+    "rule": "Fixture rule for Predictions.",
+    "llm_cost_usd": 0.0
+   },
+   {
+    "stage": "After the cap",
+    "count": 20,
+    "rule": "Fixture rule for After the cap.",
+    "llm_cost_usd": 0.05
+   }
+  ],
+  "cost_per_signal_usd": 0.004,
+  "cost_per_hit_usd": 0.14
+ },
+ {
+  "run_id": "run-backtest",
+  "created_at": "2026-11-27T06:00:00",
+  "kind": "backtest",
+  "stages": [
+   {
+    "stage": "Sources scanned",
+    "count": 12,
+    "rule": "Fixture rule for Sources scanned.",
+    "llm_cost_usd": 0.0
+   },
+   {
+    "stage": "Items fetched",
+    "count": 50000,
+    "rule": "Fixture rule for Items fetched.",
+    "llm_cost_usd": 0.0
+   },
+   {
+    "stage": "After prefilter",
+    "count": 4000,
+    "rule": "Fixture rule for After prefilter.",
+    "llm_cost_usd": 0.0
+   },
+   {
+    "stage": "Read by an LLM",
+    "count": 900,
+    "rule": "Fixture rule for Read by an LLM.",
+    "llm_cost_usd": 1.8
+   },
+   {
+    "stage": "Signals extracted",
+    "count": 300,
+    "rule": "Fixture rule for Signals extracted.",
+    "llm_cost_usd": 0.4
+   },
+   {
+    "stage": "Predictions",
+    "count": 120,
+    "rule": "Fixture rule for Predictions.",
+    "llm_cost_usd": 0.0
+   },
+   {
+    "stage": "After the cap",
+    "count": 20,
+    "rule": "Fixture rule for After the cap.",
+    "llm_cost_usd": 0.05
+   }
+  ],
+  "cost_per_signal_usd": 0.004,
+  "cost_per_hit_usd": 0.14
+ }
+]

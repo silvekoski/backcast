@@ -17,6 +17,7 @@ from datetime import date, datetime
 from backcast.config import value_tier
 from backcast.connectors import http
 from backcast.extract.buyer_match import buyer_index
+from backcast.extract.lang import guess
 from backcast.models import Signal
 from backcast.prefilter.filters import buyer_type_ok, match_any
 
@@ -101,29 +102,44 @@ def _sentences(text: str) -> list[str]:
 
 
 def best_sentence(text: str, langs: list[str]) -> str:
-    """The first sentence with a prefilter hit, else the first sentence. Exact source text."""
-    sents = _sentences(text)
+    """The first sentence with a prefilter hit, else the first sentence. Exact source text. A bare link is no sentence."""
+    sents = [s for s in _sentences(text) if not re.fullmatch(r"https?://\S+", s)]
     for s in sents:
         if match_any(s, LISTS, langs):
             return s
     return sents[0] if sents else ""
 
 
+def texts(r: dict) -> dict[str, dict[str, str]]:
+    """{language: {"title": .., "desc": ..}} by the language of the text, not the field name.
+    research.fi often puts English text in the Finnish fields (and the reverse)."""
+    out: dict[str, dict[str, str]] = {}
+    for part in ("title", "desc"):
+        for field_lang in LANGS:
+            t = r[f"{part}_{field_lang}"]
+            if t and not re.fullmatch(r"https?://\S+", t):  # some records hold only a link
+                out.setdefault(guess(t[:600]) or field_lang, {}).setdefault(part, t)
+    return out
+
+
 def quotes(r: dict) -> tuple[str, str, str, bool]:
-    """(quote, language, quote_en, needs_translation). The quote is exact record text."""
-    if r["desc_fi"] or r["title_fi"]:
-        q = "\n".join(x for x in [r["title_fi"], best_sentence(r["desc_fi"], ["fi", "en"])] if x)
-        lang = "fi"
-    elif r["desc_sv"] or r["title_sv"]:
-        q = "\n".join(x for x in [r["title_sv"], best_sentence(r["desc_sv"], ["sv", "en"])] if x)
-        lang = "sv"
-    else:
-        q = "\n".join(x for x in [r["title_en"], best_sentence(r["desc_en"], ["en"])] if x)
-        lang = "en"
-    if r["desc_en"] or r["title_en"]:  # the record has its own English text
-        qe = "\n".join(x for x in [r["title_en"] or r["title_fi"], best_sentence(r["desc_en"], ["en"])] if x)
-        return q, lang, qe, False
+    """(quote, language, quote_en, needs_translation). The quote is exact record text in one language:
+    Finnish first, then Swedish, then English. quote_en is the record's own English text when it has some."""
+    by = texts(r)
+    lang = next((x for x in LANGS if x in by), "en")
+
+    def q_of(x: str) -> str:
+        d = by.get(x, {})
+        return "\n".join(t for t in [d.get("title", ""), best_sentence(d.get("desc", ""), list(dict.fromkeys([x, "en"])))] if t)
+
+    q = q_of(lang)
+    if lang != "en" and "en" in by:
+        return q, lang, q_of("en"), False
     return q, lang, q, lang != "en"
+
+
+def title_en(r: dict) -> str:
+    return texts(r).get("en", {}).get("title") or r["title_en"] or r["title_fi"] or r["title_sv"]
 
 
 def prefilter(records: list[dict]) -> list[dict]:
@@ -160,8 +176,9 @@ def to_signals(short: list[dict], extracts: dict[int, object] | None, retrieved_
         if ex is not None and not ex.purchase_likely:
             continue  # the LLM read the text and found nothing to buy or build (e.g. a survey or data infrastructure)
         q, lang, qe, needs = quotes(r)
+        qe_source = "record" if not needs else "none"
         if needs and ex is not None and ex.quote_en.strip():
-            qe, needs = ex.quote_en.strip(), False
+            qe, needs, qe_source = ex.quote_en.strip(), False, "llm"
         if r["approval_date"]:
             pub, conf = date.fromisoformat(r["approval_date"]), "high"
         else:
@@ -176,10 +193,10 @@ def to_signals(short: list[dict], extracts: dict[int, object] | None, retrieved_
         details.update(funding_type=ftype, lead_organisation=b["org"]["name"], org_role=b["org"]["role"],
                        org_share_eur=b["org"]["share_eur"], keyword_hits=r["hits"], buyer_match=b["method"],
                        buyer_match_score=b["score"], needs_translation=needs,
-                       quote_en_source="record" if not needs and not (ex and ex.quote_en.strip()) else "llm",
+                       quote_en_source=qe_source if lang != "en" else "original",
                        instruments_named=ex.instruments_named if ex else [],
-                       title_en=r["title_en"] or None)
-        title = r["title_en"] or r["title_fi"] or r["title_sv"]
+                       title_en=texts(r).get("en", {}).get("title"))
+        title = title_en(r)
         out.append(Signal(
             signal_id=f"rfi:{r['project_id']}", family="papers_grants", source=SOURCE, url=r["url"],
             public_date=pub, date_confidence=conf, retrieved_at=retrieved_at, language=lang,
@@ -199,8 +216,9 @@ def grant_input(r: dict) -> dict:
     q, _, _, needs = quotes(r)
     return {"id": r["project_id"], "funder": r["funder"], "funding_type_src": r["funding_type_src"],
             "call": r["call"], "amount_eur": r["amount_eur"], "org": r["buyer"]["org"]["name"],
-            "title": r["title_en"] or r["title_fi"] or r["title_sv"],
-            "description": r["desc_en"] or r["desc_fi"] or r["desc_sv"], "quote": q if needs else None}
+            "title": title_en(r),
+            "description": texts(r).get("en", {}).get("desc") or r["desc_en"] or r["desc_fi"] or r["desc_sv"],
+            "quote": q if needs else None}
 
 
 def run(dry_run: bool = False, use_llm: bool = True) -> dict:

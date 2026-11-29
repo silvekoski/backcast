@@ -189,6 +189,16 @@ def _parse(text: str, cat) -> tuple[dict | None, list[str]]:
     return raw, R.compile_playbook(raw, cat)
 
 
+def angle_errors(raw: dict, cat) -> list[str]:
+    """A proposed angle must name a source and a kind that exist together in the signals table (spec 7.4)."""
+    t = raw.get("trigger") or {}
+    fam, srcs, kinds = t.get("family"), t.get("sources") or [], t.get("kinds") or []
+    if not srcs or not kinds:
+        return ["a proposed angle must name trigger.sources and trigger.kinds"]
+    bad = [k for k in kinds if not any((fam, s, k) in cat.triples for s in srcs)]
+    return [f"kinds {bad} have no {fam} signals from sources {srcs}"] if bad else []
+
+
 # --------------------------------------------------------------------------- write, gate, retire
 
 def _rules(pb: Playbook, raw: dict | None) -> str:
@@ -259,7 +269,7 @@ def _move(pb_old_status: str, pb: Playbook, raw: dict | None) -> None:
 # --------------------------------------------------------------------------- run
 
 def factory_run(dry_run: bool = False, n_patterns: int = 6, n_angles: int = 6, rounds: int = 2,
-                train_only: bool = True, ted_limit: int = 150, report: bool = True) -> dict:
+                train_only: bool = True, ted_limit: int = 0, report: bool = True) -> dict:
     run_id = "fac-" + datetime.now().strftime("%Y%m%d-%H%M%S")
     cat = R.catalog()
     patterns, counts = mine(train_only)
@@ -285,8 +295,12 @@ def factory_run(dry_run: bool = False, n_patterns: int = 6, n_angles: int = 6, r
             for item in (res.playbooks if res else []):
                 out["proposals"] += 1
                 raw, errs = _parse(item.yaml, cat)
+                if raw is not None and j["origin"] == "proposed":
+                    errs += angle_errors(raw, cat)
                 if errs and raw is not None:
                     raw, errs = _repair(item.yaml, errs, cat)
+                    if raw is not None and j["origin"] == "proposed":
+                        errs += angle_errors(raw, cat)
                 if errs or raw is None:
                     out["rejected"].append({"origin": j["origin"], "errors": errs[:5], "yaml": item.yaml[:400]})
                     continue
