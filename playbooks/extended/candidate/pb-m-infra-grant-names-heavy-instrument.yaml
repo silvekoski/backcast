@@ -1,0 +1,142 @@
+id: pb-m-infra-grant-names-heavy-instrument
+version: 1
+status: candidate
+origin: mined
+name: Infrastructure grant names electron microscopy, mass spectrometry or nanofab tools, tender follows
+fields:
+  cpv_prefixes: []
+  buyer_types:
+  - university
+  - research_institute
+countries: all
+trigger:
+  family: papers_grants
+  kinds:
+  - infrastructure_grant
+  sources: []
+  rules:
+    all:
+    - field: signal.buyer_id
+      op: exists
+      value: null
+    - all: null
+      any:
+      - field: details.instruments_named
+        op: exists
+        value: null
+      - field: text
+        op: regex
+        value: electron microscop|elektronimikroskop|cryo-?em|kryogeeni|mass spectromet|massaspektrometr|nanofabrication|nanovalmistus
+    any: null
+link:
+  buyer_from: signal.buyer_id
+  unit_from: details.lead_organisation
+  expected_purchase_from: '"transmission electron microscope, cryo-electron microscope, scanning electron microscope,
+    mass spectrometer"'
+llm_steps: []
+window:
+  min_days: 180
+  max_days: 900
+  typical_days: 456
+score:
+  base: 0.3
+  add:
+  - when: details.instruments_named and buyer.buyer_type == 'university'
+    value: 0.15
+  - when: details.amount_eur >= 1000000
+    value: 0.15
+  - when: buyer.has_prior_tender_same_cpv == False
+    value: 0.05
+expected_cpv_prefixes:
+- '38511'
+- '38510'
+- '38433'
+suppliers_served:
+- sup-instruments
+backtest:
+  run_id: fac-20261129-120114
+  train:
+    hits: 9
+    false_alarms: 3
+    pending: 4
+    precision: 0.75
+    median_lead_days: 679.0
+    share_over_365: 1.0
+    share_under_180: 0.0
+    buyers: 9
+    countries: 1
+    hits_missed_by_baselines: 7
+    cost_per_hit_usd: 0.025579
+  test:
+    hits: 1
+    false_alarms: 6
+    pending: 13
+    precision: 0.1429
+    median_lead_days: 898.0
+    share_over_365: 1.0
+    share_under_180: 0.0
+    buyers: 1
+    countries: 1
+    hits_missed_by_baselines: 1
+    cost_per_hit_usd: 0.250762
+  fold2_test:
+    hits: 2
+    false_alarms: 0
+    pending: 15
+    precision: 1.0
+    median_lead_days: 715.5
+    share_over_365: 1.0
+    share_under_180: 0.0
+    buyers: 2
+    countries: 1
+    hits_missed_by_baselines: 1
+    cost_per_hit_usd: 0.125381
+  gate:
+  - name: min_hits
+    passed: false
+    value: 1
+    threshold: 5
+  - name: min_buyers
+    passed: false
+    value: 1
+    threshold: 3
+  - name: min_precision
+    passed: true
+    value: 0.1429
+    threshold: 0.1
+  - name: min_median_lead_days
+    passed: true
+    value: 898.0
+    threshold: 180
+  - name: beats_baselines
+    passed: true
+    value:
+      hits_missed_by_baselines: 1
+      median_lead_advantage_days: 732.0
+    threshold:
+      min_beats_baseline_hits: 2
+      or_median_lead_advantage_days: 90
+      baseline_median_lead_days: 166.0
+  - name: stable_two_folds
+    passed: true
+    value:
+      fold1:
+        hits: 1
+        precision: 0.1429
+      fold2:
+        hits: 2
+        precision: 1.0
+    threshold:
+      min_hits_each_fold: 1
+      min_precision_each_fold: 0.1
+  - name: max_cost_per_hit_usd
+    passed: true
+    value: 0.250762
+    threshold: 0.5
+  - name: min_lift_over_base_rate
+    passed: true
+    value: 1.35
+    threshold: 1.2
+  gate_passed: false
+  consecutive_fails: 1
+retired_reason: null

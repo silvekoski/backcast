@@ -58,3 +58,6 @@ Reason: an honest status is worth more than a full column of "met". A judge can 
 
 ## D15. Walk mode becomes a third-person game
 At 08:20 the user asked to make the demo more like their own games `silvekoski/yard-simulation` and `silvekoski/nightshift`. Walk mode becomes a GTA-style third-person "field shift": you play the supplier's field engineer. The signal tickets, radio calls, rings and win card come from the real Backcast data. Assets: the Rocketbox technician (MIT), Poly Haven textures (CC0) and the spruce by randum (CC-BY-4.0). The van model of those games has no known license, so the game does not use it.
+
+## D16. Extended backtest after the freeze
+See docs/BACKTEST_EXTENDED.md. The submission headline stays the frozen run.

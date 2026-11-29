@@ -1,0 +1,136 @@
+id: pb-erc-project-names-instrument
+version: 1
+status: candidate
+origin: proposed
+name: ERC project at a matched buyer names an instrument
+fields:
+  cpv_prefixes:
+  - '38'
+  buyer_types:
+  - university
+  - research_institute
+countries: all
+trigger:
+  family: papers_grants
+  kinds:
+  - eu_project
+  sources:
+  - cordis
+  rules:
+    all:
+    - field: details.instruments_named
+      op: exists
+      value: null
+    - field: details.scheme
+      op: regex
+      value: ERC
+    - field: details.n_matched_participants
+      op: gte
+      value: 1
+    any: null
+link:
+  buyer_from: signal.buyer_id
+  unit_from: null
+  expected_purchase_from: signal.expected_purchase or details.instruments_named
+llm_steps: []
+window:
+  min_days: 270
+  max_days: 900
+  typical_days: 540
+score:
+  base: 0.25
+  add:
+  - when: details.participant_role == 'coordinator'
+    value: 0.15
+  - when: buyer.has_prior_tender_same_cpv == True
+    value: 0.1
+expected_cpv_prefixes:
+- '38'
+suppliers_served: []
+backtest:
+  run_id: fac-20261129-120114
+  train:
+    hits: 1
+    false_alarms: 1
+    pending: 7
+    precision: 0.5
+    median_lead_days: 509.0
+    share_over_365: 1.0
+    share_under_180: 0.0
+    buyers: 1
+    countries: 1
+    hits_missed_by_baselines: 1
+    cost_per_hit_usd: 0.180526
+  test:
+    hits: 1
+    false_alarms: 2
+    pending: 6
+    precision: 0.3333
+    median_lead_days: 778.0
+    share_over_365: 1.0
+    share_under_180: 0.0
+    buyers: 1
+    countries: 1
+    hits_missed_by_baselines: 0
+    cost_per_hit_usd: 0.183881
+  fold2_test:
+    hits: 1
+    false_alarms: 0
+    pending: 6
+    precision: 1.0
+    median_lead_days: 778.0
+    share_over_365: 1.0
+    share_under_180: 0.0
+    buyers: 1
+    countries: 1
+    hits_missed_by_baselines: 0
+    cost_per_hit_usd: 0.183881
+  gate:
+  - name: min_hits
+    passed: false
+    value: 1
+    threshold: 5
+  - name: min_buyers
+    passed: false
+    value: 1
+    threshold: 3
+  - name: min_precision
+    passed: true
+    value: 0.3333
+    threshold: 0.1
+  - name: min_median_lead_days
+    passed: true
+    value: 778.0
+    threshold: 180
+  - name: beats_baselines
+    passed: true
+    value:
+      hits_missed_by_baselines: 0
+      median_lead_advantage_days: 612.0
+    threshold:
+      min_beats_baseline_hits: 2
+      or_median_lead_advantage_days: 90
+      baseline_median_lead_days: 166.0
+  - name: stable_two_folds
+    passed: false
+    value:
+      fold1:
+        hits: 0
+        precision: 0.0
+      fold2:
+        hits: 1
+        precision: 1.0
+    threshold:
+      min_hits_each_fold: 1
+      min_precision_each_fold: 0.1
+  - name: max_cost_per_hit_usd
+    passed: true
+    value: 0.183881
+    threshold: 0.5
+  - name: min_lift_over_base_rate
+    passed: false
+    value: 0.89
+    threshold: 1.2
+  gate_passed: false
+  consecutive_fails: 4
+retired_reason: null

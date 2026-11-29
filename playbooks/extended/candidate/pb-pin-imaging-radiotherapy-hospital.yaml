@@ -1,0 +1,143 @@
+id: pb-pin-imaging-radiotherapy-hospital
+version: 1
+status: candidate
+origin: proposed
+name: Hospital prior information notice for MRI, CT, PET or linac
+fields:
+  cpv_prefixes:
+  - '331'
+  buyer_types:
+  - hospital
+  - region
+countries: all
+trigger:
+  family: contract_clock
+  kinds:
+  - prior_info_notice
+  sources:
+  - ted
+  - doffin
+  - hilma
+  - boamp
+  - placsp
+  - tenderned
+  - mercell
+  - simap
+  - etenders_ie
+  - udbud
+  - eu_supply
+  - ezak_cz
+  - uvo
+  - enarocanje
+  rules:
+    all:
+    - field: text
+      op: regex
+      value: magnetic resonance|MRI|computed tomography|CT scanner|PET/CT|PET-CT|positron|linear accelerator|radiotherapy
+    any: null
+link:
+  buyer_from: signal.buyer_id
+  unit_from: null
+  expected_purchase_from: signal.title
+llm_steps: []
+window:
+  min_days: 180
+  max_days: 720
+  typical_days: 400
+score:
+  base: 0.4
+  add:
+  - when: value_tier in ['1M-10M', '>10M']
+    value: 0.15
+  - when: buyer.has_prior_tender_same_cpv == True
+    value: 0.05
+expected_cpv_prefixes:
+- '331'
+suppliers_served: []
+backtest:
+  run_id: fac-20261129-120114
+  train:
+    hits: 0
+    false_alarms: 0
+    pending: 1
+    precision: null
+    median_lead_days: null
+    share_over_365: null
+    share_under_180: null
+    buyers: 0
+    countries: 0
+    hits_missed_by_baselines: 0
+    cost_per_hit_usd: null
+  test:
+    hits: 0
+    false_alarms: 0
+    pending: 3
+    precision: null
+    median_lead_days: null
+    share_over_365: null
+    share_under_180: null
+    buyers: 0
+    countries: 0
+    hits_missed_by_baselines: 0
+    cost_per_hit_usd: null
+  fold2_test:
+    hits: 0
+    false_alarms: 0
+    pending: 3
+    precision: null
+    median_lead_days: null
+    share_over_365: null
+    share_under_180: null
+    buyers: 0
+    countries: 0
+    hits_missed_by_baselines: 0
+    cost_per_hit_usd: null
+  gate:
+  - name: min_hits
+    passed: false
+    value: 0
+    threshold: 5
+  - name: min_buyers
+    passed: false
+    value: 0
+    threshold: 3
+  - name: min_precision
+    passed: false
+    value: null
+    threshold: 0.1
+  - name: min_median_lead_days
+    passed: false
+    value: null
+    threshold: 180
+  - name: beats_baselines
+    passed: false
+    value:
+      hits_missed_by_baselines: 0
+      median_lead_advantage_days: null
+    threshold:
+      min_beats_baseline_hits: 2
+      or_median_lead_advantage_days: 90
+      baseline_median_lead_days: 166.0
+  - name: stable_two_folds
+    passed: false
+    value:
+      fold1:
+        hits: 0
+        precision: null
+      fold2:
+        hits: 0
+        precision: null
+    threshold:
+      min_hits_each_fold: 1
+      min_precision_each_fold: 0.1
+  - name: max_cost_per_hit_usd
+    passed: false
+    value: null
+    threshold: 0.5
+  - name: min_lift_over_base_rate
+    passed: false
+    value: null
+    threshold: 1.2
+  gate_passed: false
+  consecutive_fails: 3
+retired_reason: null

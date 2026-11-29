@@ -1,0 +1,141 @@
+id: pb-m-direct-award-names-instrument
+version: 1
+status: candidate
+origin: mined
+name: Direct award or VEAT notice for an instrument or medical device is followed by a tender
+fields:
+  cpv_prefixes: []
+  buyer_types:
+  - university
+  - research_institute
+  - hospital
+countries: all
+trigger:
+  family: contract_clock
+  kinds:
+  - direct_award_notice
+  sources: []
+  rules:
+    all:
+    - all: null
+      any:
+      - field: text
+        op: keyword_list
+        value: instruments
+      - field: text
+        op: keyword_list
+        value: lab_equipment
+      - field: text
+        op: keyword_list
+        value: medical_devices
+    any: null
+link:
+  buyer_from: signal.buyer_id
+  unit_from: null
+  expected_purchase_from: signal.title
+llm_steps: []
+window:
+  min_days: 20
+  max_days: 120
+  typical_days: 52
+score:
+  base: 0.3
+  add:
+  - when: buyer.buyer_type == 'university'
+    value: 0.1
+  - when: buyer.has_prior_tender_same_cpv == True
+    value: 0.1
+  - when: value_tier in ['1M-10M', '>10M']
+    value: 0.1
+expected_cpv_prefixes:
+- '38'
+- '33'
+suppliers_served:
+- sup-medtech
+backtest:
+  run_id: fac-20261129-120114
+  train:
+    hits: 7
+    false_alarms: 7
+    pending: 3
+    precision: 0.5
+    median_lead_days: 54.0
+    share_over_365: 0.0
+    share_under_180: 1.0
+    buyers: 5
+    countries: 1
+    hits_missed_by_baselines: 3
+    cost_per_hit_usd: 0.0
+  test:
+    hits: 2
+    false_alarms: 4
+    pending: 21
+    precision: 0.3333
+    median_lead_days: 35.0
+    share_over_365: 0.0
+    share_under_180: 1.0
+    buyers: 1
+    countries: 1
+    hits_missed_by_baselines: 2
+    cost_per_hit_usd: 0.0
+  fold2_test:
+    hits: 0
+    false_alarms: 3
+    pending: 21
+    precision: 0.0
+    median_lead_days: null
+    share_over_365: null
+    share_under_180: null
+    buyers: 0
+    countries: 0
+    hits_missed_by_baselines: 0
+    cost_per_hit_usd: null
+  gate:
+  - name: min_hits
+    passed: false
+    value: 2
+    threshold: 5
+  - name: min_buyers
+    passed: false
+    value: 1
+    threshold: 3
+  - name: min_precision
+    passed: true
+    value: 0.3333
+    threshold: 0.1
+  - name: min_median_lead_days
+    passed: false
+    value: 35.0
+    threshold: 180
+  - name: beats_baselines
+    passed: true
+    value:
+      hits_missed_by_baselines: 2
+      median_lead_advantage_days: -131.0
+    threshold:
+      min_beats_baseline_hits: 2
+      or_median_lead_advantage_days: 90
+      baseline_median_lead_days: 166.0
+  - name: stable_two_folds
+    passed: false
+    value:
+      fold1:
+        hits: 2
+        precision: 0.4
+      fold2:
+        hits: 0
+        precision: 0.0
+    threshold:
+      min_hits_each_fold: 1
+      min_precision_each_fold: 0.1
+  - name: max_cost_per_hit_usd
+    passed: true
+    value: 0.0
+    threshold: 0.5
+  - name: min_lift_over_base_rate
+    passed: false
+    value: 0.64
+    threshold: 1.2
+  gate_passed: false
+  consecutive_fails: 1
+retired_reason: null

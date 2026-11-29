@@ -1,0 +1,133 @@
+id: pb-contract-end-hospital-imaging
+version: 1
+status: candidate
+origin: proposed
+name: Hospital imaging contract ends, so the scanner is tendered again early
+fields:
+  cpv_prefixes: []
+  buyer_types:
+  - hospital
+countries: all
+trigger:
+  family: contract_clock
+  kinds:
+  - contract_end
+  sources:
+  - ted
+  - usp_at
+  rules:
+    all:
+    - field: text
+      op: regex
+      value: magnetic resonance|mri|computed tomography|ultrasound|x-ray|mammograph|angiograph|tomograph
+    any: null
+link:
+  buyer_from: signal.buyer_id
+  unit_from: null
+  expected_purchase_from: '"MRI scanner, CT scanner, ultrasound system or x-ray imaging equipment"'
+llm_steps: []
+window:
+  min_days: -540
+  max_days: -120
+  typical_days: -300
+  anchor_from: details.contract_end
+score:
+  base: 0.3
+  add:
+  - when: details.single_bid == True
+    value: 0.1
+  - when: buyer.has_prior_tender_same_cpv == True
+    value: 0.1
+expected_cpv_prefixes:
+- '3311'
+- '3322'
+- '3311'
+suppliers_served:
+- sup-medtech
+backtest:
+  run_id: fac-20261129-120114
+  train:
+    hits: 3
+    false_alarms: 2
+    pending: 1
+    precision: 0.6
+    median_lead_days: 206.0
+    share_over_365: 0.0
+    share_under_180: 0.0
+    buyers: 3
+    countries: 1
+    hits_missed_by_baselines: 1
+    cost_per_hit_usd: 0.0
+  test:
+    hits: 3
+    false_alarms: 0
+    pending: 6
+    precision: 1.0
+    median_lead_days: 385.0
+    share_over_365: 0.667
+    share_under_180: 0.0
+    buyers: 3
+    countries: 1
+    hits_missed_by_baselines: 1
+    cost_per_hit_usd: 0.0
+  fold2_test:
+    hits: 0
+    false_alarms: 0
+    pending: 8
+    precision: null
+    median_lead_days: null
+    share_over_365: null
+    share_under_180: null
+    buyers: 0
+    countries: 0
+    hits_missed_by_baselines: 0
+    cost_per_hit_usd: null
+  gate:
+  - name: min_hits
+    passed: false
+    value: 2
+    threshold: 5
+  - name: min_buyers
+    passed: true
+    value: 3
+    threshold: 3
+  - name: min_precision
+    passed: true
+    value: 1.0
+    threshold: 0.1
+  - name: min_median_lead_days
+    passed: true
+    value: 385.0
+    threshold: 180
+  - name: beats_baselines
+    passed: true
+    value:
+      hits_missed_by_baselines: 1
+      median_lead_advantage_days: 219.0
+    threshold:
+      min_beats_baseline_hits: 2
+      or_median_lead_advantage_days: 90
+      baseline_median_lead_days: 166.0
+  - name: stable_two_folds
+    passed: false
+    value:
+      fold1:
+        hits: 3
+        precision: 1.0
+      fold2:
+        hits: 0
+        precision: null
+    threshold:
+      min_hits_each_fold: 1
+      min_precision_each_fold: 0.1
+  - name: max_cost_per_hit_usd
+    passed: true
+    value: 0.0
+    threshold: 0.5
+  - name: min_lift_over_base_rate
+    passed: true
+    value: 1.89
+    threshold: 1.2
+  gate_passed: false
+  consecutive_fails: 1
+retired_reason: null

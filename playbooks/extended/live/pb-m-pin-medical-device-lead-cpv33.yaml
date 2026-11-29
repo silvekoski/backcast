@@ -1,0 +1,131 @@
+id: pb-m-pin-medical-device-lead-cpv33
+version: 1
+status: live
+origin: mined
+name: Prior information notice names a medical device, tender follows 4 months or more later
+fields:
+  cpv_prefixes: []
+  buyer_types: []
+countries: all
+trigger:
+  family: contract_clock
+  kinds:
+  - prior_info_notice
+  sources: []
+  rules:
+    all:
+    - field: text
+      op: keyword_list
+      value: medical_devices
+    any: null
+link:
+  buyer_from: signal.buyer_id
+  unit_from: null
+  expected_purchase_from: '"medical imaging and device purchase: MRI scanner, CT scanner, mobile x-ray unit, ultrasound
+    system, patient monitor, endoscopy system, operating table"'
+llm_steps: []
+window:
+  min_days: 120
+  max_days: 900
+  typical_days: 300
+score:
+  base: 0.4
+  add:
+  - when: buyer.buyer_type == 'hospital'
+    value: 0.15
+  - when: buyer.buyer_type == 'region'
+    value: 0.1
+  - when: value_tier in ['1M-10M', '>10M']
+    value: 0.1
+expected_cpv_prefixes:
+- '331'
+- '339'
+suppliers_served:
+- sup-medtech
+backtest:
+  run_id: fac-20261129-120114
+  train:
+    hits: 7
+    false_alarms: 1
+    pending: 3
+    precision: 0.875
+    median_lead_days: 384.0
+    share_over_365: 0.571
+    share_under_180: 0.143
+    buyers: 7
+    countries: 2
+    hits_missed_by_baselines: 1
+    cost_per_hit_usd: 0.0
+  test:
+    hits: 7
+    false_alarms: 2
+    pending: 7
+    precision: 0.7778
+    median_lead_days: 398.0
+    share_over_365: 0.571
+    share_under_180: 0.286
+    buyers: 7
+    countries: 4
+    hits_missed_by_baselines: 1
+    cost_per_hit_usd: 0.0
+  fold2_test:
+    hits: 5
+    false_alarms: 0
+    pending: 10
+    precision: 1.0
+    median_lead_days: 518.0
+    share_over_365: 0.8
+    share_under_180: 0.2
+    buyers: 5
+    countries: 3
+    hits_missed_by_baselines: 1
+    cost_per_hit_usd: 0.0
+  gate:
+  - name: min_hits
+    passed: true
+    value: 7
+    threshold: 5
+  - name: min_buyers
+    passed: true
+    value: 7
+    threshold: 3
+  - name: min_precision
+    passed: true
+    value: 0.7778
+    threshold: 0.1
+  - name: min_median_lead_days
+    passed: true
+    value: 398.0
+    threshold: 180
+  - name: beats_baselines
+    passed: true
+    value:
+      hits_missed_by_baselines: 1
+      median_lead_advantage_days: 232.0
+    threshold:
+      min_beats_baseline_hits: 2
+      or_median_lead_advantage_days: 90
+      baseline_median_lead_days: 166.0
+  - name: stable_two_folds
+    passed: true
+    value:
+      fold1:
+        hits: 5
+        precision: 0.7143
+      fold2:
+        hits: 5
+        precision: 1.0
+    threshold:
+      min_hits_each_fold: 1
+      min_precision_each_fold: 0.1
+  - name: max_cost_per_hit_usd
+    passed: true
+    value: 0.0
+    threshold: 0.5
+  - name: min_lift_over_base_rate
+    passed: true
+    value: 1.28
+    threshold: 1.2
+  gate_passed: true
+  consecutive_fails: 0
+retired_reason: null

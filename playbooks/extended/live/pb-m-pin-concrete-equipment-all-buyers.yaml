@@ -1,0 +1,148 @@
+id: pb-m-pin-concrete-equipment-all-buyers
+version: 1
+status: live
+origin: mined
+name: Prior information notice names concrete equipment, tender follows (all buyers, all countries)
+fields:
+  cpv_prefixes: []
+  buyer_types: []
+countries: all
+trigger:
+  family: contract_clock
+  kinds:
+  - prior_info_notice
+  sources: []
+  rules:
+    all:
+    - all: null
+      any:
+      - field: text
+        op: keyword_list
+        value: medical_devices
+      - field: text
+        op: keyword_list
+        value: instruments
+      - field: text
+        op: keyword_list
+        value: lab_equipment
+    any: null
+link:
+  buyer_from: signal.buyer_id
+  unit_from: null
+  expected_purchase_from: signal.title
+llm_steps: []
+window:
+  min_days: 120
+  max_days: 730
+  typical_days: 240
+score:
+  base: 0.45
+  add:
+  - when: buyer.buyer_type == 'hospital'
+    value: 0.1
+  - when: buyer.buyer_type in ['university', 'research_institute']
+    value: 0.08
+  - when: buyer.has_prior_tender_same_cpv == True
+    value: 0.05
+  - when: value_tier in ['1M-10M', '>10M']
+    value: 0.05
+expected_cpv_prefixes:
+- '331'
+- '332'
+- '334'
+- '335'
+- '336'
+- '337'
+- '338'
+- '385'
+- '386'
+- '389'
+suppliers_served:
+- sup-medtech
+backtest:
+  run_id: fac-20261129-120114
+  train:
+    hits: 17
+    false_alarms: 1
+    pending: 5
+    precision: 0.9444
+    median_lead_days: 349.0
+    share_over_365: 0.412
+    share_under_180: 0.059
+    buyers: 8
+    countries: 2
+    hits_missed_by_baselines: 1
+    cost_per_hit_usd: 0.0
+  test:
+    hits: 9
+    false_alarms: 1
+    pending: 19
+    precision: 0.9
+    median_lead_days: 450.0
+    share_over_365: 0.667
+    share_under_180: 0.111
+    buyers: 6
+    countries: 3
+    hits_missed_by_baselines: 0
+    cost_per_hit_usd: 0.0
+  fold2_test:
+    hits: 7
+    false_alarms: 3
+    pending: 19
+    precision: 0.7
+    median_lead_days: 478.0
+    share_over_365: 0.714
+    share_under_180: 0.143
+    buyers: 5
+    countries: 3
+    hits_missed_by_baselines: 0
+    cost_per_hit_usd: 0.0
+  gate:
+  - name: min_hits
+    passed: true
+    value: 8
+    threshold: 5
+  - name: min_buyers
+    passed: true
+    value: 6
+    threshold: 3
+  - name: min_precision
+    passed: true
+    value: 0.9
+    threshold: 0.1
+  - name: min_median_lead_days
+    passed: true
+    value: 450.0
+    threshold: 180
+  - name: beats_baselines
+    passed: true
+    value:
+      hits_missed_by_baselines: 0
+      median_lead_advantage_days: 284.0
+    threshold:
+      min_beats_baseline_hits: 2
+      or_median_lead_advantage_days: 90
+      baseline_median_lead_days: 166.0
+  - name: stable_two_folds
+    passed: true
+    value:
+      fold1:
+        hits: 7
+        precision: 1.0
+      fold2:
+        hits: 7
+        precision: 0.7
+    threshold:
+      min_hits_each_fold: 1
+      min_precision_each_fold: 0.1
+  - name: max_cost_per_hit_usd
+    passed: true
+    value: 0.0
+    threshold: 0.5
+  - name: min_lift_over_base_rate
+    passed: true
+    value: 1.35
+    threshold: 1.2
+  gate_passed: true
+  consecutive_fails: 0
+retired_reason: null

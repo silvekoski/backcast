@@ -1,0 +1,137 @@
+id: pb-eu-project-research-infrastructure-instrument
+version: 1
+status: candidate
+origin: proposed
+name: Large EU research infrastructure project names instruments, so the host buys them
+fields:
+  cpv_prefixes: []
+  buyer_types:
+  - university
+  - research_institute
+countries: all
+trigger:
+  family: papers_grants
+  kinds:
+  - eu_project
+  sources:
+  - cordis
+  rules:
+    all:
+    - field: details.ec_max
+      op: gte
+      value: 2000000
+    - field: text
+      op: keyword_list
+      value: research_infrastructure
+    - field: details.instruments_named
+      op: exists
+      value: null
+    any: null
+link:
+  buyer_from: signal.buyer_id
+  unit_from: null
+  expected_purchase_from: '"research infrastructure instrument: electron microscope, mass spectrometer, NMR, sequencer,
+    spectrometer"'
+llm_steps: []
+window:
+  min_days: 270
+  max_days: 900
+  typical_days: 540
+score:
+  base: 0.3
+  add:
+  - when: details.participant_role == "coordinator"
+    value: 0.15
+  - when: details.n_matched_participants >= 1
+    value: 0.05
+expected_cpv_prefixes:
+- '38'
+suppliers_served:
+- sup-instruments
+backtest:
+  run_id: fac-20261129-120114
+  train:
+    hits: 11
+    false_alarms: 8
+    pending: 20
+    precision: 0.5789
+    median_lead_days: 718.0
+    share_over_365: 0.818
+    share_under_180: 0.0
+    buyers: 11
+    countries: 8
+    hits_missed_by_baselines: 10
+    cost_per_hit_usd: 0.016411
+  test:
+    hits: 3
+    false_alarms: 0
+    pending: 21
+    precision: 1.0
+    median_lead_days: 489.0
+    share_over_365: 1.0
+    share_under_180: 0.0
+    buyers: 3
+    countries: 3
+    hits_missed_by_baselines: 3
+    cost_per_hit_usd: 0.061294
+  fold2_test:
+    hits: 3
+    false_alarms: 0
+    pending: 21
+    precision: 1.0
+    median_lead_days: 555.0
+    share_over_365: 1.0
+    share_under_180: 0.0
+    buyers: 3
+    countries: 3
+    hits_missed_by_baselines: 3
+    cost_per_hit_usd: 0.061294
+  gate:
+  - name: min_hits
+    passed: false
+    value: 3
+    threshold: 5
+  - name: min_buyers
+    passed: true
+    value: 3
+    threshold: 3
+  - name: min_precision
+    passed: true
+    value: 1.0
+    threshold: 0.1
+  - name: min_median_lead_days
+    passed: true
+    value: 489.0
+    threshold: 180
+  - name: beats_baselines
+    passed: true
+    value:
+      hits_missed_by_baselines: 3
+      median_lead_advantage_days: 323.0
+    threshold:
+      min_beats_baseline_hits: 2
+      or_median_lead_advantage_days: 90
+      baseline_median_lead_days: 166.0
+  - name: stable_two_folds
+    passed: true
+    value:
+      fold1:
+        hits: 2
+        precision: 1.0
+      fold2:
+        hits: 3
+        precision: 1.0
+    threshold:
+      min_hits_each_fold: 1
+      min_precision_each_fold: 0.1
+  - name: max_cost_per_hit_usd
+    passed: true
+    value: 0.061294
+    threshold: 0.5
+  - name: min_lift_over_base_rate
+    passed: true
+    value: 1.25
+    threshold: 1.2
+  gate_passed: false
+  consecutive_fails: 1
+retired_reason: null

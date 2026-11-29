@@ -150,6 +150,8 @@ The 5 live playbooks on the test period (26 playbooks tested):
 
 Lift is precision divided by the base rate of the same buyers and class. LLM cost per hit: USD 0.0414 (top-level `cost_per_hit_usd` in `ui/public/data/backtest.json`: all signal extraction and factory spend divided by the 55 test hits). The smaller `overall.cost_per_hit_usd` (USD 0.0110) counts only the extraction cost of the signals that the 5 live playbooks read.
 
+Extended run after the freeze: the detective searched 650 tenders instead of 120 and the factory ran 3 more rounds (45 playbooks tested). It gives 8 live playbooks, 91 hits on 60 tenders at 56.5% precision and a median lead of 498 days per hit, but only 1 playbook survives the Bonferroni check. The submission keeps the frozen run above. Details: [docs/BACKTEST_EXTENDED.md](docs/BACKTEST_EXTENDED.md).
+
 ## Deep cases
 
 Each case is a YAML file in `cases/` with a URL, a date and an exact quote for every event. `uv run backcast case run <case>` checks each quote against the fetched source. `engine/tests/test_ws8_cases.py` holds the golden tests.

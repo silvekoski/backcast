@@ -1,0 +1,141 @@
+id: pb-grant-names-electron-microscopy
+version: 1
+status: candidate
+origin: proposed
+name: Grant or EU project centred on electron microscopy
+fields:
+  cpv_prefixes:
+  - '385'
+  buyer_types:
+  - university
+  - research_institute
+  - hospital
+countries: all
+trigger:
+  family: papers_grants
+  kinds:
+  - eu_project
+  - infrastructure_grant
+  - research_grant
+  sources:
+  - cordis
+  - research_fi
+  rules:
+    all:
+    - field: text
+      op: regex
+      value: cryo-?em|cryo-electron|electron microscop|transmission electron|scanning electron|fib-sem
+    - field: buyer.buyer_type
+      op: in
+      value:
+      - university
+      - research_institute
+      - hospital
+    any: null
+link:
+  buyer_from: signal.buyer_id
+  unit_from: null
+  expected_purchase_from: '"transmission electron microscope, cryo-electron microscope or scanning electron microscope"'
+llm_steps: []
+window:
+  min_days: 270
+  max_days: 900
+  typical_days: 540
+score:
+  base: 0.3
+  add:
+  - when: buyer.has_prior_tender_same_cpv == True
+    value: 0.1
+  - when: value_tier in ['1M-10M', '>10M']
+    value: 0.1
+expected_cpv_prefixes:
+- '385'
+suppliers_served:
+- sup-instruments
+backtest:
+  run_id: fac-20261129-120114
+  train:
+    hits: 2
+    false_alarms: 1
+    pending: 7
+    precision: 0.6667
+    median_lead_days: 492.5
+    share_over_365: 0.5
+    share_under_180: 0.0
+    buyers: 2
+    countries: 2
+    hits_missed_by_baselines: 1
+    cost_per_hit_usd: 0.209478
+  test:
+    hits: 3
+    false_alarms: 1
+    pending: 5
+    precision: 0.75
+    median_lead_days: 491.0
+    share_over_365: 0.667
+    share_under_180: 0.0
+    buyers: 3
+    countries: 3
+    hits_missed_by_baselines: 3
+    cost_per_hit_usd: 0.147622
+  fold2_test:
+    hits: 2
+    false_alarms: 2
+    pending: 5
+    precision: 0.5
+    median_lead_days: 482.0
+    share_over_365: 1.0
+    share_under_180: 0.0
+    buyers: 2
+    countries: 2
+    hits_missed_by_baselines: 2
+    cost_per_hit_usd: 0.221433
+  gate:
+  - name: min_hits
+    passed: false
+    value: 3
+    threshold: 5
+  - name: min_buyers
+    passed: true
+    value: 3
+    threshold: 3
+  - name: min_precision
+    passed: true
+    value: 0.75
+    threshold: 0.1
+  - name: min_median_lead_days
+    passed: true
+    value: 491.0
+    threshold: 180
+  - name: beats_baselines
+    passed: true
+    value:
+      hits_missed_by_baselines: 3
+      median_lead_advantage_days: 325.0
+    threshold:
+      min_beats_baseline_hits: 2
+      or_median_lead_advantage_days: 90
+      baseline_median_lead_days: 166.0
+  - name: stable_two_folds
+    passed: true
+    value:
+      fold1:
+        hits: 2
+        precision: 1.0
+      fold2:
+        hits: 2
+        precision: 0.5
+    threshold:
+      min_hits_each_fold: 1
+      min_precision_each_fold: 0.1
+  - name: max_cost_per_hit_usd
+    passed: true
+    value: 0.147622
+    threshold: 0.5
+  - name: min_lift_over_base_rate
+    passed: true
+    value: 2.03
+    threshold: 1.2
+  gate_passed: false
+  consecutive_fails: 2
+retired_reason: null

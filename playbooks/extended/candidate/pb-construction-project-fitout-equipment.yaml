@@ -1,0 +1,150 @@
+id: pb-construction-project-fitout-equipment
+version: 1
+status: candidate
+origin: mined
+name: New lab or hospital building project is followed by equipment tenders
+fields:
+  cpv_prefixes:
+  - '38'
+  - '33'
+  - '39'
+  buyer_types:
+  - hospital
+  - university
+  - research_institute
+countries: all
+trigger:
+  family: permits_construction
+  kinds:
+  - construction_project
+  sources: []
+  rules:
+    all: null
+    any:
+    - field: details.is_lab
+      op: eq
+      value: true
+    - all:
+      - field: buyer.buyer_type
+        op: in
+        value:
+        - hospital
+        - university
+        - research_institute
+      - field: details.is_new_build
+        op: eq
+        value: true
+      any: null
+link:
+  buyer_from: signal.buyer_id
+  unit_from: null
+  expected_purchase_from: '"biosafety cabinet, glove box, fume hood, lab furniture, lab bench, hospital beds, patient
+    monitor, operating table, imaging equipment for the new building fit-out"'
+llm_steps: []
+window:
+  min_days: 150
+  max_days: 760
+  typical_days: 390
+score:
+  base: 0.3
+  add:
+  - when: details.is_lab == True and details.is_new_build == True
+    value: 0.2
+  - when: buyer.buyer_type == 'hospital'
+    value: 0.1
+  - when: value_tier in ['1M-10M', '>10M']
+    value: 0.1
+expected_cpv_prefixes:
+- '38'
+- '33'
+- '39'
+suppliers_served:
+- sup-labfurniture
+- sup-medtech
+backtest:
+  run_id: fac-20261129-120114
+  train:
+    hits: 5
+    false_alarms: 15
+    pending: 41
+    precision: 0.25
+    median_lead_days: 365.0
+    share_over_365: 0.6
+    share_under_180: 0.0
+    buyers: 5
+    countries: 2
+    hits_missed_by_baselines: 3
+    cost_per_hit_usd: 0.0
+  test:
+    hits: 4
+    false_alarms: 13
+    pending: 72
+    precision: 0.2353
+    median_lead_days: 591.5
+    share_over_365: 0.75
+    share_under_180: 0.25
+    buyers: 4
+    countries: 3
+    hits_missed_by_baselines: 2
+    cost_per_hit_usd: 0.0
+  fold2_test:
+    hits: 3
+    false_alarms: 7
+    pending: 74
+    precision: 0.3
+    median_lead_days: 529.0
+    share_over_365: 0.667
+    share_under_180: 0.333
+    buyers: 3
+    countries: 3
+    hits_missed_by_baselines: 3
+    cost_per_hit_usd: 0.0
+  gate:
+  - name: min_hits
+    passed: false
+    value: 4
+    threshold: 5
+  - name: min_buyers
+    passed: true
+    value: 4
+    threshold: 3
+  - name: min_precision
+    passed: true
+    value: 0.2353
+    threshold: 0.1
+  - name: min_median_lead_days
+    passed: true
+    value: 591.5
+    threshold: 180
+  - name: beats_baselines
+    passed: true
+    value:
+      hits_missed_by_baselines: 2
+      median_lead_advantage_days: 425.5
+    threshold:
+      min_beats_baseline_hits: 2
+      or_median_lead_advantage_days: 90
+      baseline_median_lead_days: 166.0
+  - name: stable_two_folds
+    passed: true
+    value:
+      fold1:
+        hits: 2
+        precision: 0.1818
+      fold2:
+        hits: 3
+        precision: 0.3
+    threshold:
+      min_hits_each_fold: 1
+      min_precision_each_fold: 0.1
+  - name: max_cost_per_hit_usd
+    passed: true
+    value: 0.0
+    threshold: 0.5
+  - name: min_lift_over_base_rate
+    passed: false
+    value: 0.46
+    threshold: 1.2
+  gate_passed: false
+  consecutive_fails: 4
+retired_reason: null

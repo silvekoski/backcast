@@ -1,0 +1,145 @@
+id: pb-aging-heavy-instrument-repeated-use
+version: 1
+status: candidate
+origin: proposed
+name: Old heavy instrument still used often in papers
+fields:
+  cpv_prefixes:
+  - '38'
+  buyer_types:
+  - university
+  - hospital
+  - research_institute
+countries: all
+trigger:
+  family: papers_grants
+  kinds:
+  - instrument_aging
+  sources:
+  - openalex
+  rules:
+    all:
+    - field: details.instrument_class
+      op: in
+      value:
+      - mass_spectrometer
+      - sequencer
+      - nmr
+      - electron_microscope
+      - confocal_microscope
+      - flow_cytometer
+      - xray_diffractometer
+      - micro_ct
+    - field: details.age_at_signal_years
+      op: gte
+      value: 10
+    - field: details.n_mentions_at_signal
+      op: gte
+      value: 3
+    any: null
+link:
+  buyer_from: signal.buyer_id
+  unit_from: null
+  expected_purchase_from: details.instrument_class or signal.title
+llm_steps: []
+window:
+  min_days: 180
+  max_days: 540
+  typical_days: 300
+score:
+  base: 0.25
+  add:
+  - when: details.fleet_count != None and details.fleet_count >= 2
+    value: 0.1
+  - when: details.age_at_signal_years >= 14
+    value: 0.1
+expected_cpv_prefixes:
+- '38'
+suppliers_served: []
+backtest:
+  run_id: fac-20261129-120114
+  train:
+    hits: 0
+    false_alarms: 0
+    pending: 2
+    precision: null
+    median_lead_days: null
+    share_over_365: null
+    share_under_180: null
+    buyers: 0
+    countries: 0
+    hits_missed_by_baselines: 0
+    cost_per_hit_usd: null
+  test:
+    hits: 0
+    false_alarms: 0
+    pending: 2
+    precision: null
+    median_lead_days: null
+    share_over_365: null
+    share_under_180: null
+    buyers: 0
+    countries: 0
+    hits_missed_by_baselines: 0
+    cost_per_hit_usd: null
+  fold2_test:
+    hits: 0
+    false_alarms: 0
+    pending: 2
+    precision: null
+    median_lead_days: null
+    share_over_365: null
+    share_under_180: null
+    buyers: 0
+    countries: 0
+    hits_missed_by_baselines: 0
+    cost_per_hit_usd: null
+  gate:
+  - name: min_hits
+    passed: false
+    value: 0
+    threshold: 5
+  - name: min_buyers
+    passed: false
+    value: 0
+    threshold: 3
+  - name: min_precision
+    passed: false
+    value: null
+    threshold: 0.1
+  - name: min_median_lead_days
+    passed: false
+    value: null
+    threshold: 180
+  - name: beats_baselines
+    passed: false
+    value:
+      hits_missed_by_baselines: 0
+      median_lead_advantage_days: null
+    threshold:
+      min_beats_baseline_hits: 2
+      or_median_lead_advantage_days: 90
+      baseline_median_lead_days: 166.0
+  - name: stable_two_folds
+    passed: false
+    value:
+      fold1:
+        hits: 0
+        precision: null
+      fold2:
+        hits: 0
+        precision: null
+    threshold:
+      min_hits_each_fold: 1
+      min_precision_each_fold: 0.1
+  - name: max_cost_per_hit_usd
+    passed: false
+    value: null
+    threshold: 0.5
+  - name: min_lift_over_base_rate
+    passed: false
+    value: null
+    threshold: 1.2
+  gate_passed: false
+  consecutive_fails: 3
+retired_reason: null

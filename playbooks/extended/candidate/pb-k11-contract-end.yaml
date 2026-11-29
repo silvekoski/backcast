@@ -1,0 +1,128 @@
+id: pb-k11-contract-end
+version: 1
+status: candidate
+origin: human
+name: An awarded contract ends, so the buyer tenders again 3 to 12 months before the end
+fields:
+  cpv_prefixes: []
+  buyer_types: []
+countries: all
+trigger:
+  family: contract_clock
+  kinds:
+  - contract_end
+  sources: []
+  rules:
+    all:
+    - field: details.contract_end
+      op: exists
+      value: null
+    - field: details.duration
+      op: gte
+      value: 180
+    any: null
+link:
+  buyer_from: signal.buyer_id
+  unit_from: null
+  expected_purchase_from: signal.title
+llm_steps: []
+window:
+  min_days: -365
+  max_days: -91
+  typical_days: -180
+  anchor_from: details.contract_end
+score:
+  base: 0.5
+  add:
+  - when: details.single_bid == True
+    value: 0.1
+expected_cpv_prefixes: []
+suppliers_served:
+- sup-medtech
+backtest:
+  run_id: fac-20261129-120114
+  train:
+    hits: 27
+    false_alarms: 33
+    pending: 553
+    precision: 0.45
+    median_lead_days: 94.0
+    share_over_365: 0.333
+    share_under_180: 0.556
+    buyers: 21
+    countries: 9
+    hits_missed_by_baselines: 6
+    cost_per_hit_usd: 0.0
+  test:
+    hits: 88
+    false_alarms: 65
+    pending: 1148
+    precision: 0.5752
+    median_lead_days: 129.5
+    share_over_365: 0.114
+    share_under_180: 0.705
+    buyers: 65
+    countries: 17
+    hits_missed_by_baselines: 22
+    cost_per_hit_usd: 0.0
+  fold2_test:
+    hits: 69
+    false_alarms: 56
+    pending: 1161
+    precision: 0.552
+    median_lead_days: 157.0
+    share_over_365: 0.101
+    share_under_180: 0.594
+    buyers: 54
+    countries: 15
+    hits_missed_by_baselines: 14
+    cost_per_hit_usd: 0.0
+  gate:
+  - name: min_hits
+    passed: true
+    value: 82
+    threshold: 5
+  - name: min_buyers
+    passed: true
+    value: 65
+    threshold: 3
+  - name: min_precision
+    passed: true
+    value: 0.5752
+    threshold: 0.1
+  - name: min_median_lead_days
+    passed: false
+    value: 129.5
+    threshold: 180
+  - name: beats_baselines
+    passed: true
+    value:
+      hits_missed_by_baselines: 22
+      median_lead_advantage_days: -36.5
+    threshold:
+      min_beats_baseline_hits: 2
+      or_median_lead_advantage_days: 90
+      baseline_median_lead_days: 166.0
+  - name: stable_two_folds
+    passed: true
+    value:
+      fold1:
+        hits: 35
+        precision: 0.6731
+      fold2:
+        hits: 69
+        precision: 0.552
+    threshold:
+      min_hits_each_fold: 1
+      min_precision_each_fold: 0.1
+  - name: max_cost_per_hit_usd
+    passed: true
+    value: 0.0
+    threshold: 0.5
+  - name: min_lift_over_base_rate
+    passed: true
+    value: 1.88
+    threshold: 1.2
+  gate_passed: false
+  consecutive_fails: 4
+retired_reason: null
