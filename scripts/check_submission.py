@@ -22,6 +22,8 @@ UI_FILLED = {"cover", "social", "deck"}
 NUMBER_SOURCES = [
     "ui/public/data/backtest.json",
     "docs/BACKTEST.md",
+    "ui/public/data/backtest_extended.json",
+    "docs/BACKTEST_EXTENDED.md",
     "docs/sources/viran-brief.md",
     "ui/public/data/budget.json",
     "config.yaml",

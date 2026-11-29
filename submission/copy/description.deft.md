@@ -22,7 +22,8 @@ Results of the backtest. Test period 1 Jun 2026 to 26 Nov 2026, 37,303 test tend
 - 5 live playbooks out of 26 tested. The machine proposed 2 of them and mined 1 from real chains.
 - 55 hits on 42 distinct tenders, 28 false alarms and 156 pending. Precision is 66.3%.
 - Median lead time per tender of 504.5 days, against 152 days for B1 prior information notices and 166 days for B2 contract clock. Per hit, the median is 471 days, and 67.3% of hits came 365 days or more before the tender. B1 and B2 missed 27 of the 42 hit tenders.
-- LLM cost of USD 0.04 per hit. The LLM ledger shows USD 4.58 spent of the USD 30 budget.
+- LLM cost of USD 0.04 per hit. The frozen run used USD 4.58 of the USD 30 LLM budget.
+- An extended run after the freeze searched 650 tenders and tested 45 playbooks: 8 live, 91 hits on 60 tenders at 56.5% precision, with only 1 playbook left after the Bonferroni check (docs/BACKTEST_EXTENDED.md).
 
 Known limits:
 - The data covers about one year, so many predictions are still pending. Pending is never counted as a false alarm.
