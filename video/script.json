@@ -40,7 +40,7 @@
    "docs/sources/viran-brief.md",
    "cases/turku-microscope.yaml (8 May 2026 VEAT, 2016 EU tender, BergmanLabora AB, EUR 218,026)"
   ],
-  "hold": 38,
+  "hold": 30,
   "placeholders": []
  },
  {
@@ -176,9 +176,9 @@
  {
   "part": 4,
   "id": "s13",
-  "text": "In the test period, the live playbooks scored 55 hits on 42 tenders, at 66 percent precision. The median lead time is 471 days.",
+  "text": "In the test period, the live playbooks scored 55 hits on 42 tenders, at 66 percent precision. The median hit came 471 days before its tender.",
   "src": [
-   "ui/public/data/backtest.json (overall, baselines Backcast)",
+   "ui/public/data/backtest.json (overall: hits, precision, median_lead_days per hit; baselines Backcast tenders_covered)",
    "docs/BACKTEST.md (Headline)"
   ],
   "sfx": [
@@ -198,6 +198,7 @@
     "volume": 0.25
    }
   ],
+  "hold": 10,
   "placeholders": [
    "hits",
    "hit_tenders",
@@ -208,11 +209,12 @@
  {
   "part": 4,
   "id": "s14",
-  "text": "Prior information notices give a median of 152 days. The contract clock gives 166.",
+  "text": "Per tender, the median lead time is 504.5 days. Prior information notices give 152. The contract clock gives 166.",
   "src": [
-   "ui/public/data/backtest.json (baselines B1, B2)"
+   "ui/public/data/backtest.json (baselines Backcast, B1, B2: median_lead_days per tender)"
   ],
   "placeholders": [
+   "tender_median_days",
    "b1_median_days",
    "b2_median_days"
   ]
@@ -283,6 +285,7 @@
    "config.yaml (desk.cap_per_supplier_week)",
    "ui/public/data/cards.json"
   ],
+  "hold": 18,
   "placeholders": [
    "desk_cap"
   ]
@@ -290,21 +293,22 @@
  {
   "part": 6,
   "id": "s21",
-  "text": "The brief says who to contact, what the buyer paid before, what is installed, and what to say.",
+  "text": "The brief lists who to contact, past prices for this class, instruments seen in the buyer's papers, and questions to ask.",
   "src": [
    "ui/public/data/cards.json"
   ],
-  "hold": 42,
+  "hold": 20,
   "placeholders": []
  },
  {
   "part": 7,
   "id": "s22",
-  "text": "Viran's own Claude can run all of this, because Backcast is also an M-C-P server.",
+  "text": "Viran's own Claude can run the playbooks, explain every signal and read the briefs, because Backcast is also an M-C-P server.",
   "src": [
    "video/tapes/mcp.tape",
    "docs/INTEGRATION.md"
   ],
+  "hold": 8,
   "placeholders": []
  },
  {
@@ -367,7 +371,7 @@
   "part": 8,
   "id": "s26",
   "text": "Backcast. The demo, the code and the backtest report are on GitHub.",
-  "hold": 60,
+  "hold": 48,
   "enter": "logo",
   "enterVolume": 0.5,
   "src": [

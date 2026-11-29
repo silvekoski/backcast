@@ -101,7 +101,10 @@ music_file = music and music.get("file", "music.mp3")
 audio = {
     "cues": sorted(cues, key=lambda c: c["frame"]),
     "typing": {"sound": typing, "volume": auto.get("typingVolume", 0.18)} if typing and have(typing) else None,
-    "music": {"file": music_file, "volume": music.get("volume", 0.14)} if music and os.path.exists("public/" + music_file) else None,
+    # seconds: src/Video.tsx ends the fade before the bed ends, when the video runs longer than the bed.
+    "music": {"file": music_file, "volume": music.get("volume", 0.14), "seconds": float(subprocess.run(
+        ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", "public/" + music_file],
+        capture_output=True, text=True, check=True).stdout)} if music and os.path.exists("public/" + music_file) else None,
 }
 if typing and not have(typing): missing.add(typing)
 

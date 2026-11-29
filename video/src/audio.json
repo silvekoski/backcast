@@ -21,182 +21,182 @@
    "volume": 0.25
   },
   {
-   "frame": 457,
+   "frame": 451,
    "sound": "whoosh",
    "volume": 0.22
   },
   {
-   "frame": 785,
+   "frame": 771,
    "sound": "whoosh",
    "volume": 0.22
   },
   {
-   "frame": 990,
+   "frame": 976,
    "sound": "pop",
    "volume": 0.3
   },
   {
-   "frame": 1145,
+   "frame": 1125,
    "sound": "whoosh",
    "volume": 0.22
   },
   {
-   "frame": 1228,
+   "frame": 1208,
    "sound": "hit",
    "volume": 0.35
   },
   {
-   "frame": 1347,
+   "frame": 1321,
    "sound": "whoosh",
    "volume": 0.22
   },
   {
-   "frame": 1518,
+   "frame": 1486,
    "sound": "whoosh",
    "volume": 0.22
   },
   {
-   "frame": 1860,
+   "frame": 1828,
    "sound": "ping",
    "volume": 0.25
   },
   {
-   "frame": 1958,
+   "frame": 1920,
    "sound": "whoosh",
    "volume": 0.22
   },
   {
-   "frame": 2285,
+   "frame": 2241,
    "sound": "whoosh",
    "volume": 0.22
   },
   {
-   "frame": 2576,
+   "frame": 2526,
    "sound": "whoosh",
    "volume": 0.22
   },
   {
-   "frame": 2939,
+   "frame": 2883,
    "sound": "whoosh",
    "volume": 0.22
   },
   {
-   "frame": 3167,
+   "frame": 3105,
    "sound": "whoosh",
    "volume": 0.22
   },
   {
-   "frame": 3369,
+   "frame": 3301,
    "sound": "whoosh",
    "volume": 0.22
   },
   {
-   "frame": 3732,
+   "frame": 3658,
    "sound": "whoosh",
    "volume": 0.22
   },
   {
-   "frame": 3817,
+   "frame": 3746,
    "sound": "ping",
    "volume": 0.25
   },
   {
-   "frame": 3906,
+   "frame": 3837,
    "sound": "ping",
    "volume": 0.25
   },
   {
-   "frame": 4014,
+   "frame": 3938,
    "sound": "ping",
    "volume": 0.25
   },
   {
-   "frame": 4100,
+   "frame": 4044,
    "sound": "whoosh",
    "volume": 0.22
   },
   {
-   "frame": 4367,
+   "frame": 4413,
    "sound": "whoosh",
    "volume": 0.22
   },
   {
-   "frame": 4587,
+   "frame": 4633,
    "sound": "ping",
    "volume": 0.25
   },
   {
-   "frame": 4653,
+   "frame": 4693,
    "sound": "whoosh",
    "volume": 0.22
   },
   {
-   "frame": 4836,
+   "frame": 4870,
    "sound": "whoosh",
    "volume": 0.22
   },
   {
-   "frame": 5110,
+   "frame": 5138,
    "sound": "whoosh",
    "volume": 0.22
   },
   {
-   "frame": 5305,
+   "frame": 5327,
    "sound": "whoosh",
    "volume": 0.22
   },
   {
-   "frame": 5464,
+   "frame": 5480,
    "sound": "whoosh",
    "volume": 0.22
   },
   {
-   "frame": 5733,
+   "frame": 5749,
    "sound": "whoosh",
    "volume": 0.22
   },
   {
-   "frame": 5978,
+   "frame": 6032,
    "sound": "whoosh",
    "volume": 0.22
   },
   {
-   "frame": 6185,
+   "frame": 6310,
    "sound": "whoosh",
    "volume": 0.22
   },
   {
-   "frame": 6518,
+   "frame": 6643,
    "sound": "whoosh",
    "volume": 0.22
   },
   {
-   "frame": 6524,
+   "frame": 6649,
    "sound": "ping",
    "volume": 0.25
   },
   {
-   "frame": 6580,
+   "frame": 6705,
    "sound": "ping",
    "volume": 0.25
   },
   {
-   "frame": 6676,
+   "frame": 6801,
    "sound": "ping",
    "volume": 0.25
   },
   {
-   "frame": 6763,
+   "frame": 6882,
    "sound": "whoosh",
    "volume": 0.22
   },
   {
-   "frame": 6848,
+   "frame": 6967,
    "sound": "hit",
    "volume": 0.35
   },
   {
-   "frame": 6970,
+   "frame": 7083,
    "sound": "logo",
    "volume": 0.5
   }
@@ -207,6 +207,7 @@
  },
  "music": {
   "file": "music.mp3",
-  "volume": 0.12
+  "volume": 0.12,
+  "seconds": 238.837542
  }
 }

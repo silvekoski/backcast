@@ -15,7 +15,7 @@ export { C, DARK, DISPLAY, MONO, RADIUS, TEXT };
 export const AUDIO = audioJson as {
   cues: { frame: number; sound: string; volume: number }[];
   typing: { sound: string; volume: number } | null;
-  music: { file: string; volume: number } | null;
+  music: { file: string; volume: number; seconds?: number } | null;
 };
 export const FPS = config.fps;
 export const ease = Easing.bezier(0.16, 1, 0.3, 1);

@@ -20,378 +20,393 @@
   "text": "And 1 in 4 EU contracts gets a single bid."
  },
  {
-  "from": 463,
-  "to": 557,
+  "from": 457,
+  "to": 551,
   "text": "The buyer writes the specification months earlier,"
  },
  {
-  "from": 557,
-  "to": 640,
+  "from": 551,
+  "to": 634,
   "text": "often with the first supplier who talks to them."
  },
  {
-  "from": 640,
-  "to": 754,
+  "from": 634,
+  "to": 748,
   "text": "When the tender is public, the race is mostly over."
  },
  {
-  "from": 791,
-  "to": 913,
+  "from": 777,
+  "to": 899,
   "text": "Viran collects, matches and qualifies tenders."
  },
  {
-  "from": 913,
-  "to": 990,
+  "from": 899,
+  "to": 976,
   "text": "Backcast adds one step before them:"
  },
  {
-  "from": 990,
-  "to": 1031,
+  "from": 976,
+  "to": 1017,
   "text": "anticipate."
  },
  {
-  "from": 1031,
-  "to": 1135,
+  "from": 1017,
+  "to": 1121,
   "text": "It finds the purchase before the tender exists."
  },
  {
-  "from": 1151,
-  "to": 1224,
+  "from": 1131,
+  "to": 1204,
   "text": "We did not find one signal."
  },
  {
-  "from": 1224,
-  "to": 1336,
+  "from": 1204,
+  "to": 1316,
   "text": "We built a machine that finds and proves signals."
  },
  {
-  "from": 1353,
-  "to": 1430,
+  "from": 1327,
+  "to": 1404,
   "text": "Backcast runs from one command line,"
  },
  {
-  "from": 1430,
-  "to": 1507,
+  "from": 1404,
+  "to": 1481,
   "text": "and every step leaves a trace."
  },
  {
-  "from": 1524,
-  "to": 1622,
+  "from": 1492,
+  "to": 1590,
   "text": "The tender detective starts from a real tender:"
  },
  {
-  "from": 1622,
-  "to": 1706,
+  "from": 1590,
+  "to": 1674,
   "text": "16 biosafety cabinets for Noodi,"
  },
  {
-  "from": 1706,
-  "to": 1778,
+  "from": 1674,
+  "to": 1746,
   "text": "a new research building in Tampere."
  },
  {
-  "from": 1778,
-  "to": 1831,
+  "from": 1746,
+  "to": 1799,
   "text": "It searches back in time and"
  },
  {
-  "from": 1831,
-  "to": 1947,
+  "from": 1799,
+  "to": 1915,
   "text": "finds a signal 742 days earlier."
  },
  {
-  "from": 1964,
-  "to": 2072,
+  "from": 1926,
+  "to": 2034,
   "text": "The playbook factory turns these chains into rules."
  },
  {
-  "from": 2072,
-  "to": 2161,
+  "from": 2034,
+  "to": 2123,
   "text": "It also proposes new angles of its own."
  },
  {
-  "from": 2161,
-  "to": 2274,
+  "from": 2123,
+  "to": 2236,
   "text": "A dry run shows the cost before any model call."
  },
  {
-  "from": 2291,
-  "to": 2361,
+  "from": 2247,
+  "to": 2317,
   "text": "The backtest checks each rule on"
  },
  {
-  "from": 2361,
-  "to": 2440,
+  "from": 2317,
+  "to": 2396,
   "text": "six months of tenders it never saw."
  },
  {
-  "from": 2440,
-  "to": 2565,
+  "from": 2396,
+  "to": 2521,
   "text": "Of 26 playbooks, 5 passed the gate and went live."
  },
  {
-  "from": 2582,
-  "to": 2641,
+  "from": 2532,
+  "to": 2591,
   "text": "Here is the dated proof."
  },
  {
-  "from": 2641,
-  "to": 2708,
+  "from": 2591,
+  "to": 2658,
   "text": "Tampere University announced the building"
  },
  {
-  "from": 2708,
-  "to": 2782,
+  "from": 2658,
+  "to": 2732,
   "text": "on May seventh, twenty twenty-four."
  },
  {
-  "from": 2782,
-  "to": 2877,
+  "from": 2732,
+  "to": 2827,
   "text": "The biosafety cabinet tender came on May nineteenth,"
  },
  {
-  "from": 2877,
-  "to": 2928,
+  "from": 2827,
+  "to": 2878,
   "text": "twenty twenty-six."
  },
  {
-  "from": 2945,
-  "to": 3009,
+  "from": 2889,
+  "to": 2953,
   "text": "The time slider replays each"
  },
  {
-  "from": 3009,
-  "to": 3075,
+  "from": 2953,
+  "to": 3019,
   "text": "public signal on its real date,"
  },
  {
-  "from": 3075,
-  "to": 3157,
+  "from": 3019,
+  "to": 3101,
   "text": "with its link and the exact quote."
  },
  {
-  "from": 3173,
-  "to": 3274,
+  "from": 3111,
+  "to": 3212,
   "text": "Each rule is a playbook that a person can read."
  },
  {
-  "from": 3274,
-  "to": 3358,
+  "from": 3212,
+  "to": 3296,
   "text": "This one came from the machine itself."
  },
  {
-  "from": 3375,
-  "to": 3435,
+  "from": 3307,
+  "to": 3367,
   "text": "When papers show three or more"
  },
  {
-  "from": 3435,
-  "to": 3507,
+  "from": 3367,
+  "to": 3439,
   "text": "instruments of one class at a buyer,"
  },
  {
-  "from": 3507,
-  "to": 3557,
+  "from": 3439,
+  "to": 3489,
   "text": "seven years old or more,"
  },
  {
-  "from": 3557,
-  "to": 3721,
+  "from": 3489,
+  "to": 3653,
   "text": "expect a replacement tender in 180 to 720 days."
  },
  {
-  "from": 3738,
-  "to": 3777,
+  "from": 3664,
+  "to": 3704,
   "text": "In the test period,"
  },
  {
-  "from": 3777,
-  "to": 3899,
+  "from": 3704,
+  "to": 3830,
   "text": "the live playbooks scored 55 hits on 42 tenders,"
  },
  {
-  "from": 3899,
-  "to": 3972,
+  "from": 3830,
+  "to": 3902,
   "text": "at 66 percent precision."
  },
  {
-  "from": 3972,
-  "to": 4089,
-  "text": "The median lead time is 471 days."
+  "from": 3902,
+  "to": 4041,
+  "text": "The median hit came 471 days before its tender."
  },
  {
-  "from": 4106,
-  "to": 4250,
-  "text": "Prior information notices give a median of 152 days."
+  "from": 4050,
+  "to": 4208,
+  "text": "Per tender, the median lead time is 504.5 days."
  },
  {
-  "from": 4250,
-  "to": 4356,
+  "from": 4208,
+  "to": 4307,
+  "text": "Prior information notices give 152."
+ },
+ {
+  "from": 4307,
+  "to": 4408,
   "text": "The contract clock gives 166."
  },
  {
-  "from": 4373,
-  "to": 4469,
+  "from": 4419,
+  "to": 4515,
   "text": "The funnel shows each step and its cost."
  },
  {
-  "from": 4469,
-  "to": 4642,
+  "from": 4515,
+  "to": 4688,
   "text": "All model calls cost $4.58, about 4 cents per hit."
  },
  {
-  "from": 4659,
-  "to": 4735,
+  "from": 4699,
+  "to": 4775,
   "text": "A new building is a strong signal,"
  },
  {
-  "from": 4735,
-  "to": 4825,
+  "from": 4775,
+  "to": 4865,
   "text": "because every new room needs new equipment."
  },
  {
-  "from": 4842,
-  "to": 4904,
+  "from": 4876,
+  "to": 4938,
   "text": "Backcast reads the public floor"
  },
  {
-  "from": 4904,
-  "to": 4974,
+  "from": 4938,
+  "to": 5008,
   "text": "plan and builds a 3D model."
  },
  {
-  "from": 4974,
-  "to": 5024,
+  "from": 5008,
+  "to": 5058,
   "text": "Each room gets what similar"
  },
  {
-  "from": 5024,
-  "to": 5099,
+  "from": 5058,
+  "to": 5133,
   "text": "rooms needed in past tenders."
  },
  {
-  "from": 5116,
-  "to": 5181,
+  "from": 5144,
+  "to": 5209,
   "text": "Click a room to see its evidence:"
  },
  {
-  "from": 5181,
-  "to": 5294,
+  "from": 5209,
+  "to": 5322,
   "text": "the tender, the date and the quote from the source."
  },
  {
-  "from": 5311,
-  "to": 5357,
+  "from": 5333,
+  "to": 5379,
   "text": "Or walk through the building,"
  },
  {
-  "from": 5357,
-  "to": 5453,
+  "from": 5379,
+  "to": 5475,
   "text": "and see which rooms still wait for their equipment."
  },
  {
-  "from": 5470,
-  "to": 5501,
+  "from": 5486,
+  "to": 5517,
   "text": "For a supplier,"
  },
  {
-  "from": 5501,
-  "to": 5588,
+  "from": 5517,
+  "to": 5604,
   "text": "the signal desk makes a short weekly list:"
  },
  {
-  "from": 5588,
-  "to": 5640,
+  "from": 5604,
+  "to": 5656,
   "text": "at most 20 signals,"
  },
  {
-  "from": 5640,
-  "to": 5722,
+  "from": 5656,
+  "to": 5738,
   "text": "each matched to a real product line."
  },
  {
-  "from": 5739,
-  "to": 5801,
-  "text": "The brief says who to contact,"
+  "from": 5755,
+  "to": 5829,
+  "text": "The brief lists who to contact,"
  },
  {
-  "from": 5801,
-  "to": 5857,
-  "text": "what the buyer paid before,"
+  "from": 5829,
+  "to": 5887,
+  "text": "past prices for this class,"
  },
  {
-  "from": 5857,
-  "to": 5943,
-  "text": "what is installed, and what to say."
+  "from": 5887,
+  "to": 5957,
+  "text": "instruments seen in the buyer's papers,"
  },
  {
-  "from": 5984,
-  "to": 6070,
-  "text": "Viran's own Claude can run all of this,"
+  "from": 5957,
+  "to": 6019,
+  "text": "and questions to ask."
  },
  {
-  "from": 6070,
-  "to": 6174,
+  "from": 6038,
+  "to": 6122,
+  "text": "Viran's own Claude can run the playbooks,"
+ },
+ {
+  "from": 6122,
+  "to": 6208,
+  "text": "explain every signal and read the briefs,"
+ },
+ {
+  "from": 6208,
+  "to": 6310,
   "text": "because Backcast is also an MCP server."
  },
  {
-  "from": 6191,
-  "to": 6251,
+  "from": 6316,
+  "to": 6376,
   "text": "Claude lists the playbooks,"
  },
  {
-  "from": 6251,
-  "to": 6317,
+  "from": 6376,
+  "to": 6442,
   "text": "explains a signal with its sources,"
  },
  {
-  "from": 6317,
-  "to": 6366,
+  "from": 6442,
+  "to": 6491,
   "text": "and runs a playbook."
  },
  {
-  "from": 6366,
-  "to": 6439,
+  "from": 6491,
+  "to": 6564,
   "text": "Every tool call is on screen."
  },
  {
-  "from": 6524,
-  "to": 6580,
+  "from": 6649,
+  "to": 6705,
   "text": "5 live playbooks."
  },
  {
-  "from": 6580,
-  "to": 6631,
+  "from": 6705,
+  "to": 6756,
   "text": "55 hits."
  },
  {
-  "from": 6631,
-  "to": 6752,
+  "from": 6756,
+  "to": 6877,
   "text": "A median lead time of 471 days."
  },
  {
-  "from": 6769,
-  "to": 6844,
+  "from": 6888,
+  "to": 6963,
   "text": "We did not find one signal."
  },
  {
-  "from": 6844,
-  "to": 6959,
+  "from": 6963,
+  "to": 7078,
   "text": "We built a machine that finds and proves signals."
  },
  {
-  "from": 6976,
-  "to": 7017,
+  "from": 7089,
+  "to": 7130,
   "text": "Backcast."
  },
  {
-  "from": 7017,
-  "to": 7073,
+  "from": 7130,
+  "to": 7186,
   "text": "The demo, the code and the"
  },
  {
-  "from": 7073,
-  "to": 7147,
+  "from": 7186,
+  "to": 7260,
   "text": "backtest report are on GitHub."
  }
 ]

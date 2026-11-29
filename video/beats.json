@@ -82,6 +82,10 @@
    "path": "overall.median_lead_days",
    "say": "int"
   },
+  "tender_median_days": {
+   "file": "backtest",
+   "path": "baselines[baseline=Backcast].median_lead_days"
+  },
   "b1_median_days": {
    "file": "backtest",
    "path": "baselines[baseline=B1].median_lead_days",
@@ -149,7 +153,7 @@
     "docs/sources/viran-brief.md",
     "cases/turku-microscope.yaml (8 May 2026 VEAT, 2016 EU tender, BergmanLabora AB, EUR 218,026)"
    ],
-   "hold": 38
+   "hold": 30
   },
   {
    "part": 2,
@@ -269,10 +273,10 @@
   {
    "part": 4,
    "id": "s13",
-   "text": "In the test period, the live playbooks scored {{hits}} hits on {{hit_tenders}} tenders, at {{precision}} precision. The median lead time is {{median_lead_days}} days.",
-   "show": "Take R4-backtest: the KPI tiles.",
+   "text": "In the test period, the live playbooks scored {{hits}} hits on {{hit_tenders}} tenders, at {{precision}} precision. The median hit came {{median_lead_days}} days before its tender.",
+   "show": "Take R4-backtest: the KPI tiles. Marks on hits (42 distinct tenders), precision and the median lead time of the hit predictions. Callout on 471: median per hit.",
    "src": [
-    "ui/public/data/backtest.json (overall, baselines Backcast)",
+    "ui/public/data/backtest.json (overall: hits, precision, median_lead_days per hit; baselines Backcast tenders_covered)",
     "docs/BACKTEST.md (Headline)"
    ],
    "sfx": [
@@ -291,15 +295,16 @@
      "sound": "ping",
      "volume": 0.25
     }
-   ]
+   ],
+   "hold": 10
   },
   {
    "part": 4,
    "id": "s14",
-   "text": "Prior information notices give a median of {{b1_median_days}} days. The contract clock gives {{b2_median_days}}.",
-   "show": "Take R4-backtest: the baseline table B0, B1, B2 and the lead time chart with lines at 180 and 365 days.",
+   "text": "Per tender, the median lead time is {{tender_median_days}} days. Prior information notices give {{b1_median_days}}. The contract clock gives {{b2_median_days}}.",
+   "show": "Take R4-backtest: the baseline table (each row counts distinct tenders, Backcast 505 days, 504.5 rounded) and the lead time chart. Callouts, each on its word: Backcast 504.5 days, B1 152 days, B2 166 days, all median per tender.",
    "src": [
-    "ui/public/data/backtest.json (baselines B1, B2)"
+    "ui/public/data/backtest.json (baselines Backcast, B1, B2: median_lead_days per tender)"
    ]
   },
   {
@@ -365,27 +370,29 @@
    "src": [
     "config.yaml (desk.cap_per_supplier_week)",
     "ui/public/data/cards.json"
-   ]
+   ],
+   "hold": 18
   },
   {
    "part": 6,
    "id": "s21",
-   "text": "The brief says who to contact, what the buyer paid before, what is installed, and what to say.",
-   "show": "Take R2-signal: the signal detail, then the brief section by section: named contacts, price intel, installed base, talking points.",
+   "text": "The brief lists who to contact, past prices for this class, instruments seen in the buyer's papers, and questions to ask.",
+   "show": "Take R2-signal: the signal detail, then the brief section by section, each on its phrase: named contacts, price intel, installed base, then the questions (a mark on the Questions list).",
    "src": [
     "ui/public/data/cards.json"
    ],
-   "hold": 42
+   "hold": 20
   },
   {
    "part": 7,
    "id": "s22",
-   "text": "Viran's own Claude can run all of this, because Backcast is also an M-C-P server.",
+   "text": "Viran's own Claude can run the playbooks, explain every signal and read the briefs, because Backcast is also an M-C-P server.",
    "show": "Tape term-mcp: Claude Code starts with the backcast server.",
    "src": [
     "video/tapes/mcp.tape",
     "docs/INTEGRATION.md"
-   ]
+   ],
+   "hold": 8
   },
   {
    "part": 7,
@@ -443,7 +450,7 @@
    "part": 8,
    "id": "s26",
    "text": "Backcast. The demo, the code and the backtest report are on GitHub.",
-   "hold": 60,
+   "hold": 48,
    "enter": "logo",
    "enterVolume": 0.5,
    "show": "End card: the SVG logo, the demo, code, backtest report and video addresses.",

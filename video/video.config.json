@@ -5,7 +5,7 @@
   "width": 1920,
   "height": 1080,
   "voAt": 6,
-  "tail": 18,
+  "tail": 12,
   "wordsPerMinute": 135,
   "voice": {
     "provider": "elevenlabs",

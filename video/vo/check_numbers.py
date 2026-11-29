@@ -41,7 +41,12 @@ checks = {
     "55 hits on 42 tenders": bt["overall"]["hits"] == 55 and base["Backcast"]["tenders_covered"] == 42 and "hits on 42 tenders" in scenes and "55 hits on 42 tenders" in spoken,
     "66 percent": round(bt["overall"]["precision"] * 100) == 66 and "66 percent" in spoken,
     "471 days": bt["overall"]["median_lead_days"] == 471 and '"471"' in scenes and "471 days" in scenes and "471 days" in spoken,
-    "B1 152, B2 166": base["B1"]["median_lead_days"] == 152 and base["B2"]["median_lead_days"] == 166 and "152 days" in scenes and "166 days" in scenes,
+    "B1 152, B2 166": base["B1"]["median_lead_days"] == 152 and base["B2"]["median_lead_days"] == 166 and "152 days" in scenes and "166 days" in scenes
+        and "notices give 152" in spoken and "clock gives 166" in spoken,
+    # 471 is per hit (overall), 504.5 is per tender (baselines). The voice and the callout say 504.5, the UI table 505.
+    "per hit 471, per tender 504.5": base["Backcast"]["median_lead_days"] == 504.5 and "median hit came 471 days" in spoken
+        and "Per tender, the median lead time is 504.5 days" in spoken and '"504.5 days"' in scenes and "over 500" not in spoken
+        and "median per hit" in scenes and scenes.count("median per tender") == 3,
     "$4.58 total": round(bt["llm_cost_total_usd"], 2) == 4.58 and "$4.58" in spoken,
     "4 cents per hit": round(bt["cost_per_hit_usd"], 3) == 0.041 and "4 cents" in scenes and "$0.041" in scenes and "4 cents" in spoken,
     "cap 20": cfg["desk"]["cap_per_supplier_week"] == 20 and "20 a week" in scenes and "at most 20 signals" in spoken,

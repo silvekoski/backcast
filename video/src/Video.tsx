@@ -67,7 +67,9 @@ const Captions = () => {
 const Music = () => {
   const m = AUDIO.music;
   if (!m) return null;
-  return <Audio src={staticFile(m.file)} volume={(fr) => interpolate(fr, [0, 60, END - 200, END - 70], [0, m.volume, m.volume, 0], clamp) * (1 - (1 - DUCK) * speaking(fr))} />;
+  // The fade ends 70 frames before the video ends, or 10 frames before the bed ends when the video is longer.
+  const out = Math.min(END - 70, m.seconds ? Math.floor(m.seconds * FPS) - 10 : END);
+  return <Audio src={staticFile(m.file)} volume={(fr) => interpolate(fr, [0, 60, out - 130, out], [0, m.volume, m.volume, 0], clamp) * (1 - (1 - DUCK) * speaking(fr))} />;
 };
 
 export const Video = () => (

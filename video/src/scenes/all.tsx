@@ -216,6 +216,7 @@ export const S13: S = ({ dur }) => (
         <Mark at={cue("s13", "66", 0, 170)} x={504} y={380} w={444} h={182} />
         <Mark at={cue("s13", "471", 0, 280)} x={1440} y={380} w={444} h={182} />
       </Take>
+      <Callout at={cue("s13", "471", 0, 280)} x={1250} y={800} w={480} label="Backcast · median per hit" value="471 days" note="55 hit predictions · overall" />
     </Stage>
   </SceneFade>
 );
@@ -223,10 +224,14 @@ export const S13: S = ({ dur }) => (
 export const S14: S = ({ dur }) => (
   <SceneFade dur={dur}>
     <Stage glow={0.3}>
-      <Take src="R4-backtest.hold.mp4" dur={dur} enter={false} cuts={[{ at: 0, from: 2.0 }]} />
-      <Callout at={cue("s14", "152", 0, 60)} x={1250} y={500} w={480} label="B1 · prior information notices" value="152 days" note="median lead time" />
-      <Callout at={cue("s14", "166", 0, 180)} x={1250} y={650} w={480} label="B2 · contract clock" value="166 days" note="median lead time" />
-      <Callout at={cue("s14", "166", 0, 180) + 18} x={1250} y={800} w={480} label="Backcast · live playbooks" value="471 days" note="median lead time of the hits" />
+      {/* R4-backtest: the baseline table and the chart are in view from 8.0 s to 10.2 s (rec/takes.mjs). The take scrolls
+          there before "504.5" (the Breakdowns table, with other lead times, is in view only in the scroll) and nearly stops. */}
+      <Take src="R4-backtest.hold.mp4" dur={dur} enter={false} cuts={[{ at: 0, from: 2.0, rate: 6.2 / ((cue("s14", "504.5", 0, 95) - 4) / 30) },
+        { at: cue("s14", "504.5", 0, 95) - 4, from: 8.2, rate: 0.1 }]} />
+      {/* All three are per tender (the best lead of each tender). The UI table rounds Backcast's 504.5 to 505 days, the voice and callout say 504.5. */}
+      <Callout at={cue("s14", "504.5", 0, 95)} x={1250} y={500} w={480} label="Backcast · live playbooks" value="504.5 days" note="median per tender · 42 tenders" />
+      <Callout at={cue("s14", "152", 0, 198)} x={1250} y={650} w={480} label="B1 · prior information notices" value="152 days" note="median per tender" />
+      <Callout at={cue("s14", "166", 0, 289)} x={1250} y={800} w={480} label="B2 · contract clock" value="166 days" note="median per tender" />
     </Stage>
   </SceneFade>
 );
@@ -284,14 +289,17 @@ export const S20: S = ({ dur }) => (
   </SceneFade>
 );
 // R2-signal: the card click at 2.25 s, then one scroll per brief section (rec/takes.mjs marks): the named contacts at
-// 4.17 s, price intel 6.84 s, installed base 9.47 s, talking points 12.12 s. Each cut starts its scroll on its phrase.
+// 4.17 s, price intel 6.84 s, installed base 9.47 s, talking points 12.12 s (the Questions list sits under them). Each
+// cut starts its scroll on its phrase. The last scroll (0.8 s) ends on "questions", where the mark arrives.
 export const R2 = { contacts: 4.17, price: 6.84, installed: 9.47, talking: 12.12 };
 export const S21: S = ({ dur }) => (
   <SceneFade dur={dur}>
     <Stage glow={0.3}>
-      <Take src="R2-signal.hold.mp4" dur={dur} cuts={[{ at: 0, from: 1.6 }, { at: cue("s21", "contact", 0, 48) - 10, from: R2.contacts },
-        { at: cue("s21", "paid", 0, 88) - 12, from: R2.price }, { at: cue("s21", "what", 1, 124), from: R2.installed },
-        { at: cue("s21", "what", 2, 167), from: R2.talking }]} />
+      <Take src="R2-signal.hold.mp4" dur={dur} cuts={[{ at: 0, from: 1.6 }, { at: cue("s21", "contact", 0, 47) - 10, from: R2.contacts },
+        { at: cue("s21", "past", 0, 80) - 6, from: R2.price }, { at: cue("s21", "instruments", 0, 138) - 6, from: R2.installed },
+        { at: cue("s21", "questions", 0, 220) - 20, from: R2.talking }]}>
+        <Mark at={cue("s21", "questions", 0, 220)} x={44} y={684} w={600} h={362} />
+      </Take>
     </Stage>
   </SceneFade>
 );
@@ -302,9 +310,11 @@ export const S21: S = ({ dur }) => (
 // sources and the 742-day chain at 58.42 s, the third question from 96 s, the budget_status result and "Budget is fine"
 // at 101.6 s (its call line scrolls off under its long result in the same frame), run_playbook at 102.65 s, the answer
 // at 126 s. The cuts nearly stop on each call line (about 1.5 s each).
-export const MCP_TYPING: [string, number][] = [["s22", 0.25], ["s22", 1.9], ["s22", 3.6]];
+const S22_CALL = cue("s22", "server", 0, 254) + 6;
+const S22_RATE = (12.0 - 7.5) / ((S22_CALL - 90) / 30); // take 7.5 s to 12.0 s between frame 90 and the call line
+export const MCP_TYPING: [string, number][] = [["s22", 0.25], ["s22", 1.9], ["s22", 3 + (8.3 - 7.5) / S22_RATE]];
 export const MCP_CUTS = {
-  s22: [{ at: 0, from: 0, rate: 2.5 }, { at: 90, from: 7.5, rate: 1.4 }, { at: 186, from: 12.0, rate: 0.4 }],
+  s22: [{ at: 0, from: 0, rate: 2.5 }, { at: 90, from: 7.5, rate: S22_RATE }, { at: S22_CALL, from: 12.0, rate: 0.4 }],
   s23: [{ at: 0, from: 12.24, rate: 0.05 }, { at: 50, from: 15.5 }, { at: 66, from: 53.12, rate: 0.1 }, { at: 111, from: 58.42, rate: 0.12 },
     { at: 156, from: 98.0, rate: 2 }, { at: 192, from: 101.6 }, { at: 222, from: 102.65, rate: 0.25 }, { at: 282, from: 126 }],
 };
