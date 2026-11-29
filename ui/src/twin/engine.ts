@@ -254,12 +254,13 @@ export class TwinEngine {
 
     const group = new THREE.Group();
     group.userData.floor = f.floor;
-    const plane = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex }));
+    const plane = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, alphaTest: 0.5 }));
     plane.rotation.x = -Math.PI / 2;
     plane.position.y = 0.02;
     // The slab top stays 0.1 m under the plan plane, so the two never fight for depth from far away.
     const slab = new THREE.Mesh(new THREE.BoxGeometry(w, 0.5, h), new THREE.MeshStandardMaterial({ color: "#dcd8ef", roughness: 1 }));
     slab.position.y = -0.33;
+    slab.visible = false; // the plan sheet frame reads as a slab around the building: the outline floor replaces it
     group.add(slab, plane);
 
     // Walls: the walls layer at one cell per CELL pixels, alpha above the threshold is a wall.
@@ -432,7 +433,7 @@ export class TwinEngine {
       ctx.fillRect(o.at[0] * W - 1.6 * r, o.at[1] * H - 1.6 * r, 3.2 * r, 3.2 * r);
     }
     // The plan has about 5 px per metre, so at eye height the ink is a smear: walk mode draws it fainter.
-    ctx.globalAlpha = this.view === "walk" ? 0.35 : 0.78;
+    ctx.globalAlpha = this.view === "walk" ? 0.1 : 0.16; // the scan only as a faint trace: the raised walls carry the plan
     ctx.drawImage(fo.ink, 0, 0);
     ctx.globalAlpha = 1;
     for (const r of fo.rooms) {
@@ -467,12 +468,10 @@ export class TwinEngine {
       ctx.fillStyle = C.ink;
       ctx.fillText(r.label, cu * W, y);
     }
-    // In the game the campus ground shows outside the building outline (the floor material has an alpha test).
-    if (this.view === "walk") {
-      ctx.globalCompositeOperation = "destination-in";
-      ctx.drawImage(fo.mask, 0, 0, W, H);
-      ctx.globalCompositeOperation = "source-over";
-    }
+    // Only the building outline is floor: the hatching, dimension lines and sheet frame outside it go (alpha test).
+    ctx.globalCompositeOperation = "destination-in";
+    ctx.drawImage(fo.mask, 0, 0, W, H);
+    ctx.globalCompositeOperation = "source-over";
     fo.tex.needsUpdate = true;
   }
 

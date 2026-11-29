@@ -10,6 +10,10 @@ import { asset } from "@/lib";
 import { C, CELL, COARSE, STATE_COLOR, WALL_H, type FloorObj, type TwinEngine } from "./engine";
 import { centroid, RANK, roomAt } from "./model";
 
+// Floor to floor height in the game: the walls run up to the next floor (building.json elevations are 3.6 m apart).
+const STOREY = 3.6;
+const DOOR_H = 2.6;
+
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const HEIGHT = 1.8;
 const RADIUS = 0.3;
@@ -87,6 +91,9 @@ export class Game {
   private nav = new Map<FloorObj, Nav>();
   private rings: Ring[] = [];
   private lift: { x: number; z: number } | null = null;
+  /** The roof on the top floor walls, and whether the whole building shows (the player is outside). */
+  private roof: THREE.Mesh | null = null;
+  private showAll = false;
   private liftArmed = true;
   private concrete: THREE.Texture | undefined;
   private floorMats = new Map<FloorObj, { basic: THREE.Material; lit: THREE.MeshStandardMaterial; walls: THREE.Mesh | undefined; wallBasic: THREE.Material | undefined; wallLit: THREE.Material }>();
@@ -238,10 +245,12 @@ export class Game {
       const len = MARGIN + 8;
       const along = d.nx !== 0;
       plane(along ? len : 6, along ? 6 : len, new THREE.MeshStandardMaterial({ map: tex("concrete_floor_01_diff_1k.jpg", along ? len / 4 : 1.5, along ? 1.5 : len / 4), roughness: 0.9 }), -0.04, d.x + (d.nx * len) / 2, d.z + (d.nz * len) / 2);
-      // A canopy over the door, so the entrance reads from afar.
+      // A canopy over the door, so the entrance reads from afar, and a lintel that makes the wall gap a door opening.
       const canopy = new THREE.Mesh(new THREE.BoxGeometry(along ? 3 : 6.5, 0.25, along ? 6.5 : 3), new THREE.MeshStandardMaterial({ color: C.primary, roughness: 0.5 }));
-      canopy.position.set(d.x + d.nx * 1.2, WALL_H + 0.15, d.z + d.nz * 1.2);
-      this.root.add(canopy);
+      canopy.position.set(d.x + d.nx * 1.2, DOOR_H + 0.12, d.z + d.nz * 1.2);
+      const lintel = new THREE.Mesh(new THREE.BoxGeometry(along ? 1.2 : 4.6, STOREY - DOOR_H, along ? 4.6 : 1.2), new THREE.MeshStandardMaterial({ color: "#a7a2c4", roughness: 0.9 }));
+      lintel.position.set(d.x, (STOREY + DOOR_H) / 2, d.z);
+      this.root.add(canopy, lintel);
     }
     // Spruces on the lawn, outside the forecourt and off the walks (CC-BY-4.0 by randum, see CREDITS.md).
     loader.load(asset("game/spruce.glb"), (gltf) => {
@@ -575,13 +584,27 @@ export class Game {
       let m = this.floorMats.get(fo);
       if (!m) {
         const walls = fo.group.children.find((o) => o.userData.walls !== undefined) as THREE.Mesh | undefined;
-        m = { basic: plane.material as THREE.Material, lit: new THREE.MeshStandardMaterial({ map: fo.tex, roughness: 1, alphaTest: 0.5 }), walls, wallBasic: walls?.material as THREE.Material | undefined, wallLit: this.wallMaterial(fo) };
+        m = { basic: plane.material as THREE.Material, lit: new THREE.MeshStandardMaterial({ map: fo.tex, roughness: 1, alphaTest: 0.5 }), walls, wallBasic: walls?.material as THREE.Material | undefined, wallLit: this.wallMaterial(fo, fo === e.floors[0]) };
         this.floorMats.set(fo, m);
       }
       plane.material = m.lit;
-      if (m.walls) m.walls.material = m.wallLit;
+      if (m.walls) {
+        m.walls.material = m.wallLit;
+        m.walls.scale.y = STOREY / WALL_H;
+      }
       fo.slab.visible = false;
     }
+    if (!this.roof) {
+      const top = e.floors[e.floors.length - 1]!;
+      const mask = new THREE.CanvasTexture(top.mask);
+      mask.colorSpace = THREE.SRGBColorSpace;
+      this.roof = new THREE.Mesh(new THREE.PlaneGeometry(top.w, top.h), new THREE.MeshStandardMaterial({ color: "#8f8aa8", map: mask, alphaTest: 0.5, roughness: 1 }));
+      this.roof.rotation.x = -Math.PI / 2;
+      this.roof.position.y = STOREY + 0.01;
+      top.group.add(this.roof);
+    }
+    this.showAll = false;
+    this.roof.visible = false;
     e.camera.fov = 60;
     e.camera.near = 0.1;
     e.camera.far = 1500;
@@ -590,7 +613,7 @@ export class Game {
   }
 
   /** Walls in the game: concrete, a dark cap on top, and a window band on the faces that look out of the building outline. */
-  private wallMaterial(fo: FloorObj) {
+  private wallMaterial(fo: FloorObj, ground: boolean) {
     const concrete = (this.concrete ??= new THREE.TextureLoader().load(asset("game/concrete_floor_01_diff_1k.jpg")));
     concrete.wrapS = concrete.wrapT = THREE.RepeatWrapping;
     concrete.colorSpace = THREE.SRGBColorSpace;
@@ -604,11 +627,15 @@ export class Game {
     const out = positionWorld.xz.add(normalWorld.xz.mul(0.6)).div(vec2(fo.w, fo.h)).add(0.5); // the floor groups sit at x = z = 0 in the game
     const onPlan = step(0, out.x).mul(step(out.x, 1)).mul(step(0, out.y)).mul(step(out.y, 1));
     const facade = float(1).sub(texture(mask, out).a.mul(onPlan)).mul(float(1).sub(top));
-    const glass = step(0.36, h).mul(step(h, 0.76)).mul(step(0.1, fract(positionWorld.x.add(positionWorld.z).div(1.6)))).mul(facade);
+    // A window band per storey (sill at 0.9 m, head at 2.7 m of 3.6 m) with a mullion every 1.6 m.
+    const glass = step(0.25, h).mul(step(h, 0.75)).mul(step(0.08, fract(positionWorld.x.add(positionWorld.z).div(1.6)))).mul(facade);
     const m = new THREE.MeshStandardNodeMaterial({ roughness: 0.9 });
-    // Light concrete: the shipped walk texture only adds grain to a pale tone.
-    const wall = vec3(0.8, 0.79, 0.85).mul(triplanarTexture(texture(concrete), null, null, float(0.3), positionWorld, normalWorld).r.mul(0.5).add(0.75));
-    m.colorNode = mix(mix(wall, vec3(0.13, 0.17, 0.25), glass), vec3(0.24, 0.23, 0.32), max(top, step(0.94, h)));
+    // Concrete grain from the shipped walk texture: a mid tone on the facade, a pale tone inside.
+    const grain = triplanarTexture(texture(concrete), null, null, float(0.3), positionWorld, normalWorld).r.mul(0.5).add(0.75);
+    const wall = mix(vec3(0.93, 0.92, 0.97), vec3(0.66, 0.64, 0.75), facade).mul(grain);
+    // The plinth on the ground floor, a slab edge band on the upper floors.
+    const band = step(h, ground ? 0.12 : 0.05).mul(facade);
+    m.colorNode = mix(mix(mix(wall, vec3(0.13, 0.17, 0.25), glass), vec3(0.36, 0.35, 0.43), band), vec3(0.24, 0.23, 0.32), max(top, step(0.95, h)));
     return m;
   }
 
@@ -621,11 +648,22 @@ export class Game {
     for (const [fo, m] of this.floorMats) {
       fo.plane.material = m.basic;
       if (m.walls && m.wallBasic) m.walls.material = m.wallBasic;
-      fo.slab.visible = true;
+      if (m.walls) m.walls.scale.y = 1;
+
     }
+    if (this.roof) this.roof.visible = false;
+    this.showAll = false;
+    this.floorsShown();
     this.auto?.done();
     this.auto = null;
     this.setPrompt(null);
+  }
+
+  /** The engine rule: the floors up to the selected one. Outside the game shows the whole building with its roof. */
+  private floorsShown() {
+    const sel = this.e.floor;
+    for (const f of this.e.floors) f.group.visible = this.showAll || sel === "all" || f.f.floor <= sel;
+    if (this.roof) this.roof.visible = this.showAll;
   }
 
   reset() {
@@ -760,6 +798,11 @@ export class Game {
 
   step(dt: number, now: number, keys: Set<string>) {
     const fo = this.floor;
+    const out = fo === this.e.floors[0] && !this.isInside(fo, this.pos.x, this.pos.z);
+    if (out !== this.showAll) {
+      this.showAll = out;
+      this.floorsShown();
+    }
     // shortcut: a software renderer (under 10 fps for 5 frames) drops the trees, upgrade to instanced trees with a level of detail.
     this.slowFrames = dt > 0.1 ? this.slowFrames + 1 : 0;
     if (this.slowFrames > 5 && this.trees.visible) this.trees.visible = false;
@@ -931,7 +974,7 @@ export class Game {
     let dist = want;
     for (let s = 0.3; s <= want; s += 0.15) {
       const p = origin.clone().addScaledVector(dir, s);
-      if (p.y > fo.group.position.y + WALL_H + 0.1) continue;
+      if (p.y > fo.group.position.y + STOREY + 0.1) continue;
       if (this.isWall(fo, p.x, p.z)) {
         dist = Math.max(0.5, s - 0.3);
         break;
