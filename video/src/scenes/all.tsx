@@ -264,17 +264,18 @@ export const S18: S = ({ dur }) => {
   const at = cue("s18", "Click", 0, 8);
   return <SceneFade dur={dur}><Stage glow={0.3}><Take src="R10-twin-room.hold.mp4" bottom dur={dur} cuts={[{ at: 0, from: Math.max(0, R10_CLICK - 0.4 - at / 30) }, { at: at + 75, from: 9.2 }]} /></Stage></SceneFade>;
 };
-// The walk take locks the pointer at 1.1 s (the hint goes), then walks from 1.75 s. Lavender rooms on the minimap and
-// "Predicted" in the legend are the rooms that wait (engine.ts STATE_COLOR). Marks use the take pixels of the full
-// 1920x1200 frame: the crop's negative margin also moves the marks' box up.
+// The walk take is the Walk mode game, 16:9 (1920x1080), so it needs no crop. The technician walks to the entrance from
+// 2.6 s and is through the door at 4.6 s. He steps into the first ticket ring at 15.4 s, and E opens the evidence panel at
+// 15.9 s (frame 92 of the scene, on "wait"). The ticket card (top left) is the room that waits: its expected purchase, buyer,
+// room and window. Marks use the take pixels (1920 wide).
+export const R11_DOOR = 2.6, R11_RING = 14.9;
 export const S19: S = ({ dur }) => (
   <SceneFade dur={dur}>
     <Stage glow={0.3}>
-      <Take src="R11-twin-walk.hold.mp4" bottom dur={dur} cuts={[{ at: 0, from: 1.3 }]}>
-        <Mark at={cue("s19", "rooms", 0, 76)} x={46} y={374} w={294} h={468} />
-        <Mark at={cue("s19", "wait", 0, 92)} x={52} y={994} w={180} h={56} />
+      <Take src="R11-twin-walk.hold.mp4" dur={dur} cuts={[{ at: 0, from: R11_DOOR }, { at: 62, from: R11_RING }]}>
+        <Mark at={cue("s19", "rooms", 0, 76)} x={16} y={14} w={534} h={403} />
       </Take>
-      <Callout at={cue("s19", "wait", 0, 92)} x={1250} y={560} w={470} label="rooms that wait" value="Predicted" note="lavender on the minimap: no tender yet" />
+      <Callout at={cue("s19", "wait", 0, 92)} x={660} y={110} w={440} label="rooms that wait" value="Expected purchase" note="the ticket: items, buyer, room, window" />
     </Stage>
   </SceneFade>
 );

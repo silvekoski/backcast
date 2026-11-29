@@ -242,29 +242,32 @@ export const takes = {
       return { room, clicked, evidence };
     },
   },
-  // Twin 3, walk-through: a click locks the pointer (as a user does), so the "Click to look around" hint goes. The path
-  // stays out of the tender rings, so no room panel opens. The minimap and the legend show the rooms that wait. Scene s19.
+  // Twin 3, walk-through: the Walk mode game (docs/decisions/ws5-game.md). The technician starts outside, walks in through
+  // the entrance to the first ticket ring (game.walkTo moves by real time), presses E, and the evidence panel opens.
+  // A click first locks the pointer, as a user does, so the "Click the view" hint goes. The game fills the window and its
+  // HUD sits at the top and the bottom, so the take is 16:9 (1920x1080) and needs no crop. Scene s19.
   "R11-twin-walk": {
     url: "#/buildings?mode=walk",
+    viewport: { width: 1280, height: 720 },
     settle: 4000,
     async act(page) {
       await twinReady(page);
-      await page.evaluate(() => window.__twin.setMode("walk"));
-      await page.evaluate(() => window.__twin.look(3.14, -0.05));
-      await page.waitForTimeout(1000);
+      await page.waitForFunction(() => window.__twin.game.state().loaded === true, null, { timeout: 30000 });
       const box = await page.locator("canvas").first().boundingBox();
       await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
       await hideCursor(page); // it would stay in the middle of the view while the pointer is locked
-      await page.waitForTimeout(600);
       const m = t0();
-      await page.evaluate(() => window.__twin.walk(["KeyW"], 2600));
-      for (let i = 0; i < 12; i++) {
-        await page.evaluate(() => window.__twin.look(0.05, 0));
-        await page.waitForTimeout(40);
-      }
-      await page.evaluate(() => window.__twin.walk(["KeyW"], 2400));
-      await page.waitForTimeout(1500);
-      return { walked: m() };
+      await page.waitForTimeout(800);
+      const room = await page.evaluate(() => window.__twin.game.state().tickets[0].room);
+      const go = m();
+      await page.evaluate((r) => window.__twin.game.walkTo(r, 14), room);
+      const arrived = m();
+      // E opens the ring at once (the prompt says so). Standing still takes 0.8 s more, and s19 is only 5.1 s long.
+      await page.keyboard.press("KeyE");
+      await page.locator('[role="dialog"]').first().waitFor({ timeout: 5000 });
+      const evidence = m();
+      await page.waitForTimeout(3500);
+      return { room, go, arrived, evidence };
     },
   },
 };

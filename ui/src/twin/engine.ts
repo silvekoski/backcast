@@ -5,7 +5,8 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import type { TwinBuilding, TwinFloor, TwinItem, TwinRoom } from "@/types/backcast";
 import { apply, invert, solve, type Point } from "./homography";
 import { applyState, buildItem, makeMaterials, type ItemMesh, type Materials } from "./items";
-import { bounds, centroid, itemState, placeItems, RANK, roomAt, roomState, wallBoxes, type ItemState } from "./model";
+import { Game } from "./game";
+import { bounds, centroid, cutDoors, insideMask, itemState, placeItems, RANK, roomAt, roomState, wallBoxes, type ItemState } from "./model";
 
 export type View = "top" | "orbit" | "walk";
 export type FloorSel = number | "all";
@@ -15,9 +16,8 @@ export const C = { ink: "#1c1a33", paper: "#fdfcff", bg: "#eeecf8", primary: "#4
 
 // shortcut: plans without a scale get 0.2 m per pixel (a 7.2 m column grid is about 36 px in the Noodi plans), use meters_per_unit when the export has it.
 const DEFAULT_MPP = 0.2;
-const CELL = 2; // walls layer pixels per wall cell
-const WALL_H = 3.0;
-const EYE = 1.65;
+export const CELL = 2; // walls layer pixels per wall cell
+export const WALL_H = 3.0;
 const ITEM_SCALE = { overview: 4, walk: 1.25 };
 const TOP_PHI = 0;
 const ORBIT_PHI = 0.95;
@@ -28,6 +28,8 @@ export interface EngineHooks {
   lock(locked: boolean): void;
   /** The WebGPU device was lost: the caller rebuilds the engine on WebGL 2. */
   lost(): void;
+  /** The game moved the player to another floor (lift). */
+  floor?(floor: number): void;
 }
 
 // three r181 leaves some popErrorScope promises without a catch. They reject after a device loss, which the WebGL 2 rebuild handles.
@@ -35,9 +37,17 @@ window.addEventListener("unhandledrejection", (e) => {
   if (String((e.reason as Error | undefined)?.message ?? e.reason).includes("popErrorScope")) e.preventDefault();
 });
 
-interface FloorObj {
+export interface FloorObj {
   f: TwinFloor;
   group: THREE.Group;
+  plane: THREE.Mesh;
+  slab: THREE.Mesh;
+  /** 1 for the cells inside the building outline. */
+  inside: Uint8Array;
+  /** The inside cells as a white canvas (minimap, game floor mask). */
+  mask: HTMLCanvasElement;
+  /** Entrances cut into the ground floor walls (local meters, outward normal). */
+  doors: { x: number; z: number; nx: number; nz: number }[];
   w: number;
   h: number;
   mpp: number;
@@ -53,7 +63,7 @@ interface FloorObj {
   toScreenInv: ReturnType<typeof invert>;
 }
 
-interface ItemObj {
+export interface ItemObj {
   item: TwinItem;
   room: TwinRoom;
   floor: FloorObj;
@@ -78,6 +88,11 @@ const loadImage = (url: string) =>
     img.onerror = () => rej(new Error(`Image did not load: ${url}`));
     img.src = url;
   });
+
+const area = (poly: number[][]) => {
+  const b = bounds(poly);
+  return (b.x1 - b.x0) * (b.y1 - b.y0);
+};
 
 const canvasOf = (w: number, h: number) => {
   const c = document.createElement("canvas");
@@ -117,13 +132,16 @@ export class TwinEngine {
   readonly ready: Promise<void>;
   backend = "WebGL 2";
   private renderer!: THREE.WebGPURenderer;
-  private scene = new THREE.Scene();
-  private camera = new THREE.PerspectiveCamera(35, 1, 1, 6000);
+  readonly scene = new THREE.Scene();
+  readonly camera = new THREE.PerspectiveCamera(35, 1, 1, 6000);
   private controls!: OrbitControls;
   private mats: Materials;
-  private floors: FloorObj[] = [];
-  private items: ItemObj[] = [];
-  private rings = new Map<string, THREE.Mesh>();
+  floors: FloorObj[] = [];
+  items: ItemObj[] = [];
+  lights: THREE.Light[] = [];
+  game: Game | null = null;
+  /** The ticket that the minimap points to. */
+  gameTarget: { id: string } | null = null;
   private roomStates = new Map<string, ItemState>();
   private day = "0000-00-00";
   private floorSel: FloorSel = 1;
@@ -135,7 +153,6 @@ export class TwinEngine {
   private down: { x: number; y: number; t: number } | null = null;
   private tween: { from: Pose; to: Pose; t0: number; ms: number; done: () => void } | null = null;
   private keys = new Set<string>();
-  private walk = { x: 0, z: 0, yaw: 0, pitch: 0, floor: null as FloorObj | null, ring: null as string | null };
   private disposed = false;
   private last = performance.now();
   private size = { w: 1, h: 1 };
@@ -155,10 +172,10 @@ export class TwinEngine {
   constructor(
     private host: HTMLElement,
     private labels: HTMLElement,
-    private building: TwinBuilding,
+    readonly building: TwinBuilding,
     private data: TwinItem[],
     private url: (file: string) => string,
-    private hooks: EngineHooks,
+    readonly hooks: EngineHooks,
     opts: { webgl?: boolean; floor?: FloorSel; day?: string } = {},
   ) {
     if (opts.floor !== undefined) this.floorSel = opts.floor;
@@ -192,6 +209,7 @@ export class TwinEngine {
     const sun = new THREE.DirectionalLight("#ffffff", 1.6);
     sun.position.set(1, 1.6, -1); // top right of the plan, as the baked shadows
     this.scene.add(hemi, sun);
+    this.lights = [hemi, sun];
 
     await document.fonts?.load(`600 32px "Inter Variable"`).catch(() => undefined);
     await Promise.all(this.building.floors.map((f) => this.addFloor(f)));
@@ -247,8 +265,38 @@ export class TwinEngine {
     const small = canvasOf(gw, gh).getContext("2d", { willReadFrequently: true })!;
     small.drawImage(walls, 0, 0, gw, gh);
     const px = small.getImageData(0, 0, gw, gh).data;
-    const { grid, boxes } = wallBoxes((i) => px[i * 4 + 3]!, gw, gh);
+    const alpha = new Uint8Array(gw * gh);
+    for (let i = 0; i < gw * gh; i++) alpha[i] = px[i * 4 + 3]!;
+    const inside = insideMask((i) => alpha[i]!, gw, gh);
+    // Close the outer wall: an inside cell next to an outside cell is a wall, so the building reads as one block from outside.
+    for (let i = 0; i < gw * gh; i++) {
+      const x = i % gw;
+      if (inside[i] && (x === 0 || x === gw - 1 || i < gw || i >= gw * (gh - 1) || !inside[i - 1] || !inside[i + 1] || !inside[i - gw] || !inside[i + gw])) alpha[i] = 255;
+    }
     const cm = CELL * mpp;
+    // The ground floor gets four entrances (2 m either side of the line, 4 m deep) on the lines through its largest room.
+    let doors: FloorObj["doors"] = [];
+    if (f.floor === Math.min(...this.building.floors.map((x) => x.floor))) {
+      const big = this.building.rooms.filter((r) => r.floor === f.floor).sort((a, b) => area(b.polygon) - area(a.polygon))[0];
+      const [cu, cv] = big ? centroid(big.polygon) : [0.5, 0.5];
+      const gx = Math.round(cu * gw);
+      const gy = Math.round(cv * gh);
+      const cells = cutDoors(alpha, inside, gw, gh, [
+        { axis: "row", at: gy, from: -1 },
+        { axis: "row", at: gy, from: 1 },
+        { axis: "col", at: gx, from: 1 },
+        { axis: "col", at: gx, from: -1 },
+      ], Math.round(2 / cm), Math.round(4 / cm));
+      doors = cells.map((d) => ({ x: (d.cx + 0.5) * cm - w / 2, z: (d.cy + 0.5) * cm - h / 2, nx: d.nx, nz: d.ny }));
+    }
+    const { grid, boxes } = wallBoxes((i) => alpha[i]!, gw, gh);
+    const mask = canvasOf(gw, gh);
+    const mctx = mask.getContext("2d")!;
+    const mimg = mctx.createImageData(gw, gh);
+    for (let i = 0; i < gw * gh; i++) {
+      mimg.data.set([253, 252, 255, inside[i] ? 255 : 0], i * 4);
+    }
+    mctx.putImageData(mimg, 0, 0);
     const wallMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color: "#b8b3d6", roughness: 0.9 }), Math.max(1, boxes.length));
     const m = new THREE.Matrix4();
     const q = new THREE.Quaternion();
@@ -264,6 +312,11 @@ export class TwinEngine {
     this.floors.push({
       f,
       group,
+      plane,
+      slab,
+      inside,
+      mask,
+      doors,
       w,
       h,
       mpp,
@@ -325,14 +378,6 @@ export class TwinEngine {
         fo.group.add(mesh.group, halo);
         this.items.push({ item, room, floor: fo, at, mesh, halo, label: null, labelSize: null });
       });
-      // A ring on the floor at each room: it shows in walk mode once the room has a published tender.
-      const c = this.planToLocal(fo, centroid(room.polygon));
-      const ring = new THREE.Mesh(new THREE.RingGeometry(2.1, 2.6, 48), new THREE.MeshBasicMaterial({ color: C.primary, transparent: true, opacity: 0.8, depthWrite: false }));
-      ring.rotation.x = -Math.PI / 2;
-      ring.position.set(c.x, 0.07, c.z);
-      ring.visible = false;
-      fo.group.add(ring);
-      this.rings.set(room.room_id, ring);
     }
     this.scaleItems();
   }
@@ -419,6 +464,12 @@ export class TwinEngine {
       ctx.fillStyle = C.ink;
       ctx.fillText(r.label, cu * W, y);
     }
+    // In the game the campus ground shows outside the building outline (the floor material has an alpha test).
+    if (this.view === "walk") {
+      ctx.globalCompositeOperation = "destination-in";
+      ctx.drawImage(fo.mask, 0, 0, W, H);
+      ctx.globalCompositeOperation = "source-over";
+    }
     fo.tex.needsUpdate = true;
   }
 
@@ -451,7 +502,6 @@ export class TwinEngine {
       }
     }
     for (const fo of dirty) this.paint(fo);
-    this.syncRings();
   }
 
   roomStateOf(roomId: string): ItemState {
@@ -472,10 +522,6 @@ export class TwinEngine {
       o.label.remove();
       o.label = null;
     }
-  }
-
-  private syncRings() {
-    for (const [id, ring] of this.rings) ring.visible = this.view === "walk" && RANK[this.roomStates.get(id) ?? "hidden"] >= RANK.tender;
   }
 
   setSelected(roomId: string | null) {
@@ -529,10 +575,9 @@ export class TwinEngine {
       fo.group.position.y = sel === "all" ? i * span * 0.16 : fo.f.elevation_m;
     });
     if (animate && changed && this.view !== "walk") this.home(true);
-    // In walk mode a floor change moves the walker to the same plan spot on the new floor.
+    // In walk mode a floor change moves the player to the same spot on the new floor.
     const to = this.floors.find((f) => f.f.floor === sel);
-    const from = this.walk.floor;
-    if (this.view === "walk" && to && from && to !== from) this.placeWalker(to, this.localToPlan(from, this.walk.x, this.walk.z));
+    if (this.view === "walk" && to && this.game && to !== this.game.floor) this.game.toFloor(to);
   }
 
   get floor() {
@@ -675,7 +720,6 @@ export class TwinEngine {
         this.go({ ...p, phi: this.phiFor(view), theta: view === "top" ? 0 : p.theta === 0 ? -0.55 : p.theta, radius: p.radius }, true);
       }
     }
-    this.syncRings();
     this.applyControlMode();
     this.fit();
   }
@@ -691,7 +735,7 @@ export class TwinEngine {
     if (!room || !fo) return Promise.resolve();
     if (this.floorSel !== "all" && this.floorSel !== room.floor) this.setFloor(room.floor, false);
     if (this.view === "walk") {
-      this.placeWalker(fo, centroid(room.polygon));
+      this.game?.teleport(room);
       return Promise.resolve();
     }
     const b = bounds(room.polygon);
@@ -712,160 +756,46 @@ export class TwinEngine {
     return this.go(this.fitPose(0.9, -0.62, { top: 20, bottom: 44, side: 20 }), true, 1200);
   }
 
-  // ---------- walk ----------
+  // ---------- walk (the field shift game, game.ts) ----------
 
   private enterWalk() {
     this.controls.enabled = false;
-    const fo = this.floors.find((f) => f.f.floor === (this.floorSel === "all" ? this.floors[0]!.f.floor : this.floorSel)) ?? this.floors[0]!;
-    if (this.floorSel === "all") this.setFloor(fo.f.floor, false);
-    this.camera.fov = 70;
-    this.camera.near = 0.05;
-    this.camera.updateProjectionMatrix();
-    const best = [...fo.rooms].sort((a, b) => RANK[this.roomStateOf(b.room_id)] - RANK[this.roomStateOf(a.room_id)])[0];
-    const c = best ? centroid(best.polygon) : ([0.5, 0.5] as Point);
-    this.placeWalker(fo, [c[0], c[1] + 0.03]);
+    const first = !this.game;
+    this.game ??= new Game(this);
+    const fo = this.floors.find((f) => f.f.floor === this.floorSel) ?? this.floors[0]!;
+    this.game.enter();
+    if (first) this.game.reset();
+    else this.game.toFloor(fo);
     this.scaleItems();
-    this.paint(fo);
+    this.paintAll();
     this.hooks.hover(null, 0, 0);
   }
 
   private exitWalk() {
     if (document.pointerLockElement === this.renderer.domElement) document.exitPointerLock();
+    this.game?.leave();
     this.camera.fov = 35;
     this.camera.near = 1;
+    this.camera.far = 6000;
     this.fit(); // the overview projection, with the panel offset
     this.scaleItems();
     this.paintAll();
-    const fo = this.walk.floor;
-    if (fo) {
+    const g = this.game;
+    if (g) {
       const p = this.pose();
-      this.setPose({ ...p, target: new THREE.Vector3(this.walk.x, fo.group.position.y, this.walk.z), radius: 120, phi: this.phiFor(this.lastOverview) });
+      this.setPose({ ...p, target: new THREE.Vector3(g.pos.x, g.floor.group.position.y, g.pos.z), radius: 120, phi: this.phiFor(this.lastOverview) });
     }
   }
 
-  private blocked(fo: FloorObj, x: number, z: number) {
-    const cm = CELL * fo.mpp;
-    const r = 0.3;
-    for (const [dx, dz] of [[-r, -r], [r, -r], [r, r], [-r, r]] as const) {
-      const gx = Math.floor((x + dx + fo.w / 2) / cm);
-      const gy = Math.floor((z + dz + fo.h / 2) / cm);
-      if (gx < 0 || gy < 0 || gx >= fo.gw || gy >= fo.gh) return true;
-      if (fo.grid[gy * fo.gw + gx]) return true;
-    }
-    return false;
-  }
-
-  private placeWalker(fo: FloorObj, at: Point) {
-    let { x, z } = this.planToLocal(fo, at);
-    // Spiral out to the nearest free spot when the start is inside a wall.
-    for (let r = 0; r < 40 && this.blocked(fo, x, z); r += 0.5) {
-      const a = r * 2.4;
-      x += Math.cos(a) * 0.5;
-      z += Math.sin(a) * 0.5;
-    }
-    Object.assign(this.walk, { x, z, floor: fo, ring: null });
-  }
-
-  private stepWalk(dt: number) {
-    const fo = this.walk.floor;
-    if (!fo) return;
-    const k = (code: string) => (this.keys.has(code) ? 1 : 0);
-    const fwd = k("KeyW") - k("KeyS");
-    const side = k("KeyD") - k("KeyA");
-    const speed = this.keys.has("ShiftLeft") || this.keys.has("ShiftRight") ? 11 : 4.5;
-    const len = Math.hypot(fwd, side);
-    if (len > 0) {
-      const { yaw } = this.walk;
-      const dx = ((-Math.sin(yaw) * fwd + Math.cos(yaw) * side) / len) * speed * dt;
-      const dz = ((-Math.cos(yaw) * fwd - Math.sin(yaw) * side) / len) * speed * dt;
-      if (!this.blocked(fo, this.walk.x + dx, this.walk.z)) this.walk.x += dx;
-      if (!this.blocked(fo, this.walk.x, this.walk.z + dz)) this.walk.z += dz;
-    }
-    this.camera.position.set(this.walk.x, fo.group.position.y + EYE, this.walk.z);
-    this.camera.rotation.set(this.walk.pitch, this.walk.yaw, 0, "YXZ");
-    // Stand in a ring to open that room's chain.
-    let inRing: string | null = null;
-    for (const [id, ring] of this.rings) {
-      if (!ring.visible || ring.parent !== fo.group) continue;
-      if (Math.hypot(ring.position.x - this.walk.x, ring.position.z - this.walk.z) < 2.6) inRing = id;
-    }
-    if (inRing && inRing !== this.walk.ring) {
-      const room = this.building.rooms.find((r) => r.room_id === inRing);
-      if (room) this.hooks.select(room, undefined, "evidence");
-    }
-    this.walk.ring = inRing;
-  }
-
-  /** E: the item in front of the walker, else the room the walker stands in. */
+  /** E: the ring the player stands in, else the item in front, else the room the player stands in. */
   inspect() {
-    const fo = this.walk.floor;
-    if (this.view !== "walk" || !fo) return;
-    const fx = -Math.sin(this.walk.yaw);
-    const fz = -Math.cos(this.walk.yaw);
-    let best: ItemObj | null = null;
-    let bestD = 7;
-    for (const o of this.items) {
-      if (o.floor !== fo || o.mesh.state === "hidden") continue;
-      const dx = o.mesh.group.position.x - this.walk.x;
-      const dz = o.mesh.group.position.z - this.walk.z;
-      const d = Math.hypot(dx, dz);
-      if (d < bestD && (dx * fx + dz * fz) / (d || 1) > 0.6) {
-        best = o;
-        bestD = d;
-      }
-    }
-    if (best) return this.hooks.select(best.room, best.item.item_id, "items");
-    const room = roomAt(this.building.rooms, fo.f.floor, this.localToPlan(fo, this.walk.x, this.walk.z));
+    const g = this.game;
+    if (this.view !== "walk" || !g) return;
+    if (g.interact()) return;
+    const o = g.itemInFront();
+    if (o) return this.hooks.select(o.room, o.item.item_id, "items");
+    const room = g.roomHere();
     if (room) this.hooks.select(room, undefined, "items");
-  }
-
-  private drawMinimap() {
-    const mm = this.minimap;
-    const fo = this.walk.floor;
-    if (!mm || !fo) return;
-    const x = mm.getContext("2d");
-    if (!x) return;
-    const W = mm.width;
-    const H = Math.round((W * fo.h) / fo.w);
-    if (mm.height !== H) mm.height = H;
-    x.clearRect(0, 0, W, H);
-    x.globalAlpha = 0.6;
-    x.drawImage(fo.ink, 0, 0, W, H);
-    x.globalAlpha = 1;
-    for (const r of fo.rooms) {
-      const st = this.roomStateOf(r.room_id);
-      x.beginPath();
-      r.polygon.forEach(([u, v], i) => (i ? x.lineTo(u! * W, v! * H) : x.moveTo(u! * W, v! * H)));
-      x.closePath();
-      x.fillStyle = STATE_COLOR[st] + "55";
-      x.fill();
-      x.strokeStyle = STATE_COLOR[st];
-      x.lineWidth = 1;
-      x.stroke();
-    }
-    for (const [id, ring] of this.rings) {
-      if (!ring.visible || ring.parent !== fo.group) continue;
-      const [u, v] = this.localToPlan(fo, ring.position.x, ring.position.z);
-      x.beginPath();
-      x.arc(u * W, v * H, 4, 0, Math.PI * 2);
-      x.strokeStyle = C.primary;
-      x.lineWidth = 2;
-      x.stroke();
-      void id;
-    }
-    const [u, v] = this.localToPlan(fo, this.walk.x, this.walk.z);
-    x.save();
-    x.translate(u * W, v * H);
-    x.rotate(-this.walk.yaw);
-    x.beginPath();
-    x.moveTo(0, -7);
-    x.lineTo(5, 5);
-    x.lineTo(0, 2);
-    x.lineTo(-5, 5);
-    x.closePath();
-    x.fillStyle = C.ink;
-    x.fill();
-    x.restore();
   }
 
   // ---------- input ----------
@@ -900,13 +830,16 @@ export class TwinEngine {
     on(document, "pointerlockchange", () => this.hooks.lock(document.pointerLockElement === el));
     on(document, "mousemove", (e) => {
       if (document.pointerLockElement !== el) return;
-      this.walk.yaw -= e.movementX * 0.0024;
-      this.walk.pitch = THREE.MathUtils.clamp(this.walk.pitch - e.movementY * 0.0024, -1.35, 1.35);
+      this.game?.look(e.movementX, e.movementY);
     });
     on(window, "keydown", (e) => {
       if (this.view !== "walk" || (e.target as HTMLElement | null)?.closest?.("input, textarea, select")) return;
       this.keys.add(e.code);
-      if (e.code === "KeyE" && !e.repeat) this.inspect();
+      if (e.code === "Space") e.preventDefault(); // no page scroll
+      if (e.repeat) return;
+      if (e.code === "KeyE") this.inspect();
+      else if (e.code === "KeyT") this.game?.setNight(this.game.night < 0.5);
+      else if (e.code === "KeyL") this.game?.toggleFlashlight();
     });
     on(window, "keyup", (e) => this.keys.delete(e.code));
     on(window, "blur", () => this.keys.clear());
@@ -924,8 +857,7 @@ export class TwinEngine {
   }
 
   look(yaw: number, pitch = 0) {
-    this.walk.yaw = yaw;
-    this.walk.pitch = pitch;
+    this.game?.setLook(yaw, pitch);
   }
 
   private setHover(room: TwinRoom | null) {
@@ -1045,18 +977,17 @@ export class TwinEngine {
         done();
       }
     } else if (this.view === "walk") {
-      this.stepWalk(dt);
+      this.game?.step(dt, now, this.keys);
     } else {
       this.controls.update(dt);
     }
     const pulse = 0.5 + 0.5 * Math.sin(now / 320);
     this.mats.lit.emissiveIntensity = 0.45 + 0.55 * pulse;
     for (const o of this.items) if (o.halo.visible) (o.halo.material as THREE.MeshBasicMaterial).opacity = 0.25 + 0.45 * pulse;
-    for (const r of this.rings.values()) if (r.visible) (r.material as THREE.MeshBasicMaterial).opacity = 0.5 + 0.4 * pulse;
     if (this.view !== "walk") {
       this.solveHomographies();
       this.hitTest();
-    } else this.drawMinimap();
+    } else if (this.minimap) this.game?.drawMinimap(this.minimap, this.gameTarget);
     this.placeLabels();
     this.renderer.render(this.scene, this.camera);
   }
@@ -1115,6 +1046,7 @@ export class TwinEngine {
     this.off.forEach((f) => f());
     this.renderer.setAnimationLoop(null);
     this.controls?.dispose();
+    this.game?.dispose();
     this.scene.traverse((o) => {
       const m = o as THREE.Mesh;
       m.geometry?.dispose();

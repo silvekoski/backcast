@@ -61,6 +61,29 @@ export function FactsPanel({ room, floorName, items, events, day, tab, onTab, fo
         .filter((x) => x.links.length > 0),
     [chains, refs],
   );
+  // The chain to the focused item's tender (a game ring, a clicked item) goes first in the Evidence tab, above the room timeline.
+  const focusRef = items.find((i) => i.item_id === focusItem)?.timeline.tender_ref;
+  const lead = roomChains.find((x) => x.c.chain.tender_ref === focusRef);
+  const chainCard = ({ c, links, urls }: (typeof roomChains)[number]) => {
+    const future = c.chain.tender_published > day;
+    return (
+      <div key={c.chain.chain_id} className={cn("flex flex-col gap-1.5 rounded-xl border p-2.5 text-sm", future && "opacity-45", c === lead?.c && "glow")}>
+        <div className="text-xs">
+          Chain to <span className="font-medium">{c.chain.tender_title}</span> ({date(c.chain.tender_published)})
+          {future && <span className="text-muted-foreground"> later</span>}
+        </div>
+        {links.map((l) => (
+          <div key={l.signal_id} className="flex flex-col gap-1">
+            <Quote text={l.quote} />
+            <span className="text-muted-foreground flex flex-wrap items-center gap-x-2 text-xs">
+              {l.lead_days} days before the tender
+              <ExtLink href={urls.get(l.signal_id)} />
+            </span>
+          </div>
+        ))}
+      </div>
+    );
+  };
   // TwinEvent has no quote field: a signal event takes the quote of the signal row with the same URL (signals.json).
   const byUrl = useMemo(() => new Map([...signals.values()].map((s) => [s.url, s])), [signals]);
   const roomEvents = useMemo(() => events.filter((e) => e.room_ids?.includes(room.room_id)).sort((a, b) => a.date.localeCompare(b.date)), [events, room.room_id]);
@@ -145,6 +168,7 @@ export function FactsPanel({ room, floorName, items, events, day, tab, onTab, fo
           </TabsContent>
           <TabsContent value="evidence" className="flex flex-col gap-3">
             {roomEvents.length === 0 && sigIds.length === 0 && <p className="text-muted-foreground text-sm">No evidence is linked to this room.</p>}
+            {lead && chainCard(lead)}
             {roomEvents.length > 0 && (
               <ol className="flex flex-col gap-2.5 border-l pl-3">
                 {roomEvents.map((e, k) => {
@@ -187,26 +211,7 @@ export function FactsPanel({ room, floorName, items, events, day, tab, onTab, fo
                 })}
               </div>
             )}
-            {roomChains.map(({ c, links, urls }) => {
-              const future = c.chain.tender_published > day;
-              return (
-                <div key={c.chain.chain_id} className={cn("flex flex-col gap-1.5 rounded-xl border p-2.5 text-sm", future && "opacity-45")}>
-                  <div className="text-xs">
-                    Chain to <span className="font-medium">{c.chain.tender_title}</span> ({date(c.chain.tender_published)})
-                    {future && <span className="text-muted-foreground"> later</span>}
-                  </div>
-                  {links.map((l) => (
-                    <div key={l.signal_id} className="flex flex-col gap-1">
-                      <Quote text={l.quote} />
-                      <span className="text-muted-foreground flex flex-wrap items-center gap-x-2 text-xs">
-                        {l.lead_days} days before the tender
-                        <ExtLink href={urls.get(l.signal_id)} />
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              );
-            })}
+            {roomChains.filter((x) => x !== lead).map(chainCard)}
           </TabsContent>
           <TabsContent value="supplier" className="flex flex-col gap-2 text-sm">
             {matched.length === 0 && <p className="text-muted-foreground">No supplier profile matches the items in this room yet.</p>}

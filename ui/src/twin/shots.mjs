@@ -88,7 +88,7 @@ for (const [width, height] of SIZES) {
     await page.waitForTimeout(300);
     await shot("6-replay-end");
 
-    // 6. Walk-through: walk forward, then the controls overlay.
+    // 6. Field shift game (Walk mode): walk forward, the controls overlay, then a scripted walk into the first ticket ring.
     await open("/buildings?mode=walk&t=2026-08-15");
     await page.evaluate(() => window.__twin.walk(["KeyW"], 900));
     await page.waitForTimeout(300);
@@ -97,16 +97,17 @@ for (const [width, height] of SIZES) {
     await page.waitForTimeout(200);
     await shot("8-walk-controls");
     await page.keyboard.press("F1");
-    // Walk on into the ring of the room: its chain opens.
-    await page.evaluate(() => window.__twin.walk(["KeyW"], 1400));
-    await page.waitForTimeout(300);
-    check((await page.locator('[role="dialog"]').count()) === 1, "standing in a ring opens the room facts");
+    const ticketRoom = await page.evaluate(() => window.__twin.game.state().tickets[0].room);
+    await page.evaluate((r) => window.__twin.game.walkTo(r, 3), ticketRoom);
+    // The ring opens after 0.8 s of standing still (a few frames on the software renderer).
+    await page.locator('[role="dialog"]').waitFor({ timeout: 25000 }).catch(() => undefined);
+    check((await page.locator('[role="dialog"]').count()) === 1, "standing in a ticket ring opens the evidence");
     await shot("8b-walk-ring");
-    // E inspects the item or room in front.
-    await page.locator('[aria-label="Close the room facts"]').click();
+    // E opens the evidence of the ring the player stands in. A DOM click: the software renderer can take seconds per frame.
+    await page.evaluate(() => document.querySelector('[aria-label="Close the room facts"]')?.click());
     await page.keyboard.press("e");
     await page.waitForTimeout(300);
-    check((await page.locator('[role="dialog"]').count()) === 1, "E opens the facts of the item or room in front");
+    check((await page.locator('[role="dialog"]').count()) === 1, "E opens the evidence in a ring");
 
     // 7. Photo mode hides the UI.
     await open("/buildings?mode=photo&t=2026-10-30");

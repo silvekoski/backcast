@@ -1,7 +1,11 @@
 // Self-check for the pure twin logic. Run from ui/: bun src/twin/model.check.ts
 import type { TwinItem } from "@/types/backcast";
 import { solve, apply, invert } from "./homography";
-import { centroid, dateRange, itemState, placeItems, roomAt, roomState, wallBoxes } from "./model";
+// @ts-expect-error Bun runs this check, and the UI build has no Node types.
+import { readFileSync } from "node:fs";
+import type { ChainExport, Signal, TwinBuilding } from "@/types/backcast";
+import { centroid, cutDoors, dateRange, insideMask, itemState, placeItems, roomAt, roomState, wallBoxes } from "./model";
+import { buildTickets } from "./tickets";
 
 let failed = 0;
 const check = (ok: boolean, what: string) => {
@@ -72,6 +76,29 @@ const grid = [
 ];
 const { boxes } = wallBoxes((i) => grid[i]! * 255, 4, 3);
 check(boxes.length === 2 && boxes.some((x) => x.join() === "0,0,2,2") && boxes.some((x) => x.join() === "3,1,4,3"), "wall cells merge into two boxes");
+
+// Building outline: a 10 x 8 box of walls with a break of one cell in its top wall. The break does not leak.
+const W = 14;
+const Hh = 12;
+const box = new Uint8Array(W * Hh);
+for (let y = 2; y <= 9; y++)
+  for (let x = 2; x <= 11; x++) if (y === 2 || y === 9 || x === 2 || x === 11) box[y * W + x] = 255;
+box[2 * W + 6] = 0;
+const ins = insideMask((i) => box[i]!, W, Hh, 1);
+check(ins[5 * W + 6] === 1 && ins[0] === 0 && ins[2 * W + 6] === 1, "a one-cell break in the outer wall does not leak the inside");
+check(ins[1 * W + 6] === 0 && ins[10 * W + 6] === 0, "the cells just outside the walls stay outside");
+const doors = cutDoors(box, ins, W, Hh, [{ axis: "row", at: 5, from: -1 }], 1, 2);
+check(doors.length === 1 && doors[0]!.cx === 2 && doors[0]!.nx === -1 && box[5 * W + 2] === 0 && box[4 * W + 2] === 0, "a door cuts the west wall and faces west");
+
+// Tickets from the real export: the three Noodi tenders with a chain, each radio call reads another signal.
+const dir = "public/data/buildings/tuni-sahkotalo-noodi/";
+const json = <T,>(f: string): T => JSON.parse(readFileSync(dir + f, "utf8")) as T;
+const sigs = json<Signal[]>("signals.json");
+const tickets = buildTickets(json<TwinBuilding>("building.json"), json("items.json"), json<ChainExport[]>("chains.json"), new Map(sigs.map((x) => [x.signal_id, x])));
+check(tickets.length === 3, `three tickets (${tickets.map((t) => t.id).join(", ")})`);
+check(tickets.every((t) => t.radio && t.first && t.radio.public_date < t.published), "each ticket has a radio signal before its tender");
+check(new Set(tickets.map((t) => t.radio!.url)).size === 3, "the three radio calls read three different signals");
+check(tickets[tickets.length - 1]!.floor >= tickets[0]!.floor, "tickets go up the floors");
 
 if (failed) {
   console.log(`${failed} checks failed`);

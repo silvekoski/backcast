@@ -78,3 +78,27 @@ New numbers on screen, with their source:
 - s23: "4 MCP tools": `engine/backcast/mcp_server.py` (list_playbooks, explain_signal, budget_status, run_playbook).
 
 `vo/check_numbers.py` checks all of them: 22 of 22 pass.
+
+## Walk take retake (render 5)
+
+Walk mode is now the field shift game. Only the `R11-twin-walk` take and scene s19 changed (decisions 41 to 46 in docs/decisions/ws10.md).
+
+| Check | Target | Result |
+|---|---|---|
+| Length | 4:00 within 5 s | 243.400 s, the same 7,301 frames as render 4 |
+| Video | 1920x1080, 30 fps, H.264 | h264, 1920x1080, 30/1, audio AAC 192 kb/s, 48 kHz |
+| Loudness | about -14 LUFS | -14.1 LUFS integrated, LRA 2.9 LU, sample peak -1.3 dBFS |
+| File size | under 95 MB | 94,806,725 bytes: 91 MB with `du -m` (MiB), 94.8 MB in SI units |
+| Captions | burned in, plus a separate .srt | `out/backcast.srt`, 82 cues, byte for byte the same as render 4 |
+| Poster | the intro card | `out/poster.png` is byte for byte the same as before |
+| Other scenes | no change | Frames at 174 s (s18), 184 s (s20) and 238 s (s26) match render 4 exactly (PSNR inf) |
+| Numbers | `vo/check_numbers.py` | 23 of 23 pass |
+
+Stills of s19 (`out/stills/f5337.png` to `f5472.png`, `out/review/sheet-s19.png`):
+
+- Frames 0 to 61: the technician walks on the concrete walk to the facade and through the entrance. The signal ticket, the radio call and the minimap show.
+- Frame 62: cut to the step into the blue ring. The prompt "E: open evidence" shows.
+- Frame 76 ("rooms"): a mark on the signal ticket.
+- Frame 92 ("wait"): the evidence panel opens. The room turns green on the minimap, and the toast says "742 days lead time" (the same chain as s06). The callout "rooms that wait" arrives.
+
+The s19 game footage has more detail (gravel, grass, trees), so the file grew by 3.9 MB. In SI units the margin to 95 MB is now 0.2 MB.

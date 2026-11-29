@@ -139,3 +139,103 @@ export function wallBoxes(alpha: (i: number) => number, gw: number, gh: number, 
   for (const b of open.values()) done.push(b);
   return { grid, boxes: done };
 }
+
+/**
+ * Cells inside the building outline: a flood fill from the plan edge over the free cells, with the walls grown by `grow`
+ * cells so small breaks in the outer wall do not leak. The halo of the grown walls goes back to the outside.
+ * A floor whose fill still leaks (less than 20 % inside) counts as all inside.
+ */
+export function insideMask(alpha: (i: number) => number, gw: number, gh: number, grow = 3, threshold = 100) {
+  const n = gw * gh;
+  const wall = new Uint8Array(n);
+  for (let i = 0; i < n; i++) wall[i] = alpha(i) > threshold ? 1 : 0;
+  // Separable box dilation.
+  const tmp = new Uint8Array(n);
+  const dil = new Uint8Array(n);
+  for (let y = 0; y < gh; y++)
+    for (let x = 0; x < gw; x++) {
+      let v = 0;
+      for (let k = Math.max(0, x - grow); k <= Math.min(gw - 1, x + grow) && !v; k++) v = wall[y * gw + k]!;
+      tmp[y * gw + x] = v;
+    }
+  for (let y = 0; y < gh; y++)
+    for (let x = 0; x < gw; x++) {
+      let v = 0;
+      for (let k = Math.max(0, y - grow); k <= Math.min(gh - 1, y + grow) && !v; k++) v = tmp[k * gw + x]!;
+      dil[y * gw + x] = v;
+    }
+  // Distance from the outside: 0 for flooded cells, up to `grow` for the halo cells reached again over free cells.
+  const dist = new Int16Array(n).fill(-1);
+  const queue = new Int32Array(n);
+  let head = 0;
+  let tail = 0;
+  const seed = (i: number) => {
+    if (dist[i] === -1 && !dil[i]) {
+      dist[i] = 0;
+      queue[tail++] = i;
+    }
+  };
+  for (let x = 0; x < gw; x++) {
+    seed(x);
+    seed((gh - 1) * gw + x);
+  }
+  for (let y = 0; y < gh; y++) {
+    seed(y * gw);
+    seed(y * gw + gw - 1);
+  }
+  while (head < tail) {
+    const i = queue[head++]!;
+    const x = i % gw;
+    const y = (i - x) / gw;
+    const d = dist[i]!;
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+      const nx = x + dx;
+      const ny = y + dy;
+      if (nx < 0 || ny < 0 || nx >= gw || ny >= gh) continue;
+      const j = ny * gw + nx;
+      if (dist[j] !== -1 || wall[j]) continue;
+      if (!dil[j]) dist[j] = 0;
+      else if (d < grow) dist[j] = d + 1;
+      else continue;
+      queue[tail++] = j;
+    }
+  }
+  const inside = new Uint8Array(n);
+  let count = 0;
+  for (let i = 0; i < n; i++) count += inside[i] = dist[i] === -1 ? 1 : 0;
+  if (count < 0.2 * n) inside.fill(1);
+  return inside;
+}
+
+export interface Door {
+  /** Cell on the outer face of the wall. */
+  cx: number;
+  cy: number;
+  /** Outward normal in cells. */
+  nx: number;
+  ny: number;
+}
+
+/**
+ * Entrance gaps: along each line, from the plan edge inward to the first inside cell, then the wall cells over a band of
+ * 2 * half + 1 cells and `depth` cells inward are cleared in `alpha`. Returns one door per line that meets the building.
+ */
+export function cutDoors(alpha: Uint8Array, inside: Uint8Array, gw: number, gh: number, lines: { axis: "row" | "col"; at: number; from: -1 | 1 }[], half: number, depth: number) {
+  const doors: Door[] = [];
+  for (const { axis, at, from } of lines) {
+    const len = axis === "row" ? gw : gh;
+    const cell = (t: number, s: number) => (axis === "row" ? s * gw + t : t * gw + s);
+    const step = from < 0 ? 1 : -1;
+    let t = from < 0 ? 0 : len - 1;
+    while (t >= 0 && t < len && !inside[cell(t, at)]) t += step;
+    if (t < 0 || t >= len) continue;
+    const across = axis === "row" ? gh : gw;
+    for (let s = Math.max(0, at - half); s <= Math.min(across - 1, at + half); s++)
+      for (let k = -2; k < depth; k++) {
+        const tt = t + k * step;
+        if (tt >= 0 && tt < len) alpha[cell(tt, s)] = 0;
+      }
+    doors.push(axis === "row" ? { cx: t, cy: at, nx: -step, ny: 0 } : { cx: at, cy: t, nx: 0, ny: -step });
+  }
+  return doors;
+}

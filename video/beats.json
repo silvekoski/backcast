@@ -357,7 +357,7 @@
    "part": 5,
    "id": "s19",
    "text": "Or walk through the building, and see which rooms still wait for their equipment.",
-   "show": "Take R11-twin-walk: the walk-through (pointer locked, no hint, no room panel). Marks on the minimap and the legend: the rooms that wait.",
+   "show": "Take R11-twin-walk: the Walk mode game. The technician walks in through the entrance to the first ticket ring, and E opens the evidence panel. A mark on the signal ticket and a callout: the rooms that wait.",
    "src": [
     "ui/public/data/buildings/"
    ]

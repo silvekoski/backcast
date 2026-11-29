@@ -11,7 +11,9 @@ import { asset, cn } from "@/lib";
 import type { ChainExport, Signal, SupplierProfile, TwinBuilding, TwinEvent, TwinItem, TwinRoom } from "@/types/backcast";
 import { C, STATE_COLOR, TwinEngine, type FloorSel } from "./engine";
 import { FactsPanel, StateBadge, type FactsTab } from "./FactsPanel";
+import { GameHud, type GameApi, type Shift } from "./GameHud";
 import { dateRange, dayToMs, itemState, msToDay, RANK, roomState, type ItemState } from "./model";
+import { buildTickets } from "./tickets";
 
 export type Mode = "replay" | "room" | "walk" | "photo";
 const MODES: { id: Mode; label: string; icon: typeof User01 }[] = [
@@ -45,6 +47,8 @@ export interface TwinApi {
   roomAtScreen(x: number, y: number): string | null;
   screenOfRoom(roomId: string): { x: number; y: number } | null;
   stats(): Record<string, unknown>;
+  /** The field shift game in Walk mode, for scripted takes. */
+  game: GameApi;
 }
 
 declare global {
@@ -119,6 +123,9 @@ export function Twin({ building, items, events, chains, signals: itemSignals, su
     return m;
   }, [chains, itemSignals]);
   const rState = useCallback((id: string): ItemState => roomState(byRoom.get(id) ?? [], day), [byRoom, day]);
+  const tickets = useMemo(() => buildTickets(building, items, chains, signals), [building, items, chains, signals]);
+  const gameApi = useRef<GameApi | null>(null);
+  const shift = useRef<Shift | null>(null);
 
   const openRoom = useCallback((room: TwinRoom, itemId?: string, tab: FactsTab = "items") => {
     setSelected({ roomId: room.room_id, itemId, tab });
@@ -138,6 +145,7 @@ export function Twin({ building, items, events, chains, signals: itemSignals, su
       select: (room, itemId, tab) => openRoom(room, itemId, tab),
       lock: setLocked,
       lost: () => setWebgl(true),
+      floor: (f) => setFloor(f),
     }, { webgl, floor, day });
     engineRef.current = engine;
     // A disposed engine (StrictMode runs this effect twice in dev) also settles: only the current one sets the status.
@@ -266,6 +274,17 @@ export function Twin({ building, items, events, chains, signals: itemSignals, su
     roomAtScreen: (x, y) => engineRef.current?.roomAtScreen(x, y) ?? null,
     screenOfRoom: (id) => engineRef.current?.screenOfRoom(id) ?? null,
     stats: () => engineRef.current?.stats() ?? {},
+    game: {
+      start: async () => {
+        setMode("walk");
+        await until(() => gameApi.current?.state().floor !== undefined);
+        await gameApi.current?.start();
+      },
+      teleport: (id) => gameApi.current?.teleport(id),
+      walkTo: (id, s) => gameApi.current?.walkTo(id, s) ?? Promise.resolve(),
+      setNight: (on) => gameApi.current?.setNight(on),
+      state: () => gameApi.current?.state() ?? {},
+    },
   };
   const applied = useRef(false);
   useEffect(() => {
@@ -313,6 +332,7 @@ export function Twin({ building, items, events, chains, signals: itemSignals, su
   const room = selected ? building.rooms.find((r) => r.room_id === selected.roomId) : undefined;
   const floorName = (f: number) => building.floors.find((x) => x.floor === f)?.name ?? `Floor ${f}`;
   const photo = mode === "photo";
+  const walk = mode === "walk";
   const span = dayToMs(range[1]) - dayToMs(range[0]) || 1;
   const pos = (d: string) => Math.max(0, Math.min(1, (dayToMs(d) - dayToMs(range[0])) / span));
   const totalDays = Math.round(span / 86_400_000);
@@ -327,7 +347,7 @@ export function Twin({ building, items, events, chains, signals: itemSignals, su
     <div
       className={cn(
         "relative overflow-hidden bg-[#eeecf8] select-none",
-        photo ? "fixed inset-0 z-[60]" : "h-[calc(100dvh-12.5rem)] min-h-[520px] rounded-2xl border",
+        photo || walk ? "fixed inset-0 z-[60]" : "h-[calc(100dvh-12.5rem)] min-h-[520px] rounded-2xl border",
       )}
       onPointerDown={photo ? showExitHint : undefined}
     >
@@ -356,7 +376,7 @@ export function Twin({ building, items, events, chains, signals: itemSignals, su
       {/* Plan attribution: inside the frame, and in photo mode, because the deck and cover shots carry the plan. */}
       {status.ready && (
         <div
-          className={cn("absolute right-3 z-20 rounded-md bg-white/85 px-2 py-0.5 text-[11px] shadow-sm", photo ? "bottom-3" : "bottom-[5.75rem]")}
+          className={cn("absolute right-3 z-20 rounded-md bg-white/85 px-2 py-0.5 text-[11px] shadow-sm", photo || walk ? "bottom-3" : "bottom-[5.75rem]")}
           title={building.plan_license}
         >
           <span className="text-muted-foreground">Plan: </span>
@@ -382,7 +402,7 @@ export function Twin({ building, items, events, chains, signals: itemSignals, su
           <HoverTip bind={setHover} tipRef={tipRef} walk={mode === "walk"} rState={rState} />
 
           {/* Modes */}
-          <div className="absolute top-3 left-3 z-30 flex flex-wrap items-center gap-2">
+          <div className={cn("absolute top-3 left-3 z-30 flex flex-wrap items-center gap-2", walk && "hidden")}>
             <div role="tablist" aria-label="Twin mode" className="flex gap-1 rounded-xl border bg-white/90 p-1 shadow-sm backdrop-blur">
               {MODES.map((m) => (
                 <button
@@ -407,7 +427,7 @@ export function Twin({ building, items, events, chains, signals: itemSignals, su
           </div>
 
           {/* View and floors */}
-          <div className="absolute top-3 right-3 z-30 flex items-center gap-2">
+          <div className={cn("absolute top-3 right-3 z-30 flex items-center gap-2", walk && "hidden")}>
             {mode !== "walk" && (
               <div className="flex gap-1 rounded-xl border bg-white/90 p-1 shadow-sm backdrop-blur" aria-label="Camera">
                 {(["top", "orbit"] as const).map((v) => (
@@ -442,8 +462,9 @@ export function Twin({ building, items, events, chains, signals: itemSignals, su
 
           {/* Room facts */}
           {room && (
-            <div className="absolute top-16 right-3 bottom-28 z-30 flex">
+            <div className={cn("absolute right-3 z-30 flex", walk ? "top-[16.5rem] bottom-16" : "top-16 bottom-28")}>
               <FactsPanel
+                key={`${room.room_id}:${selected?.itemId ?? ""}`}
                 room={room}
                 floorName={floorName(room.floor)}
                 items={byRoom.get(room.room_id) ?? []}
@@ -460,21 +481,27 @@ export function Twin({ building, items, events, chains, signals: itemSignals, su
             </div>
           )}
 
-          {/* Walk HUD */}
-          {mode === "walk" && (
-            <>
-              <div className="absolute top-16 left-3 z-20 rounded-xl border bg-white/90 p-2 shadow-sm">
-                <canvas ref={miniRef} width={168} height={260} className="block" aria-label="Minimap with rooms colored by state" />
-                <div className="text-muted-foreground mt-1 text-[11px]">{floorName(typeof floor === "number" ? floor : 1)}</div>
-              </div>
-              {locked ? (
-                <div className="pointer-events-none absolute top-1/2 left-1/2 z-20 size-2 -translate-1/2 rounded-full border-2 border-white bg-[#1c1a33]/70" />
-              ) : (
-                <div className="pointer-events-none absolute top-1/2 left-1/2 z-20 -translate-1/2 rounded-xl border bg-white/90 px-3 py-2 text-sm shadow-sm">
-                  Click to look around. Press F1 for the controls.
-                </div>
-              )}
-            </>
+          {/* Field shift game HUD */}
+          {walk && (
+            <GameHud
+              engine={engineRef.current}
+              building={building}
+              tickets={tickets}
+              day={day}
+              end={range[1]}
+              setDay={setDay}
+              openEvidence={(roomId, itemId) => {
+                const r = building.rooms.find((x) => x.room_id === roomId);
+                if (r) openRoom(r, itemId, "evidence");
+              }}
+              apiRef={gameApi}
+              miniRef={miniRef}
+              shift={shift}
+              floorName={floorName(typeof floor === "number" ? floor : 1)}
+              locked={locked}
+              onHelp={() => setHelp((h) => !h)}
+              onExit={() => setMode("replay")}
+            />
           )}
           {mode !== "walk" && view === "top" && !room && (
             <div className="text-muted-foreground pointer-events-none absolute top-16 left-3 z-20 rounded-lg bg-white/80 px-2 py-1 text-xs">
@@ -488,33 +515,24 @@ export function Twin({ building, items, events, chains, signals: itemSignals, su
               <Card className="w-[26rem] max-w-[90%] p-5" onClick={(e) => e.stopPropagation()}>
                 <h3 className="font-rounded mb-3 text-lg font-medium">Controls</h3>
                 <dl className="grid grid-cols-[8rem_1fr] gap-x-3 gap-y-1.5 text-sm">
-                  {(
-                    [
-                      ["Drag", "Pan from above, orbit in 3D"],
-                      ["Right drag", "Turn from above, pan in 3D"],
-                      ["Wheel", "Zoom at the pointer"],
-                      ["Click a room", "Open its facts"],
-                      ["W A S D", "Walk"],
-                      ["Mouse", "Look (click to capture, Esc to release)"],
-                      ["Shift", "Sprint"],
-                      ["E", "Inspect the item or room in front"],
-                      ["Ring on the floor", "Opens the chain of a room with a published tender"],
-                      ["P", "Photo mode (hides the controls)"],
-                      ["F1", "This overlay"],
-                    ] as const
-                  ).map(([k, v]) => (
+                  {(walk ? GAME_KEYS : VIEW_KEYS).map(([k, v]) => (
                     <div key={k} className="contents">
                       <dt className="font-mono text-xs leading-5">{k}</dt>
                       <dd>{v}</dd>
                     </div>
                   ))}
                 </dl>
+                {walk && (
+                  <p className="text-muted-foreground mt-3 border-t pt-2 text-xs">
+                    3D assets: "Spruce" by randum (CC BY 4.0), the Microsoft Rocketbox technician (MIT), Poly Haven textures (CC0). See CREDITS.md.
+                  </p>
+                )}
               </Card>
             </div>
           )}
 
           {/* Legend */}
-          <div className="absolute bottom-[5.75rem] left-3 z-20 flex flex-wrap gap-x-3 gap-y-1 rounded-lg bg-white/85 px-2.5 py-1.5 text-xs shadow-sm">
+          <div className={cn("absolute bottom-[5.75rem] left-3 z-20 flex flex-wrap gap-x-3 gap-y-1 rounded-lg bg-white/85 px-2.5 py-1.5 text-xs shadow-sm", walk && "hidden")}>
             {(["predicted", "signal", "tender", "awarded"] as const).map((s) => (
               <span key={s} className="flex items-center gap-1.5">
                 <span
@@ -527,7 +545,7 @@ export function Twin({ building, items, events, chains, signals: itemSignals, su
           </div>
 
           {/* Time slider and event strip */}
-          <div className="absolute right-3 bottom-3 left-3 z-30 flex items-center gap-3 rounded-2xl border bg-white/92 px-3 py-2 shadow-sm backdrop-blur">
+          <div className={cn("absolute right-3 bottom-3 left-3 z-30 flex items-center gap-3 rounded-2xl border bg-white/92 px-3 py-2 shadow-sm backdrop-blur", walk && "hidden")}>
             <Button
               variant="outline"
               size="icon"
@@ -604,6 +622,39 @@ function HoverTip({ bind, tipRef, walk, rState }: { bind: React.RefObject<(room:
     </div>
   );
 }
+
+const VIEW_KEYS = [
+  ["Drag", "Pan from above, orbit in 3D"],
+  ["Right drag", "Turn from above, pan in 3D"],
+  ["Wheel", "Zoom at the pointer"],
+  ["Click a room", "Open its facts"],
+  ["P", "Photo mode (hides the controls)"],
+  ["F1", "This overlay"],
+] as const;
+
+// The field shift game (yard-simulation controls table).
+const GAME_KEYS = [
+  ["W A S D", "Move (up and down arrows too)"],
+  ["Left, right", "Turn the view (no mouse needed)"],
+  ["Mouse", "Look (click to capture, Esc to release)"],
+  ["Shift", "Sprint"],
+  ["Space", "Jump (small)"],
+  ["E", "Open the evidence in a ring, else inspect the item in front"],
+  ["Blue ring", "Stand still in it to open the evidence chain of the ticket"],
+  ["Lavender ring", "Lift to the floor of the ticket, or the next floor"],
+  ["T", "Day or night"],
+  ["L", "Flashlight"],
+  ["P", "Photo mode (hides the HUD)"],
+  ["F1", "This overlay"],
+] as const;
+
+/** Resolves when `ok()` holds, or after 15 s. */
+const until = (ok: () => boolean) =>
+  new Promise<void>((done) => {
+    const t0 = performance.now();
+    const tick = () => (ok() || performance.now() - t0 > 15000 ? done() : setTimeout(tick, 50));
+    tick();
+  });
 
 const hostOf = (u: string) => {
   try {
