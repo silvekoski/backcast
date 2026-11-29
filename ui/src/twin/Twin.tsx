@@ -1,6 +1,5 @@
 import { Camera01, CursorClick01, HelpCircle, PauseCircle, PlayCircle, User01 } from "@untitledui/icons";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ExtLink } from "@/components/app/bits";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -11,9 +10,10 @@ import { asset, cn } from "@/lib";
 import type { ChainExport, Signal, SupplierProfile, TwinBuilding, TwinEvent, TwinItem, TwinRoom } from "@/types/backcast";
 import { C, STATE_COLOR, TwinEngine, type FloorSel } from "./engine";
 import { FactsPanel, StateBadge, type FactsTab } from "./FactsPanel";
-import { GameHud, type GameApi, type Shift } from "./GameHud";
+import { GameHud, PlanChip, type GameApi, type Shift } from "./GameHud";
 import { dateRange, dayToMs, itemState, msToDay, RANK, roomState, type ItemState } from "./model";
 import { buildTickets } from "./tickets";
+import { useTouch } from "./TouchControls";
 
 export type Mode = "replay" | "room" | "walk" | "photo";
 const MODES: { id: Mode; label: string; icon: typeof User01 }[] = [
@@ -57,6 +57,10 @@ declare global {
   }
 }
 
+// Under the mode bar (left) and the view row (right). Under 1024 px the view row goes under the mode bar.
+// A coarse pointer makes the bar buttons 44 px tall, so the bars are 12 px taller.
+const BELOW_BARS = "top-16 pointer-coarse:top-[4.625rem] max-lg:top-[6.75rem] max-lg:pointer-coarse:top-[8.5rem]";
+
 const KIND_COLOR: Record<string, string> = { award: C.good, tender: C.primary, signal: "#8f88cc", construction: C.muted, prior_info: "#8f88cc" };
 
 interface Props {
@@ -99,6 +103,7 @@ export function Twin({ building, items, events, chains, signals: itemSignals, su
   const [locked, setLocked] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [webgl, setWebgl] = useState(!!params.webgl);
+  const touch = useTouch();
   const prevMode = useRef<Mode>("replay");
   const [exitHint, setExitHint] = useState(false);
   const hintTimer = useRef(0);
@@ -284,6 +289,7 @@ export function Twin({ building, items, events, chains, signals: itemSignals, su
       walkTo: (id, s) => gameApi.current?.walkTo(id, s) ?? Promise.resolve(),
       setNight: (on) => gameApi.current?.setNight(on),
       state: () => gameApi.current?.state() ?? {},
+      route: (id) => gameApi.current?.route(id) ?? [],
     },
   };
   const applied = useRef(false);
@@ -329,6 +335,18 @@ export function Twin({ building, items, events, chains, signals: itemSignals, su
     return () => window.removeEventListener("keydown", onKey);
   }, [exitPhoto, showExitHint]);
 
+  // On a phone the page behind the full-screen game must not scroll or bounce.
+  useEffect(() => {
+    if (!touch || (mode !== "walk" && mode !== "photo")) return;
+    const html = document.documentElement.style;
+    html.overflow = "hidden";
+    html.overscrollBehavior = "none";
+    return () => {
+      html.overflow = "";
+      html.overscrollBehavior = "";
+    };
+  }, [touch, mode]);
+
   const room = selected ? building.rooms.find((r) => r.room_id === selected.roomId) : undefined;
   const floorName = (f: number) => building.floors.find((x) => x.floor === f)?.name ?? `Floor ${f}`;
   const photo = mode === "photo";
@@ -347,7 +365,7 @@ export function Twin({ building, items, events, chains, signals: itemSignals, su
     <div
       className={cn(
         "relative overflow-hidden bg-[#eeecf8] select-none",
-        photo || walk ? "fixed inset-0 z-[60]" : "h-[calc(100dvh-12.5rem)] min-h-[520px] rounded-2xl border",
+        photo || walk ? "fixed inset-0 z-[60] touch-none [-webkit-touch-callout:none]" : "h-[calc(100dvh-12.5rem)] min-h-[520px] rounded-2xl border",
       )}
       onPointerDown={photo ? showExitHint : undefined}
     >
@@ -373,27 +391,21 @@ export function Twin({ building, items, events, chains, signals: itemSignals, su
         </div>
       )}
 
-      {/* Plan attribution: inside the frame, and in photo mode, because the deck and cover shots carry the plan. */}
-      {status.ready && (
-        <div
-          className={cn("absolute right-3 z-20 rounded-md bg-white/85 px-2 py-0.5 text-[11px] shadow-sm", photo || walk ? "bottom-3" : "bottom-[5.75rem]")}
-          title={building.plan_license}
-        >
-          <span className="text-muted-foreground">Plan: </span>
-          <ExtLink href={building.plan_source_url}>{hostOf(building.plan_source_url)}</ExtLink>
-        </div>
-      )}
+      {/* Plan attribution: inside the frame, and in photo mode, because the deck and cover shots carry the plan. The touch game HUD has its own. */}
+      {status.ready && !(walk && touch) && <PlanChip building={building} className={cn("absolute right-3 z-20 pointer-coarse:min-h-11", photo || walk ? "bottom-3" : "bottom-[5.75rem]", photo && touch && "right-(--sr) bottom-(--sb)")} />}
+      {/* A phone has no P or Esc key: on touch the way out stays on screen. */}
       {photo && (
         <button
           onClick={exitPhoto}
-          aria-hidden={!exitHint}
-          tabIndex={exitHint ? 0 : -1}
+          aria-hidden={!(exitHint || touch)}
+          tabIndex={exitHint || touch ? 0 : -1}
           className={cn(
             "absolute top-3 left-1/2 z-30 -translate-x-1/2 cursor-pointer rounded-xl border bg-white/90 px-3 py-1.5 text-sm shadow-sm transition-opacity duration-300",
-            exitHint ? "opacity-100" : "pointer-events-none opacity-0",
+            touch && "top-(--st) py-3",
+            exitHint || touch ? "opacity-100" : "pointer-events-none opacity-0",
           )}
         >
-          Exit photo mode (P or Esc)
+          {touch ? "Exit photo mode" : "Exit photo mode (P or Esc)"}
         </button>
       )}
 
@@ -415,7 +427,7 @@ export function Twin({ building, items, events, chains, signals: itemSignals, su
                   }}
                   title={m.id === "photo" ? "Photo mode (P)" : undefined}
                   className={cn(
-                    "text-muted-foreground hover:text-foreground flex h-8 cursor-pointer items-center gap-1.5 rounded-lg px-2.5 text-sm font-medium [&_svg]:size-4",
+                    "text-muted-foreground hover:text-foreground flex h-8 cursor-pointer items-center gap-1.5 rounded-lg px-2.5 text-sm font-medium whitespace-nowrap pointer-coarse:h-11 [&_svg]:size-4 max-sm:[&_svg]:hidden",
                     mode === m.id && "bg-primary hover:text-primary-foreground text-white shadow-sm",
                   )}
                 >
@@ -427,7 +439,8 @@ export function Twin({ building, items, events, chains, signals: itemSignals, su
           </div>
 
           {/* View and floors */}
-          <div className={cn("absolute top-3 right-3 z-30 flex items-center gap-2", walk && "hidden")}>
+          {/* Under 1024 px the mode bar and this row may not fit on one line (iPhone SE landscape is 667 px, and a notch inset narrows a wider phone), so this row goes under it. */}
+          <div className={cn("absolute top-3 right-3 z-30 flex items-center gap-2 max-lg:top-[3.75rem] max-lg:pointer-coarse:top-[4.625rem]", walk && "hidden")}>
             {mode !== "walk" && (
               <div className="flex gap-1 rounded-xl border bg-white/90 p-1 shadow-sm backdrop-blur" aria-label="Camera">
                 {(["top", "orbit"] as const).map((v) => (
@@ -435,7 +448,7 @@ export function Twin({ building, items, events, chains, signals: itemSignals, su
                     key={v}
                     aria-pressed={view === v}
                     onClick={() => setView(v)}
-                    className={cn("text-muted-foreground hover:text-foreground h-8 cursor-pointer rounded-lg px-2.5 text-sm font-medium", view === v && "bg-muted text-foreground")}
+                    className={cn("text-muted-foreground hover:text-foreground h-8 cursor-pointer rounded-lg px-2.5 text-sm font-medium pointer-coarse:h-11 pointer-coarse:min-w-11", view === v && "bg-muted text-foreground")}
                   >
                     {v === "top" ? "Top" : "3D"}
                   </button>
@@ -449,20 +462,20 @@ export function Twin({ building, items, events, chains, signals: itemSignals, su
                   aria-pressed={floor === f}
                   title={f === "all" ? "All floors, spread apart" : floorName(f)}
                   onClick={() => setFloor(f)}
-                  className={cn("text-muted-foreground hover:text-foreground h-8 min-w-8 cursor-pointer rounded-lg px-2 text-sm font-medium", floor === f && "bg-muted text-foreground")}
+                  className={cn("text-muted-foreground hover:text-foreground h-8 min-w-8 cursor-pointer rounded-lg px-2 text-sm font-medium pointer-coarse:h-11 pointer-coarse:min-w-11", floor === f && "bg-muted text-foreground")}
                 >
                   {f === "all" ? "All" : f}
                 </button>
               ))}
             </div>
-            <Button variant="outline" size="icon" className="size-10 bg-white/90" onClick={() => setHelp((h) => !h)} aria-label="Controls (F1)" title="Controls (F1)">
+            <Button variant="outline" size="icon" className="size-10 bg-white/90 pointer-coarse:size-11" onClick={() => setHelp((h) => !h)} aria-label="Controls (F1)" title="Controls (F1)">
               <HelpCircle />
             </Button>
           </div>
 
           {/* Room facts */}
           {room && (
-            <div className={cn("absolute right-3 z-30 flex", walk ? "top-[16.5rem] bottom-16" : "top-16 bottom-28")}>
+            <div className={cn("absolute z-30 flex", walk && touch ? "inset-x-0 bottom-0 z-40 mx-auto h-[60%] max-w-[42rem]" : walk ? "top-[16.5rem] bottom-16 right-3" : cn("bottom-28 right-3", BELOW_BARS))}>
               <FactsPanel
                 key={`${room.room_id}:${selected?.itemId ?? ""}`}
                 room={room}
@@ -477,6 +490,7 @@ export function Twin({ building, items, events, chains, signals: itemSignals, su
                 chains={chains}
                 suppliers={suppliers}
                 onClose={() => setSelected(null)}
+                sheet={walk && touch}
               />
             </div>
           )}
@@ -501,21 +515,27 @@ export function Twin({ building, items, events, chains, signals: itemSignals, su
               locked={locked}
               onHelp={() => setHelp((h) => !h)}
               onExit={() => setMode("replay")}
+              touch={touch}
+              sheet={!!room}
+              onPhoto={() => {
+                setMode("photo");
+                showExitHint();
+              }}
             />
           )}
           {mode !== "walk" && view === "top" && !room && (
-            <div className="text-muted-foreground pointer-events-none absolute top-16 left-3 z-20 rounded-lg bg-white/80 px-2 py-1 text-xs">
-              Drag to pan. Wheel to zoom. Click a room for its facts.
+            <div className={cn("text-muted-foreground pointer-events-none absolute left-3 z-20 rounded-lg bg-white/80 px-2 py-1 text-xs", BELOW_BARS)}>
+              {touch ? "Drag to pan. Pinch to zoom. Tap a room for its facts." : "Drag to pan. Wheel to zoom. Click a room for its facts."}
             </div>
           )}
 
           {/* Controls overlay (F1) */}
           {help && (
             <div className="absolute inset-0 z-40 flex items-center justify-center bg-[#1c1a33]/20" onClick={() => setHelp(false)}>
-              <Card className="w-[26rem] max-w-[90%] p-5" onClick={(e) => e.stopPropagation()}>
+              <Card className="max-h-[90%] w-[26rem] max-w-[90%] overflow-y-auto overscroll-contain p-5" onClick={(e) => e.stopPropagation()}>
                 <h3 className="font-rounded mb-3 text-lg font-medium">Controls</h3>
                 <dl className="grid grid-cols-[8rem_1fr] gap-x-3 gap-y-1.5 text-sm">
-                  {(walk ? GAME_KEYS : VIEW_KEYS).map(([k, v]) => (
+                  {(walk ? (touch ? TOUCH_KEYS : GAME_KEYS) : VIEW_KEYS).map(([k, v]) => (
                     <div key={k} className="contents">
                       <dt className="font-mono text-xs leading-5">{k}</dt>
                       <dd>{v}</dd>
@@ -549,7 +569,7 @@ export function Twin({ building, items, events, chains, signals: itemSignals, su
             <Button
               variant="outline"
               size="icon"
-              className="size-10"
+              className="size-10 pointer-coarse:size-11"
               onClick={() => (playing ? stopReplay() : void playReplay())}
               aria-label={playing ? "Pause the replay" : "Play the replay"}
             >
@@ -648,6 +668,21 @@ const GAME_KEYS = [
   ["F1", "This overlay"],
 ] as const;
 
+// The same game with the touch controls (TouchControls.tsx).
+const TOUCH_KEYS = [
+  ["Left stick", "Walk. Push it to the rim to run."],
+  ["Drag right side", "Turn and tilt the camera"],
+  ["Pinch", "Camera distance"],
+  ["E", "Open the evidence in a ring, else inspect the item in front"],
+  ["Jump", "Jump (small)"],
+  ["Bulb", "Flashlight"],
+  ["Moon", "Day or night"],
+  ["Camera", "Photo mode (tap Exit photo mode at the top to leave)"],
+  ["Blue ring", "Stand still in it to open the evidence chain of the ticket"],
+  ["Lavender ring", "Lift to the floor of the ticket, or the next floor"],
+  ["Ticket", "Tap it for the details"],
+] as const;
+
 /** Resolves when `ok()` holds, or after 15 s. */
 const until = (ok: () => boolean) =>
   new Promise<void>((done) => {
@@ -655,14 +690,6 @@ const until = (ok: () => boolean) =>
     const tick = () => (ok() || performance.now() - t0 > 15000 ? done() : setTimeout(tick, 50));
     tick();
   });
-
-const hostOf = (u: string) => {
-  try {
-    return new URL(u).hostname;
-  } catch {
-    return u;
-  }
-};
 
 const STATE_LABEL_SHORT: Record<Exclude<ItemState, "hidden">, string> = {
   predicted: "predicted",

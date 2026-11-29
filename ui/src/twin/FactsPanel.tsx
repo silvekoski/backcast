@@ -36,6 +36,8 @@ interface Props {
   chains: ChainExport[];
   suppliers: SupplierProfile[];
   onClose: () => void;
+  /** A bottom sheet on a phone: full width, and the whole card scrolls, so a short landscape screen still shows the evidence. */
+  sheet?: boolean;
 }
 
 const minMax = (xs: (string | null | undefined)[]) => {
@@ -44,7 +46,7 @@ const minMax = (xs: (string | null | undefined)[]) => {
 };
 
 /** Room facts: predicted items, tender window, evidence chain with quotes and links, matched supplier and product. */
-export function FactsPanel({ room, floorName, items, events, day, tab, onTab, focusItem, signals, chains, suppliers, onClose }: Props) {
+export function FactsPanel({ room, floorName, items, events, day, tab, onTab, focusItem, signals, chains, suppliers, onClose, sheet }: Props) {
   const sigIds = useMemo(() => [...new Set(items.flatMap((i) => i.signal_ids ?? []))], [items]);
   const refs = useMemo(() => new Set(items.map((i) => i.timeline.tender_ref).filter(Boolean)), [items]);
   // Only the chains to this room's own tenders: every room cites the same building-wide signals, so a signal match is no room match.
@@ -93,22 +95,30 @@ export function FactsPanel({ room, floorName, items, events, day, tab, onTab, fo
   const matched = items.filter((i) => i.supplier_id);
   const winners = items.filter((i) => i.timeline.winner && i.timeline.awarded_at && i.timeline.awarded_at <= day);
 
+  const meta = (
+    <>
+      <div className="flex flex-wrap gap-1">
+        <Badge>{human(room.room_type)}</Badge>
+        <Badge>{floorName}</Badge>
+        {room.area_m2 != null && <Badge>{room.area_m2} m²</Badge>}
+      </div>
+      {room.department && <p className="text-muted-foreground text-xs">{room.department}</p>}
+    </>
+  );
+
   return (
-    <Card className="flex max-h-full w-[22rem] flex-col gap-3 overflow-hidden p-0 shadow-lg" role="dialog" aria-label={`Facts for ${room.label}`}>
-      <div className="flex items-start justify-between gap-2 px-4 pt-4">
+    <Card className={cn("flex max-h-full w-[22rem] flex-col gap-3 overflow-hidden p-0 shadow-lg", sheet && "h-full w-full overflow-y-auto overscroll-contain rounded-b-none pb-[env(safe-area-inset-bottom)]")} role="dialog" aria-label={`Facts for ${room.label}`}>
+      {/* In the sheet only the title row with the close button stays on top: a landscape phone keeps most of the sheet for the evidence. */}
+      <div className={cn("flex items-start justify-between gap-2 px-4 pt-4", sheet && "sticky top-0 z-10 -mb-3 items-center bg-white pt-2 pb-2")}>
         <div className="flex min-w-0 flex-col gap-1.5">
-          <CardTitle className="leading-snug">{room.label}</CardTitle>
-          <div className="flex flex-wrap gap-1">
-            <Badge>{human(room.room_type)}</Badge>
-            <Badge>{floorName}</Badge>
-            {room.area_m2 != null && <Badge>{room.area_m2} m²</Badge>}
-          </div>
-          {room.department && <p className="text-muted-foreground text-xs">{room.department}</p>}
+          <CardTitle className={cn("leading-snug", sheet && "truncate")}>{room.label}</CardTitle>
+          {!sheet && meta}
         </div>
-        <Button variant="ghost" size="icon" className="size-8" onClick={onClose} aria-label="Close the room facts">
+        <Button variant="ghost" size="icon" className={sheet ? "bg-muted size-11 shrink-0" : "size-8 pointer-coarse:size-11"} onClick={onClose} aria-label="Close the room facts">
           <XClose />
         </Button>
       </div>
+      {sheet && <div className="flex flex-col gap-1.5 px-4 pt-1">{meta}</div>}
       <div className="bg-muted mx-4 rounded-xl px-3 py-2 text-sm">
         <span className="text-muted-foreground">Tender window: </span>
         {start && end ? (
@@ -125,13 +135,19 @@ export function FactsPanel({ room, floorName, items, events, day, tab, onTab, fo
           </div>
         )}
       </div>
-      <Tabs value={tab} onValueChange={(v) => onTab(v as FactsTab)} className="flex min-h-0 flex-1 flex-col gap-2">
+      <Tabs value={tab} onValueChange={(v) => onTab(v as FactsTab)} className={cn("flex min-h-0 flex-1 flex-col gap-2", sheet && "flex-none")}>
         <TabsList className="mx-4">
-          <TabsTrigger value="items">Items ({items.length})</TabsTrigger>
-          <TabsTrigger value="evidence">Evidence ({roomEvents.length + sigIds.length})</TabsTrigger>
-          <TabsTrigger value="supplier">Supplier</TabsTrigger>
+          <TabsTrigger value="items" className={cn("pointer-coarse:h-11", sheet && "h-11")}>
+            Items ({items.length})
+          </TabsTrigger>
+          <TabsTrigger value="evidence" className={cn("pointer-coarse:h-11", sheet && "h-11")}>
+            Evidence ({roomEvents.length + sigIds.length})
+          </TabsTrigger>
+          <TabsTrigger value="supplier" className={cn("pointer-coarse:h-11", sheet && "h-11")}>
+            Supplier
+          </TabsTrigger>
         </TabsList>
-        <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-4">
+        <div className={cn("min-h-0 flex-1 overflow-y-auto px-4 pb-4", sheet && "flex-none overflow-visible")}>
           <TabsContent value="items" className="flex flex-col gap-2">
             {items.length === 0 && <p className="text-muted-foreground text-sm">No predicted items for this room.</p>}
             {items.map((i) => {

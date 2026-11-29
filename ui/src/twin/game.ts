@@ -7,7 +7,7 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { float, fract, max, mix, normalLocal, normalWorld, positionWorld, step, texture, triplanarTexture, uv, vec2, vec3 } from "three/tsl";
 import type { TwinRoom } from "@/types/backcast";
 import { asset } from "@/lib";
-import { C, CELL, STATE_COLOR, WALL_H, type FloorObj, type TwinEngine } from "./engine";
+import { C, CELL, COARSE, STATE_COLOR, WALL_H, type FloorObj, type TwinEngine } from "./engine";
 import { centroid, RANK, roomAt } from "./model";
 
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
@@ -63,6 +63,8 @@ export interface GameState {
   ring: string | null;
   walking: boolean;
   prompt: string | null;
+  /** Camera yaw in radians, for a script that steers with the touch joystick. */
+  yaw: number;
 }
 
 /** Seeded random numbers, so the trees stand in the same places on every load. */
@@ -102,6 +104,8 @@ export class Game {
   yaw = Math.PI;
   pitch = 0.28;
   private camDist = 4.6;
+  /** The touch joystick: x right, y down, length 0 to 1. */
+  stick = { x: 0, y: 0 };
   private focus = new THREE.Vector3();
   private lastLook = -1e9;
   private camInit = false;
@@ -260,7 +264,7 @@ export class Game {
       this.root.add(this.trees);
       const rand = rng(42);
       let placed = 0;
-      for (let k = 0; k < 600 && placed < 70; k++) {
+      for (let k = 0; k < 600 && placed < (COARSE ? 30 : 70); k++) {
         const x = (rand() - 0.5) * (fo.w + 2 * MARGIN - 6);
         const z = (rand() - 0.5) * (fo.h + 2 * MARGIN - 6);
         if (Math.abs(x) < aw / 2 + 3 && Math.abs(z) < ah / 2 + 3) continue;
@@ -712,6 +716,11 @@ export class Game {
     this.lastLook = performance.now();
   }
 
+  /** Pinch: the camera distance times k. */
+  zoom(k: number) {
+    this.camDist = THREE.MathUtils.clamp(this.camDist * k, 2.2, 10);
+  }
+
   setLook(yaw: number, pitch: number) {
     this.yaw = yaw;
     this.pitch = THREE.MathUtils.clamp(pitch, -0.35, 1.2);
@@ -755,10 +764,15 @@ export class Game {
     this.slowFrames = dt > 0.1 ? this.slowFrames + 1 : 0;
     if (this.slowFrames > 5 && this.trees.visible) this.trees.visible = false;
     const k = (...codes: string[]) => (codes.some((c) => keys.has(c)) ? 1 : 0);
-    const fwd = k("KeyW", "ArrowUp") - k("KeyS", "ArrowDown");
-    const side = k("KeyD") - k("KeyA");
+    let fwd = k("KeyW", "ArrowUp") - k("KeyS", "ArrowDown");
+    let side = k("KeyD") - k("KeyA");
     this.yaw += (k("ArrowLeft") - k("ArrowRight")) * dt * 2; // keyboard-only players turn with the arrow keys
-    const sprint = k("ShiftLeft", "ShiftRight") === 1;
+    const push = Math.hypot(this.stick.x, this.stick.y);
+    if (push > 0.15) {
+      fwd = -this.stick.y;
+      side = this.stick.x;
+    }
+    const sprint = k("ShiftLeft", "ShiftRight") === 1 || push > 0.9; // the stick runs at its rim
     let moving = false;
     if (this.auto && (fwd || side)) {
       this.auto.done(); // the player takes over
@@ -768,7 +782,7 @@ export class Game {
       moving = this.followPath(now);
     } else {
       const len = Math.hypot(fwd, side);
-      const target = len > 0 ? (sprint ? SPRINT : WALK) : 0;
+      const target = len > 0 ? (sprint ? SPRINT : WALK * Math.min(1, len)) : 0;
       this.speed = THREE.MathUtils.damp(this.speed, target, 9, dt);
       if (len > 0) {
         const fx = -Math.sin(this.yaw);
@@ -1051,13 +1065,11 @@ export class Game {
     }
     g.restore();
     // Target: the ticket ring, or the lift when the ring is on another floor. Clamped to the rim.
-    const ring = target && this.ringOf(target.id);
-    if (ring) {
-      const viaLift = ring.floor !== this.floor && this.lift;
-      const tx = viaLift ? this.lift!.x : ring.x;
-      const tz = viaLift ? this.lift!.z : ring.z;
-      const dx = tx - this.pos.x;
-      const dz = tz - this.pos.z;
+    const tp = target && this.targetPoint(target.id);
+    if (tp) {
+      const { viaLift } = tp;
+      const dx = tp.x - this.pos.x;
+      const dz = tp.z - this.pos.z;
       const c0 = Math.cos(this.yaw);
       const s0 = Math.sin(this.yaw);
       let px = R + (dx * c0 - dz * s0) * S;
@@ -1080,17 +1092,27 @@ export class Game {
       g.strokeStyle = "#fff";
       g.lineWidth = 1.5;
       g.stroke();
-      const label = viaLift ? `Lift · ${Math.round(Math.hypot(dx, dz))} m` : `${Math.round(Math.hypot(dx, dz))} m`;
+      // The 120 px touch minimap has no room for the prefix. Its ticket line says "lift".
+      const label = viaLift && R >= 80 ? `Lift · ${tp.m} m` : `${tp.m} m`;
       g.font = `600 12px "JetBrains Mono Variable", ui-monospace, monospace`;
       g.textAlign = "center";
-      // The label goes toward the centre, except near the centre, where it moves away so it never covers the player arrow.
+      const w = g.measureText(label).width;
+      // Keep the label inside the round map: its x stays within the chord at its height (the text box is about y - 10 to y + 3).
+      const fit = (y: number) => {
+        const half = Math.sqrt(Math.max(0, (R - 5) ** 2 - Math.max((y - 10 - R) ** 2, (y + 3 - R) ** 2)));
+        return half < w / 2 ? R : Math.min(Math.max(px, R - half + w / 2), R + half - w / 2);
+      };
+      const onArrow = (x: number, y: number) => Math.abs(x - R) < w / 2 + 10 && y + 3 > R - 11 && y - 10 < R + 11;
+      // The label goes toward the centre, except near the centre, where it moves away. It never covers the player arrow.
       const away = Math.hypot(px - R, py - R) < 24;
-      const ty = py > R !== away ? py - 11 : py + 19;
+      let ty = py > R !== away ? py - 11 : py + 19;
+      if (onArrow(fit(ty), ty)) ty = ty < py ? py + 19 : py - 11;
+      const tx = fit(ty);
       g.lineWidth = 3;
       g.strokeStyle = "#fff";
-      g.strokeText(label, px, ty);
+      g.strokeText(label, tx, ty);
       g.fillStyle = C.ink;
-      g.fillText(label, px, ty);
+      g.fillText(label, tx, ty);
     }
     // Player arrow: the body heading in the turned map.
     g.translate(R, R);
@@ -1114,10 +1136,20 @@ export class Game {
     g.stroke();
   }
 
+  /** Where the ticket ring is, or the lift when the ring is on another floor, and its distance in whole meters. */
+  targetPoint(id: string) {
+    const ring = this.ringOf(id);
+    if (!ring) return null;
+    const viaLift = ring.floor !== this.floor && !!this.lift;
+    const x = viaLift ? this.lift!.x : ring.x;
+    const z = viaLift ? this.lift!.z : ring.z;
+    return { x, z, viaLift, m: Math.round(Math.hypot(x - this.pos.x, z - this.pos.z)) };
+  }
+
   state(): GameState {
     const fo = this.floor;
     const outside = fo === this.e.floors[0] && !this.isInside(fo, this.pos.x, this.pos.z);
-    return { loaded: this.loaded, floor: fo.f.floor, x: +this.pos.x.toFixed(2), z: +this.pos.z.toFixed(2), outside, night: this.nightTarget === 1, flashlight: this.flashlight, ring: this.ringId, walking: !!this.auto, prompt: this.prompt };
+    return { loaded: this.loaded, floor: fo.f.floor, x: +this.pos.x.toFixed(2), z: +this.pos.z.toFixed(2), outside, night: this.nightTarget === 1, flashlight: this.flashlight, ring: this.ringId, walking: !!this.auto, prompt: this.prompt, yaw: +this.yaw.toFixed(4) };
   }
 
   private isInside(fo: FloorObj, x: number, z: number) {

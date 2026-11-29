@@ -21,6 +21,11 @@
   --warn: #b44a0d;
   --bad: #d23f31;
   --chart: #4a90f0;
+  /* HUD edges inside the notch and the home bar (index.html has viewport-fit=cover). Without a notch they equal 0.75rem. */
+  --st: max(0.75rem, env(safe-area-inset-top));
+  --sr: max(0.75rem, env(safe-area-inset-right));
+  --sb: max(0.75rem, env(safe-area-inset-bottom));
+  --sl: max(0.75rem, env(safe-area-inset-left));
 }
 
 @theme inline {
@@ -78,6 +83,9 @@
     overflow-wrap: anywhere;
     font-feature-settings: "cv11", "ss01";
     -webkit-font-smoothing: antialiased;
+    /* A phone in landscape: keep the pages out of the notch. */
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
   }
   h1,
   h2,

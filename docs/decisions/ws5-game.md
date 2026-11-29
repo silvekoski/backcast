@@ -56,3 +56,42 @@ The user asked for a demo more like yard-simulation and nightshift. Walk mode (`
 - The plans have about 5 px per metre, so the walls are coarse boxes and the Noodi wing is one large hall.
 - The About page credits (`ui/src/pages/About.tsx`) do not name the game assets. The F1 card in the game does. A line for About: 3D game assets: "Spruce" by randum (CC BY 4.0), Microsoft Rocketbox technician (MIT), Poly Haven textures (CC0).
 - The Twin bundle is now about 1015 kB (288 kB gzipped). The wall and needle node materials add about 90 kB of it (decision 22).
+
+## Mobile (touch) decisions, 2026-11-29
+
+The user asked for a game that works on a phone. Walk mode now plays with touch only, on phones and tablets, in landscape and in portrait.
+
+26. **One touch flag.** `useTouch()` (`ui/src/twin/TouchControls.tsx`) is true for `(pointer: coarse)`. A touch laptop sets it at its first touch. With the flag off, the desktop HUD is the same as before.
+27. **Touch controls.** The left half of the screen is the joystick zone. The stick rests at the bottom left and comes to the thumb when the thumb lands elsewhere. A push to the rim runs (the knob turns blue). The right half turns and tilts the camera. Two fingers on the right half pinch the camera distance (2.2 m to 10 m).
+28. **Buttons.** E, Jump, flashlight and day or night act on pointer down, so a tap works while the other thumb holds the stick. Help and Photo act on click. On pointer down, the click that follows lands on the new layer and closes it again.
+29. **No pointer lock on touch.** The engine asks for pointer lock only for a mouse pointer.
+30. **Compact HUD.** The ticket is one line with the items and the distance to the ring (`Game.targetPoint`). A tap opens the full ticket. The radio call is a short banner for 6 s, then a "Radio call" chip that opens it again. The minimap is 120 px. The key hints hide, and F1 help shows the touch controls.
+31. **Evidence sheet.** The Facts panel is a bottom sheet at 60 % height. The whole card scrolls, so a short landscape screen still shows the evidence. Only the title row with the close button stays on top (decision 43). Toasts go above the sheet.
+32. **Safe areas.** `index.html` has `viewport-fit=cover`. `index.css` defines `--st`, `--sr`, `--sb` and `--sl` as the larger of 0.75rem and the safe area inset. The HUD uses them on touch. The body has a left and right safe area padding for the landscape notch.
+33. **Page behaviour.** The full-screen game root has `touch-action: none`. On touch, the page root gets `overflow: hidden` and no overscroll while the game is open. The sheet and the win card are scroll containers, so they still scroll. A dismissible chip says that landscape gives a wider view. It hides in landscape.
+34. **Phone speed.** A coarse pointer caps the pixel ratio at 1.5, uses WebGL 2 (WebGPU still fails on many phone drivers) and places 30 spruces instead of 70. There are still no shadow maps and one texture per floor.
+35. **App shell.** Under 1024 px the header shows a menu button with the page name. It opens the links as a list. At 1024 px and up the row of links is as before. On the Buildings page under 1024 px, the floor row goes under the mode bar (decision 37). Under 640 px the mode tabs show labels only.
+36. **Script additions.** `window.__twin.game.route(roomId)` gives the path on the current floor to the ticket ring in that room. When the ring is on another floor, the path goes to the lift (decision 46). `state().yaw` gives the camera yaw. The touch test uses them to steer the joystick. The desktop API is unchanged.
+
+### Mobile review fixes, 2026-11-29
+
+37. **Buildings bars.** Under 1024 px the view and floor row goes under the mode bar. At 640 px to 725 px the row covered the Photo tab (iPhone SE landscape is 667 px). A notch inset also narrows the content of an 844 px or 852 px phone below the width that the two bars need. All phones in landscape are under 1024 px. The hint and the room panel move down with the row (`BELOW_BARS` in `Twin.tsx`).
+38. **Toast and radio call.** On touch, the toast and the radio banner share the top band in landscape. While the evidence sheet or a toast is up, the next radio call waits. A radio banner that shows already becomes the "Radio call" chip. In landscape the toast stops 0.75rem before the minimap column on each side.
+39. **Touch targets.** Every control of the touch HUD is at least 44 px in both directions. This includes Leave, the ticket line, the radio chip and its Source link. It also includes the hint close, the sheet close and tabs, the win card buttons and the photo exit. A coarse pointer gives 44 px to the Buildings mode tabs and the view, floor, help and play buttons. The panel close, the panel tabs and the header links get 44 px too. Under 1024 px the header menu button and its links are 44 px. Content links in the evidence stay as text links.
+40. **Sheet covers the corners.** While the evidence sheet is open, the touch controls do not show, and Leave and the plan chip are invisible. Before, they showed half cut at the sides of the sheet.
+41. **Plan chip on touch.** The touch HUD shows its own plan chip (`PlanChip` in `GameHud.tsx`). In portrait it goes under Leave and wraps inside the 120 px column. In landscape it sits left of the minimap, where no toast goes. The whole chip is the link and it is 44 px tall.
+42. **Touch wording.** On touch the photo exit button says "Exit photo mode". It stays on screen in photo mode, because a phone has no P or Esc key. The Buildings hint says "Drag to pan. Pinch to zoom. Tap a room for its facts."
+43. **Sheet header.** In the sheet only the title row and the close button stay on top. The badges and the department scroll with the content. On a 343 px tall screen the sticky part is about 60 px, not 90 px.
+44. **Ticket card in landscape.** The open ticket can use the full height, so it shows the playbook and the footer. The radio chip and the portrait hint hide under it and keep their state.
+45. **Minimap label.** On the 120 px minimap the label is the distance only, because the ticket line says "lift". On both sizes the label stays inside the round map. It moves to the other side of the marker when it would cover the player arrow.
+46. **route().** `route(roomId)` picks the ticket like `walkTo` (the open ticket first). A ring on another floor gives a path to the lift. Before, it gave the path to the first ticket of the room on the current floor.
+
+### Mobile checks
+
+- `node src/twin/mobile-shots.mjs` (from `ui/`) serves `dist` on port 5194 (`MOBILE_PORT`). It emulates iPhone 14 Pro in landscape and portrait, Pixel 7 in landscape, iPhone SE (3rd gen) in landscape and iPad Pro 11 in portrait. It opens the menu, taps Buildings and Walk, and drags the look area and the joystick with CDP touch events. It steers into the first ticket ring, waits for the evidence, scrolls the sheet and taps every button. On the first device it steers to the rings of tickets 2 and 3 along `game.route`, through the lift. It checks that no control covers a mode tab and that all game controls are at least 44 px. It also checks that the toast is clear of the radio banner and the minimap, and that the win card buttons are on screen. Screenshots go to `/tmp/mobile-shots/<device>/`.
+- Frame rate in that run: 57 to 66 fps at every size, with the GPU flags. Emulation does not slow the GPU. A real mid-range phone is slower. The phone settings in decision 34 aim at 30 fps there, but no real phone was measured.
+
+### Open for the lead (mobile)
+
+- No test ran on a real iPhone or Android phone. Mobile Safari is not in the test, because Playwright WebKit is not installed here.
+- A jump in a ticket ring starts the ring timer again, so the evidence opens a second time after landing. The desktop does the same. It is not changed.

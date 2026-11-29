@@ -20,6 +20,8 @@ export const CELL = 2; // walls layer pixels per wall cell
 export const WALL_H = 3.0;
 const ITEM_SCALE = { overview: 4, walk: 1.25 };
 const TOP_PHI = 0;
+/** A phone or a tablet: a lower pixel ratio, WebGL 2 and fewer trees, for about 30 fps on a mid-range phone. */
+export const COARSE = matchMedia("(pointer: coarse)").matches;
 const ORBIT_PHI = 0.95;
 
 export interface EngineHooks {
@@ -181,8 +183,9 @@ export class TwinEngine {
     if (opts.floor !== undefined) this.floorSel = opts.floor;
     if (opts.day) this.day = opts.day;
     this.mats = makeMaterials(C);
-    this.renderer = new THREE.WebGPURenderer({ antialias: true, forceWebGL: !!opts.webgl });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    // WebGPU on phones still fails on many drivers, so phones take WebGL 2 (the safe default).
+    this.renderer = new THREE.WebGPURenderer({ antialias: true, forceWebGL: !!opts.webgl || COARSE });
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, COARSE ? 1.5 : 2));
     this.renderer.setClearColor(C.bg, 1);
     // Headless Chromium on SwiftShader drops its WebGPU device after a few frames. Fall back instead of a blank view.
     this.renderer.onDeviceLost = (info: { api: string; message: string }) => {
@@ -821,7 +824,8 @@ export class TwinEngine {
       const d = this.down;
       this.down = null;
       if (this.view === "walk") {
-        if (document.pointerLockElement !== el) el.requestPointerLock?.()?.catch?.(() => undefined);
+        // No pointer lock on touch: the touch controls turn the camera.
+        if (document.pointerLockElement !== el && e.pointerType === "mouse") el.requestPointerLock?.()?.catch?.(() => undefined);
         return;
       }
       if (!d || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 5 || performance.now() - d.t > 600) return;
