@@ -61,6 +61,8 @@ export function FactsPanel({ room, floorName, items, events, day, tab, onTab, fo
         .filter((x) => x.links.length > 0),
     [chains, refs],
   );
+  // TwinEvent has no quote field: a signal event takes the quote of the signal row with the same URL (signals.json).
+  const byUrl = useMemo(() => new Map([...signals.values()].map((s) => [s.url, s])), [signals]);
   const roomEvents = useMemo(() => events.filter((e) => e.room_ids?.includes(room.room_id)).sort((a, b) => a.date.localeCompare(b.date)), [events, room.room_id]);
   const start = minMax(items.map((i) => i.window_start));
   const end = minMax(items.map((i) => i.window_end));
@@ -147,6 +149,7 @@ export function FactsPanel({ room, floorName, items, events, day, tab, onTab, fo
               <ol className="flex flex-col gap-2.5 border-l pl-3">
                 {roomEvents.map((e, k) => {
                   const future = e.date > day;
+                  const s = byUrl.get(e.url);
                   return (
                     <li key={k} className={cn("relative flex flex-col gap-0.5 text-sm", future && "opacity-45")}>
                       <span className={cn("absolute top-1.5 -left-[17px] size-2 rounded-full", e.kind === "award" ? "bg-good" : e.kind === "tender" ? "bg-primary" : "bg-muted-foreground")} />
@@ -156,7 +159,7 @@ export function FactsPanel({ room, floorName, items, events, day, tab, onTab, fo
                         {future && <span className="text-muted-foreground">later</span>}
                       </div>
                       <span>{e.title}</span>
-                      {"quote" in e && typeof e.quote === "string" && <Quote text={e.quote} />}
+                      {s && <Quote text={s.quote} en={s.quote_en} lang={s.language} />}
                       <ExtLink href={e.url} className="text-xs" />
                     </li>
                   );

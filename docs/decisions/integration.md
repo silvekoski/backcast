@@ -1,0 +1,6 @@
+# Integration decisions (final pass, 2026-11-29)
+
+1. **ws1 link tests read only the ws1 notice parts.** `test_ws1_link_data.py` now builds a temp view `ws1_notices` over notices/main and notices/ted_api. notices/ted_api_test is the ws4 backtest universe. `procedures.load_notices` also leaves it out, so the old tests failed on it. The duplicate check and the 212960-2016 check still read the full notices view.
+2. **Marker `needs_data`.** conftest.py registers it, so pytest gives no "unknown mark" warning.
+3. **Desk rules with no playbook file.** The cards of B1, B2 and the FIRI roadmap rule have no playbook entry. SignalDetail now shows the rule name (the same names as `RULE_NAMES` in mcp_server.py) and the rule text. It gives no link to a playbook page that does not exist. The About page now says "a playbook or a baseline rule". We did not export the baselines as playbooks, because the backtest scores them as baselines, not as playbooks.
+4. **Card text with a cut second copy.** `desk.run._one_copy` missed a second title copy when the upstream cut ends inside a word. The first check matched and blocked the second check. Now both checks run. When the cut copy is dropped, the rest is whole, so `purchase_text` adds no ellipsis. A test is in test_ws6_fix_pure.py.

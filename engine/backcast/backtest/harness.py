@@ -353,10 +353,11 @@ def evaluate(pb, raw: dict | None, run_id: str = "adhoc", d: Data | None = None,
         out["preds"][f], out["stats"][f] = preds, st
         out["results"][f] = M.result(preds, run_id, p.fold, p.name, "playbook", pb.id, set(cov), None, cost)
     if {"test", "fold1", "fold2"} <= set(folds):
-        out["gate"], out["gate_passed"] = M.gate(out["results"]["test"], out["preds"]["test"],
-                                                 out["results"]["fold1"], out["results"]["fold2"], baseline_median())
         br = M.BaseRate(d).rate(out["preds"]["test"], P["test"].end)
         out["base_rate"], out["lift"] = br, M.lift(out["results"]["test"].precision, br)
+        out["gate"], out["gate_passed"] = M.gate(out["results"]["test"], out["preds"]["test"],
+                                                 out["results"]["fold1"], out["results"]["fold2"], baseline_median(),
+                                                 out["lift"])
     return out
 
 

@@ -5,23 +5,8 @@
   "title": "Zoning plan 8757 proposal: Sähkötalo new part will hold laboratories",
   "url": "https://www.tampere.fi/sites/default/files/2023-06/3_asemakaavahdotuksen_selostus_ehdotus_8757.pdf",
   "room_ids": [
-   "tuni-sahkotalo-noodi-f1-f",
-   "tuni-sahkotalo-noodi-f1-e",
-   "tuni-sahkotalo-noodi-f1-j+b",
-   "tuni-sahkotalo-noodi-f1-a",
-   "tuni-sahkotalo-noodi-f1-i",
    "tuni-sahkotalo-noodi-f1-noodi",
-   "tuni-sahkotalo-noodi-f2-sf212a",
-   "tuni-sahkotalo-noodi-f2-e",
-   "tuni-sahkotalo-noodi-f2-j+b",
-   "tuni-sahkotalo-noodi-f2-a",
-   "tuni-sahkotalo-noodi-f2-i",
    "tuni-sahkotalo-noodi-f2-noodi",
-   "tuni-sahkotalo-noodi-f3-f",
-   "tuni-sahkotalo-noodi-f3-e",
-   "tuni-sahkotalo-noodi-f3-j+b",
-   "tuni-sahkotalo-noodi-f3-a",
-   "tuni-sahkotalo-noodi-f3-i",
    "tuni-sahkotalo-noodi-f3-noodi"
   ],
   "item_ids": []
@@ -32,26 +17,35 @@
   "title": "Tampere University is embarking on a major renovation and expansion of the Sähkötalo building on the Hervanta campus",
   "url": "https://tuni.fi/en/news/construction-set-begin-new-experimental-research-hub-hervanta-campus-tampere-university",
   "room_ids": [
-   "tuni-sahkotalo-noodi-f1-f",
-   "tuni-sahkotalo-noodi-f1-e",
-   "tuni-sahkotalo-noodi-f1-j+b",
    "tuni-sahkotalo-noodi-f1-a",
-   "tuni-sahkotalo-noodi-f1-i",
+   "tuni-sahkotalo-noodi-f1-e",
+   "tuni-sahkotalo-noodi-f1-f",
+   "tuni-sahkotalo-noodi-f1-j+b",
    "tuni-sahkotalo-noodi-f1-noodi",
-   "tuni-sahkotalo-noodi-f2-sf212a",
+   "tuni-sahkotalo-noodi-f2-a",
    "tuni-sahkotalo-noodi-f2-e",
    "tuni-sahkotalo-noodi-f2-j+b",
-   "tuni-sahkotalo-noodi-f2-a",
-   "tuni-sahkotalo-noodi-f2-i",
    "tuni-sahkotalo-noodi-f2-noodi",
-   "tuni-sahkotalo-noodi-f3-f",
-   "tuni-sahkotalo-noodi-f3-e",
-   "tuni-sahkotalo-noodi-f3-j+b",
+   "tuni-sahkotalo-noodi-f2-sf212a",
    "tuni-sahkotalo-noodi-f3-a",
-   "tuni-sahkotalo-noodi-f3-i",
+   "tuni-sahkotalo-noodi-f3-e",
+   "tuni-sahkotalo-noodi-f3-f",
+   "tuni-sahkotalo-noodi-f3-j+b",
    "tuni-sahkotalo-noodi-f3-noodi"
   ],
   "item_ids": []
+ },
+ {
+  "date": "2024-12-02",
+  "kind": "signal",
+  "title": "Research Infrastructure for Future Wireless Communication Networks",
+  "url": "https://research.fi/en/results/funding/81970",
+  "room_ids": [
+   "tuni-sahkotalo-noodi-f2-sf212a"
+  ],
+  "item_ids": [
+   "tuni-sahkotalo-noodi-f2-sf212a-rf_chamber-48"
+  ]
  },
  {
   "date": "2025-10-28",
@@ -59,26 +53,59 @@
   "title": "The construction of Noodi, a state-of-the-art research infrastructure and new hub for experimental research, is progressing on the Hervanta campus of Tampere University",
   "url": "https://www.tuni.fi/en/news/construction-noodi-within-sahkotalo-building-reaches-roof-level-one-finlands-largest",
   "room_ids": [
-   "tuni-sahkotalo-noodi-f1-f",
-   "tuni-sahkotalo-noodi-f1-e",
-   "tuni-sahkotalo-noodi-f1-j+b",
    "tuni-sahkotalo-noodi-f1-a",
-   "tuni-sahkotalo-noodi-f1-i",
+   "tuni-sahkotalo-noodi-f1-e",
+   "tuni-sahkotalo-noodi-f1-f",
+   "tuni-sahkotalo-noodi-f1-j+b",
    "tuni-sahkotalo-noodi-f1-noodi",
-   "tuni-sahkotalo-noodi-f2-sf212a",
+   "tuni-sahkotalo-noodi-f2-a",
    "tuni-sahkotalo-noodi-f2-e",
    "tuni-sahkotalo-noodi-f2-j+b",
-   "tuni-sahkotalo-noodi-f2-a",
-   "tuni-sahkotalo-noodi-f2-i",
    "tuni-sahkotalo-noodi-f2-noodi",
-   "tuni-sahkotalo-noodi-f3-f",
-   "tuni-sahkotalo-noodi-f3-e",
-   "tuni-sahkotalo-noodi-f3-j+b",
+   "tuni-sahkotalo-noodi-f2-sf212a",
    "tuni-sahkotalo-noodi-f3-a",
-   "tuni-sahkotalo-noodi-f3-i",
+   "tuni-sahkotalo-noodi-f3-e",
+   "tuni-sahkotalo-noodi-f3-f",
+   "tuni-sahkotalo-noodi-f3-j+b",
    "tuni-sahkotalo-noodi-f3-noodi"
   ],
   "item_ids": []
+ },
+ {
+  "date": "2025-11-20",
+  "kind": "signal",
+  "title": "3D Material Microstructure Assessment and Visualization",
+  "url": "https://research.fi/en/results/funding/86344",
+  "room_ids": [
+   "tuni-sahkotalo-noodi-f2-noodi"
+  ],
+  "item_ids": [
+   "tuni-sahkotalo-noodi-f2-noodi-micro_ct-53"
+  ]
+ },
+ {
+  "date": "2025-12-23",
+  "kind": "tender",
+  "title": "Noodin laboratoriokalusteiden hankinta",
+  "url": "https://ted.europa.eu/en/notice/-/detail/856608-2025",
+  "room_ids": [
+   "tuni-sahkotalo-noodi-f1-noodi"
+  ],
+  "item_ids": [
+   "tuni-sahkotalo-noodi-f1-noodi-lab_furniture-44"
+  ]
+ },
+ {
+  "date": "2026-03-17",
+  "kind": "tender",
+  "title": "Laboratoriopesukoneet välinehuollolle (uuteen laboratoriotilaan)",
+  "url": "https://www.hankintailmoitukset.fi/fi/public/procedure/29325/enotice/43988/",
+  "room_ids": [
+   "tuni-sahkotalo-noodi-f1-noodi"
+  ],
+  "item_ids": [
+   "tuni-sahkotalo-noodi-f1-noodi-other-45"
+  ]
  },
  {
   "date": "2026-04-22",
@@ -89,7 +116,19 @@
    "tuni-sahkotalo-noodi-f3-noodi"
   ],
   "item_ids": [
-   "tuni-sahkotalo-noodi-f3-noodi-ult_freezer-41"
+   "tuni-sahkotalo-noodi-f3-noodi-ult_freezer-39"
+  ]
+ },
+ {
+  "date": "2026-05-11",
+  "kind": "award",
+  "title": "Laboratoriopesukoneet välinehuollolle (uuteen laboratoriotilaan): SteelcoBelimed Oy",
+  "url": "https://www.hankintailmoitukset.fi/fi/public/procedure/29325/enotice/48712/",
+  "room_ids": [
+   "tuni-sahkotalo-noodi-f1-noodi"
+  ],
+  "item_ids": [
+   "tuni-sahkotalo-noodi-f1-noodi-other-45"
   ]
  },
  {
@@ -101,7 +140,7 @@
    "tuni-sahkotalo-noodi-f1-noodi"
   ],
   "item_ids": [
-   "tuni-sahkotalo-noodi-f1-noodi-light_microscope-16"
+   "tuni-sahkotalo-noodi-f1-noodi-light_microscope-15"
   ]
  },
  {
@@ -113,8 +152,8 @@
    "tuni-sahkotalo-noodi-f1-noodi"
   ],
   "item_ids": [
-   "tuni-sahkotalo-noodi-f1-noodi-biosafety_cabinet-9",
-   "tuni-sahkotalo-noodi-f1-noodi-glove_box-14"
+   "tuni-sahkotalo-noodi-f1-noodi-biosafety_cabinet-8",
+   "tuni-sahkotalo-noodi-f1-noodi-glove_box-13"
   ]
  },
  {
@@ -162,7 +201,7 @@
    "tuni-sahkotalo-noodi-f1-noodi"
   ],
   "item_ids": [
-   "tuni-sahkotalo-noodi-f1-noodi-light_microscope-16"
+   "tuni-sahkotalo-noodi-f1-noodi-light_microscope-15"
   ]
  },
  {
@@ -174,19 +213,19 @@
    "tuni-sahkotalo-noodi-f1-noodi"
   ],
   "item_ids": [
-   "tuni-sahkotalo-noodi-f1-noodi-incubator-10"
+   "tuni-sahkotalo-noodi-f1-noodi-incubator-9"
   ]
  },
  {
   "date": "2026-07-01",
   "kind": "award",
   "title": "Laboratoriotason kylmälaitteiden hankinta uuteen Noodi-rakennukseen: Labo Line Oy",
-  "url": "https://www.hankintailmoitukset.fi/fi/public/procedure/31374/enotice/52764/",
+  "url": "https://ted.europa.eu/en/notice/-/detail/452667-2026",
   "room_ids": [
    "tuni-sahkotalo-noodi-f3-noodi"
   ],
   "item_ids": [
-   "tuni-sahkotalo-noodi-f3-noodi-ult_freezer-41"
+   "tuni-sahkotalo-noodi-f3-noodi-ult_freezer-39"
   ]
  },
  {
@@ -210,8 +249,8 @@
    "tuni-sahkotalo-noodi-f1-noodi"
   ],
   "item_ids": [
-   "tuni-sahkotalo-noodi-f1-noodi-biosafety_cabinet-9",
-   "tuni-sahkotalo-noodi-f1-noodi-glove_box-14"
+   "tuni-sahkotalo-noodi-f1-noodi-biosafety_cabinet-8",
+   "tuni-sahkotalo-noodi-f1-noodi-glove_box-13"
   ]
  },
  {
@@ -283,7 +322,7 @@
    "tuni-sahkotalo-noodi-f1-noodi"
   ],
   "item_ids": [
-   "tuni-sahkotalo-noodi-f1-noodi-incubator-10"
+   "tuni-sahkotalo-noodi-f1-noodi-incubator-9"
   ]
  },
  {
@@ -314,7 +353,7 @@
   "date": "2026-10-22",
   "kind": "award",
   "title": "An Anechoic Radio Frequency (RF) Chamber: ETS-Lindgren Oy",
-  "url": "https://ted.europa.eu/en/notice/-/detail/732509-2026",
+  "url": "https://www.hankintailmoitukset.fi/fi/public/procedure/34405/enotice/59888/",
   "room_ids": [
    "tuni-sahkotalo-noodi-f2-sf212a"
   ],

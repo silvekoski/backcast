@@ -8,6 +8,14 @@ import { Link } from "@/lib/router";
 import type { Brief, ChainExport, PlaybookExport, SignalCard, SupplierProfile } from "@/types/backcast";
 import { queueOf } from "./Signals";
 
+// Desk rules with no playbook file (same names as RULE_NAMES in engine/backcast/mcp_server.py). They get no playbook link.
+const RULE_NAMES: Record<string, string> = {
+  B1_prior_info: "Baseline B1: prior information notice",
+  B2_contract_end: "Baseline B2: contract end date",
+  B2_cancellation: "Baseline B2: cancelled procedure",
+  "roadmap-firi-2025": "FIRI roadmap 2025 to 2028: candidate forward rule",
+};
+
 export function SignalDetail({ id }: { id: string }) {
   const state = useData("cards.json");
   const playbooks = dataOr(useData("playbooks.json"), []);
@@ -135,9 +143,13 @@ function Detail({ card, rank, playbooks, chains, suppliers }: { card: SignalCard
           </Section>
           <Section title="Playbook and rule">
             <div className="flex flex-col gap-2 text-sm">
-              <Link to={`/playbooks/${encodeURIComponent(card.playbook_id)}`} className="text-primary font-medium hover:underline">
-                {pb?.playbook.name ?? card.playbook_id}
-              </Link>
+              {pb ? (
+                <Link to={`/playbooks/${encodeURIComponent(card.playbook_id)}`} className="text-primary font-medium hover:underline">
+                  {pb.playbook.name}
+                </Link>
+              ) : (
+                <span className="font-medium">{RULE_NAMES[card.playbook_id] ?? card.playbook_id}</span>
+              )}
               <span className="text-muted-foreground font-mono text-xs">{card.playbook_id}</span>
               {pb && (
                 <div className="flex flex-wrap gap-1">

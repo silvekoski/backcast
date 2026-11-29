@@ -24,7 +24,7 @@
   "public_date": "2023-06-30",
   "quote": "Uudisosaan tullaan siis keskittämään laboratoriotoimintoja",
   "quote_en": "Laboratory activities will therefore be concentrated in the new part",
-  "retrieved_at": "2026-11-29T01:19:41",
+  "retrieved_at": "2026-11-29T03:45:56",
   "signal_id": "constr-08e37b76fa929963",
   "source": "tampere_zoning",
   "synthetic": false,
@@ -57,13 +57,43 @@
   "public_date": "2024-05-07",
   "quote": "Tampere University is embarking on a major renovation and expansion of the Sähkötalo building on the Hervanta campus. The multi-phased construction project will begin in June 2024 and continue until 2027, marking the largest undertaking in the University’s ongoing Facilities Programme.",
   "quote_en": "Tampere University is embarking on a major renovation and expansion of the Sähkötalo building on the Hervanta campus. The multi-phased construction project will begin in June 2024 and continue until 2027, marking the largest undertaking in the University’s ongoing Facilities Programme.",
-  "retrieved_at": "2026-11-29T01:19:41",
+  "retrieved_at": "2026-11-29T03:45:56",
   "signal_id": "constr-1718f94f58dc4215",
   "source": "tuni_news",
   "synthetic": false,
   "title": "Tampere University is embarking on a major renovation and expansion of the Sähkötalo building on the Hervanta campus",
   "url": "https://tuni.fi/en/news/construction-set-begin-new-experimental-research-hub-hervanta-campus-tampere-university",
   "value_tier": ">10M"
+ },
+ {
+  "buyer_id": "FI-28445618",
+  "buyer_name": "Tampereen yliopisto",
+  "country": "FI",
+  "cpv_guess": [
+   "32400000"
+  ],
+  "date_confidence": "high",
+  "details_json": "{\"project_id\": 81970, \"acronym\": null, \"funder_project_number\": \"367800\", \"funder\": \"Research Council of Finland\", \"funding_type_src\": \"Research infrastructure\", \"call\": \"FIRI2024 Roadmap for national research infrastructures 2025–2028, second stage\", \"decision_maker\": \"Committee for research infrastructures\", \"approval_date\": \"2024-12-02\", \"start_year\": 2025, \"end_date\": \"2027-12-31\", \"amount_eur\": 417229.0, \"funding_type\": \"research_infrastructure\", \"lead_organisation\": \"Tampereen yliopisto\", \"org_role\": \"partner\", \"org_share_eur\": 417229.0, \"keyword_hits\": {\"research_infrastructure\": [\"research infrastructure\", \"tutkimusinfrastruktu\"]}, \"buyer_match\": \"reg_id\", \"buyer_match_score\": 100.0, \"quote_en_source\": \"record\", \"instruments_named\": [\"5G and 6G test network\"], \"title_en\": \"Research Infrastructure for Future Wireless Communication Networks\"}",
+  "expected_purchase": "5G/6G test network devices and capabilities",
+  "extractor": "connectors.research_fi+extract_grant.v1",
+  "family": "papers_grants",
+  "kind": "infrastructure_grant",
+  "language": "fi",
+  "location": null,
+  "org_unit": null,
+  "product_classes": [
+   "other"
+  ],
+  "public_date": "2024-12-02",
+  "quote": "FUWIRI projektiehdotus mahdollistaa 6G-lippulaivaohjelman tutkimusinfrastruktuurin FUWIRI päivittämisen ja operoinnin  tutkimusympäristöksi, jossa yhteisesti orkestroitu 5G/6G testiverkko mahdollistaa tutkimukseen pohjautuvien uusien  teknologiakomponenttien lisäämisen ja testaamisen liittyen tähän kansalliseen ja kansainvälisemmäksi muuttuvaan  testiverkkoympäristöön aina 2040-luvulle saakka.",
+  "quote_en": "Research Infrastructure for Future Wireless Communication Networks\nFUWIRI proposal shall address how the 6G Flagship Programme research enablers - FUWIRI – will be operated and gradually developed further to 6G networks.",
+  "retrieved_at": "2026-11-29T02:32:31",
+  "signal_id": "rfi:81970",
+  "source": "research_fi",
+  "synthetic": false,
+  "title": "Research Infrastructure for Future Wireless Communication Networks",
+  "url": "https://research.fi/en/results/funding/81970",
+  "value_tier": "100k-1M"
  },
  {
   "buyer_id": "FI-28445618",
@@ -90,12 +120,42 @@
   "public_date": "2025-10-28",
   "quote": "The construction of Noodi, a state-of-the-art research infrastructure and new hub for experimental research, is progressing on the Hervanta campus of Tampere University. The building has now reached roof height, with completion scheduled for the summer of 2026.",
   "quote_en": "The construction of Noodi, a state-of-the-art research infrastructure and new hub for experimental research, is progressing on the Hervanta campus of Tampere University. The building has now reached roof height, with completion scheduled for the summer of 2026.",
-  "retrieved_at": "2026-11-29T01:19:41",
+  "retrieved_at": "2026-11-29T03:45:56",
   "signal_id": "constr-47c03f210068b8fe",
   "source": "tuni_news",
   "synthetic": false,
   "title": "The construction of Noodi, a state-of-the-art research infrastructure and new hub for experimental research, is progressing on the Hervanta campus of Tampere University",
   "url": "https://www.tuni.fi/en/news/construction-noodi-within-sahkotalo-building-reaches-roof-level-one-finlands-largest",
   "value_tier": ">10M"
+ },
+ {
+  "buyer_id": "FI-28445618",
+  "buyer_name": "Tampereen yliopisto",
+  "country": "FI",
+  "cpv_guess": [
+   "33112000"
+  ],
+  "date_confidence": "high",
+  "details_json": "{\"project_id\": 86344, \"acronym\": null, \"funder_project_number\": \"373041\", \"funder\": \"Research Council of Finland\", \"funding_type_src\": \"Research infrastructure\", \"call\": \"2025 Thematic research infrastructures: Local research infrastructures to strengthen regional R&D activities\", \"decision_maker\": \"Other decision-maker of the Research Council of Finland\", \"approval_date\": \"2025-11-20\", \"start_year\": 2026, \"end_date\": \"2028-12-31\", \"amount_eur\": 1309227.0, \"funding_type\": \"research_infrastructure\", \"lead_organisation\": \"Tampereen yliopisto\", \"org_role\": \"leader\", \"org_share_eur\": 1309227.0, \"keyword_hits\": {\"instruments\": [\"mikrotomografi\"]}, \"buyer_match\": \"reg_id\", \"buyer_match_score\": 100.0, \"quote_en_source\": \"record\", \"instruments_named\": [\"X-ray microtomography device\"], \"title_en\": \"3D Material Microstructure Assessment and Visualization\"}",
+  "expected_purchase": "X-ray microtomography devices",
+  "extractor": "connectors.research_fi+extract_grant.v1",
+  "family": "papers_grants",
+  "kind": "infrastructure_grant",
+  "language": "fi",
+  "location": null,
+  "org_unit": null,
+  "product_classes": [
+   "micro_ct"
+  ],
+  "public_date": "2025-11-20",
+  "quote": "Röntgenmikrotomografia on korkean resoluution, näytettä tuhoamaton 3D-kuvantamismenetelmä, jolla voidaan paljastaa sisäisiä mikrorakenteita jopa alle mikrometrin tarkkuudella.",
+  "quote_en": "3D Material Microstructure Assessment and Visualization\nX-Ray Microtomography is a high-resolution, non-destructive 3D imaging method that reveals internal microstructures down to sub-micrometer scale.",
+  "retrieved_at": "2026-11-29T02:32:31",
+  "signal_id": "rfi:86344",
+  "source": "research_fi",
+  "synthetic": false,
+  "title": "3D Material Microstructure Assessment and Visualization",
+  "url": "https://research.fi/en/results/funding/86344",
+  "value_tier": "1M-10M"
  }
 ]

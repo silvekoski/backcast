@@ -53,7 +53,7 @@ expected_cpv_prefixes:
 suppliers_served:
 - sup-instruments
 backtest:
-  run_id: fac-20261129-030826
+  run_id: bt-20261129-050905
   train:
     hits: 2
     false_alarms: 1
@@ -132,6 +132,10 @@ backtest:
     passed: true
     value: 0.147622
     threshold: 0.5
+  - name: min_lift_over_base_rate
+    passed: true
+    value: 2.03
+    threshold: 1.2
   gate_passed: false
   consecutive_fails: 1
 retired_reason: null

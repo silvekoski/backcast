@@ -5,15 +5,15 @@
   "countries": 32,
   "installed_base": 1934,
   "notices": 28524,
-  "predictions": 18541,
-  "procedures": 17153,
+  "predictions": 16829,
+  "procedures": 17158,
   "signal_sources": 48,
-  "signals": 11867,
+  "signals": 11819,
   "ted_api_notices": 157935,
   "tenders": 12850
  },
  "default_building": "tuni-sahkotalo-noodi",
- "generated_at": "2026-11-29T03:29:13",
+ "generated_at": "2026-11-29T05:20:32",
  "links": {
   "demo": "https://silvekoski.github.io/backcast/",
   "repo": "https://github.com/silvekoski/backcast"

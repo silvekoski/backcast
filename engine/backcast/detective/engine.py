@@ -38,7 +38,7 @@ from backcast.models import Chain, ChainLink, FunnelRun, FunnelStage
 
 log = logging.getLogger("backcast.detective")
 WS, VERSION = "detective", "v1"
-JUDGE, TERMS = "detective_judge.v1", "detective_terms.v1"
+JUDGE, TERMS = "detective_judge.v2", "detective_terms.v1"
 W = {"buyer": 3.0, "unit": 1.0, "product": 2.0, "terms": 1.5, "cpv": 1.0, "place": 0.5, "time": 1.0, "prior": 1.0}
 MIN_SCORE = 5.0  # same buyer, time and a full family prior pass. Otherwise a topical overlap is needed
 OUT_TOKENS_PER_ITEM = 110
@@ -419,6 +419,18 @@ def _spent() -> float:
                                [WS]).fetchone()[0])
 
 
+def chain_costs(weights: dict[str, float], run_usd: float, all_usd: float,
+                old: dict[str, float] | None = None) -> dict[str, float]:
+    """LLM cost per chain. Full run (old is None): the detective ledger total split by prompt size.
+    One tender (old = the stored costs of its chains): only the calls of this run. A fully cached rerun costs
+    nothing now, so the chain keeps its earlier cost."""
+    if old is not None:
+        return {c: round(run_usd, 6) if run_usd > 0 else old.get(c, 0.0) for c in weights}
+    wsum = sum(weights.values()) or 1.0
+    # shortcut: split by prompt size, not the exact cost per call; switch when the ledger stores a chain id
+    return {c: round(all_usd * w / wsum, 6) for c, w in weights.items()}
+
+
 def _trace_path(chain_id: str):
     return path("data") / "detective" / "traces" / (re.sub(r"[^\w.-]+", "_", chain_id) + ".json")
 
@@ -429,6 +441,7 @@ def detect(sample: int | None = None, tender_ref: str | None = None, dry_run: bo
     cfg = config()["detective"]
     con = connect()
     ctx = Context(con)
+    spent_before = _spent()
     if tender_ref:
         refs, pool_size = [tender_ref], 1
     else:
@@ -494,10 +507,12 @@ def detect(sample: int | None = None, tender_ref: str | None = None, dry_run: bo
         accepted_all[chain.chain_id] = acc
     cost_judge, cost_terms = _ledger("judge"), _ledger("terms")
     weights = {c.chain_id: (judge_cost(j) if j else 0.0) for c, j in chains}
-    wsum = sum(weights.values()) or 1.0
+    old = {r.chain_id: r.llm_cost_usd for r in read_rows("chains", "WHERE tender_ref = ?", [tender_ref])} \
+        if tender_ref else None
+    costs = chain_costs(weights, _spent() - spent_before, cost_judge + cost_terms, old)
     rows = []
-    for c, _ in chains:  # shortcut: the detective ledger total split by prompt size, not the exact cost per call
-        c.llm_cost_usd = round((cost_judge + cost_terms) * weights[c.chain_id] / wsum, 6)
+    for c, _ in chains:
+        c.llm_cost_usd = costs[c.chain_id]
         rows.append(c)
     if tender_ref:  # one tender: merge into the existing chains
         rows = [r for r in read_rows("chains") if r.chain_id not in {c.chain_id for c in rows}] + rows

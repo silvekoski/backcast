@@ -66,7 +66,7 @@ def distinct_hits(preds: list[dict]) -> int:
 
 
 def gate(test: BacktestResult, test_preds: list[dict], fold1: BacktestResult, fold2: BacktestResult,
-         baseline_median: float | None) -> tuple[list[GateCheck], bool]:
+         baseline_median: float | None, lift_value: float | None = None) -> tuple[list[GateCheck], bool]:
     """Gate checks of spec 7.4 with the config.yaml numbers as they are."""
     g = config()["gate"]
     th = distinct_hits(test_preds)
@@ -96,6 +96,9 @@ def gate(test: BacktestResult, test_preds: list[dict], fold1: BacktestResult, fo
                   threshold={"min_hits_each_fold": 1, "min_precision_each_fold": g["min_precision"]}),
         GateCheck(name="max_cost_per_hit_usd", passed=cph is not None and cph <= g["max_cost_per_hit_usd"],
                   value=cph, threshold=g["max_cost_per_hit_usd"]),
+        # R18: a playbook must beat the chance that a buyer of the same type tenders this class anyway
+        GateCheck(name="min_lift_over_base_rate", passed=lift_value is not None and lift_value >= g.get("min_lift", 1.2),
+                  value=lift_value, threshold=g.get("min_lift", 1.2)),
     ]
     return checks, all(c.passed for c in checks)
 

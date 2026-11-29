@@ -1,6 +1,6 @@
 """Construction signals (family permits_construction, part "construction").
 
-- construction_project: works (CPV 45) and design (CPV 71) notices of universities, research institutes and
+- construction_project: works (CPV 45) and design (CPV 710 and 712 to 715) notices of universities, research institutes and
   hospitals, from table `notices` and from the Finnish TED history. Plus the public pages of the chosen project.
 - fitout_left_to_user: construction tender documents that say equipment or furniture is bought later by the user.
   Keyword prefilter in SQL, cheap tier only on the shortlist, exact quotes checked against the source text.
@@ -21,7 +21,7 @@ from backcast.cascade import history
 from backcast.cascade import sources as S
 from backcast.config import value_tier
 from backcast.connectors.http import fetch
-from backcast.db.store import connect
+from backcast.db.store import connect, table_path
 from backcast.llm.client import complete_many, load_prompt
 from backcast.models import Signal
 
@@ -41,6 +41,16 @@ def _sid(*parts: str) -> str:
     return "constr-" + hashlib.sha1("|".join(parts).encode()).hexdigest()[:16]
 
 
+# CPV 71 is mostly design (architecture, engineering, planning), but 716 to 719 are testing, monitoring and
+# laboratory services. A lab-analytics contract is not a construction project.
+DESIGN_CPV = ("710", "712", "713", "714", "715")
+
+
+def is_construction(cpv: list[str]) -> bool:
+    """A construction project needs a works contract (CPV 45) or a design contract (DESIGN_CPV)."""
+    return any(c.startswith("45") or c.startswith(DESIGN_CPV) for c in cpv or [])
+
+
 def ted_buyer_type(name: str | None) -> str | None:
     low = (name or "").lower()
     return next((t for k, t in TED_TYPE if k in low), None)
@@ -49,14 +59,17 @@ def ted_buyer_type(name: str | None) -> str | None:
 # --------------------------------------------------------------------------- construction_project
 
 def project_signals_from_notices() -> list[Signal]:
-    """One signal per tender: its earliest CPV 45 or 71 notice by a research buyer (table `notices`)."""
+    """One signal per tender: its earliest works or design notice by a research buyer (table `notices`)."""
     con = connect()
+    # notices/ted_api_test (the ws4 backtest universe) stays out, as when this part was first built.
+    files = [table_path("notices", p).as_posix() for p in ("main", "ted_api")]
     rows = con.execute("""
-        SELECT n.*, b.buyer_type, b.name AS bname FROM notices n JOIN buyers b USING (buyer_id)
+        SELECT n.*, b.buyer_type, b.name AS bname FROM read_parquet(?) n JOIN buyers b USING (buyer_id)
         WHERE b.buyer_type IN ('university','research_institute','hospital')
-          AND list_has_any(list_transform(n.cpv_codes, lambda x: left(x, 2)), ['45','71'])
+          AND (list_has_any(list_transform(n.cpv_codes, lambda x: left(x, 2)), ['45'])
+              OR list_has_any(list_transform(n.cpv_codes, lambda x: left(x, 3)), ?))
         QUALIFY row_number() OVER (PARTITION BY n.tender_id ORDER BY n.published_at, n.notice_ref) = 1
-    """).fetchall()
+    """, [files, list(DESIGN_CPV)]).fetchall()
     cols = [c[0] for c in con.description]
     out = []
     for r in rows:
@@ -77,7 +90,7 @@ def project_signals_from_ted() -> list[Signal]:
     out = []
     for n in history.pull("works"):
         btype = ted_buyer_type(n["buyer_name"])
-        if not btype or not n["title"]:
+        if not btype or not n["title"] or not is_construction(n["cpv_codes"]):
             continue
         out.append(_project_signal(
             source="ted_api", url=n["url"], public=date.fromisoformat(n["published_at"]), language="fi",
@@ -100,7 +113,7 @@ def _project_signal(*, source, url, public, language, title, quote, buyer_id, bu
         expected_purchase="fit-out after construction: lab equipment, furniture, AV" if works else
         "construction works, then fit-out", cpv_guess=["39", "38", "33", "32"],
         product_classes=["construction_works"], value_tier=value_tier(value), extractor=extractor,
-        details_json=json.dumps({**details, "works": works, "design": any(c.startswith("71") for c in cpv),
+        details_json=json.dumps({**details, "works": works, "design": any(c.startswith(DESIGN_CPV) for c in cpv),
                                  "cpv_codes": cpv}, ensure_ascii=False, default=str))
 
 

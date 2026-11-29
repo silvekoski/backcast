@@ -46,7 +46,7 @@ expected_cpv_prefixes:
 suppliers_served:
 - sup-instruments
 backtest:
-  run_id: fac-20261129-030826
+  run_id: bt-20261129-050905
   train:
     hits: 2
     false_alarms: 6
@@ -57,7 +57,7 @@ backtest:
     share_under_180: 0.0
     buyers: 2
     countries: 1
-    hits_missed_by_baselines: 0
+    hits_missed_by_baselines: 1
     cost_per_hit_usd: 0.115104
   test:
     hits: 1
@@ -69,7 +69,7 @@ backtest:
     share_under_180: 0.0
     buyers: 1
     countries: 1
-    hits_missed_by_baselines: 0
+    hits_missed_by_baselines: 1
     cost_per_hit_usd: 0.250762
   fold2_test:
     hits: 0
@@ -103,7 +103,7 @@ backtest:
   - name: beats_baselines
     passed: false
     value:
-      hits_missed_by_baselines: 0
+      hits_missed_by_baselines: 1
       median_lead_advantage_days: 63.0
     threshold:
       min_beats_baseline_hits: 2
@@ -125,6 +125,10 @@ backtest:
     passed: true
     value: 0.250762
     threshold: 0.5
+  - name: min_lift_over_base_rate
+    passed: true
+    value: 3.71
+    threshold: 1.2
   gate_passed: false
   consecutive_fails: 2
 retired_reason: null

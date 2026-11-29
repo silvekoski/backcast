@@ -7,6 +7,7 @@ from backcast.config import path
 
 def pytest_configure(config):
     config.addinivalue_line("markers", "pure: test runs without the dataset")
+    config.addinivalue_line("markers", "needs_data: test reads the gated dataset")
 
 
 def pytest_collection_modifyitems(config, items):

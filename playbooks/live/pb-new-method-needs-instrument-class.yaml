@@ -1,5 +1,5 @@
 id: pb-new-method-needs-instrument-class
-version: 1
+version: 4
 status: live
 origin: proposed
 name: Paper adopts a new method that needs a heavy instrument
@@ -54,7 +54,7 @@ expected_cpv_prefixes:
 suppliers_served:
 - sup-instruments
 backtest:
-  run_id: fac-20261129-030826
+  run_id: bt-20261129-050905
   train:
     hits: 8
     false_alarms: 10
@@ -65,7 +65,7 @@ backtest:
     share_under_180: 0.0
     buyers: 7
     countries: 4
-    hits_missed_by_baselines: 3
+    hits_missed_by_baselines: 6
     cost_per_hit_usd: 0.007499
   test:
     hits: 7
@@ -133,6 +133,10 @@ backtest:
     passed: true
     value: 0.009301
     threshold: 0.5
+  - name: min_lift_over_base_rate
+    passed: true
+    value: 1.44
+    threshold: 1.2
   gate_passed: true
   consecutive_fails: 0
 retired_reason: null

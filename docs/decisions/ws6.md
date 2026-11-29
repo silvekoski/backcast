@@ -105,3 +105,55 @@ Why Philips: its Finnish wins span three departments (cardiology, radiology, int
 ## Exports
 
 - `data/desk/cards.json` holds every card of every run, keyed by week. `ui/public/data/cards.json` holds the sent and removed cards and the top 100 queued cards per supplier and week.
+
+# ws6 fix: review findings on cards and briefs (2026-11-29)
+
+Code only. A later agent runs the final desk. Tests: `engine/tests/test_ws6_fix_pure.py`.
+
+## Product match (finding 5, R7)
+
+- `profiles.real_match` decides if a match is real. A product class or a model name is real.
+- A keyword or spec words are real only with a second specific reason. That is the other kind of product word, or a CPV code of 4 digits or more.
+- A CPV code alone, a keyword on a CPV group, or spec words on a CPV group are category only. Example: the Turku microscopy grant matched the Philips ultrasound line through CPV 33112 only.
+- A category-only card is held. Its score is multiplied by 0.1 (`CATEGORY_ONLY_WEIGHT`). It ranks after all real cards, it is never sent and the LLM review does not read it. Its rule text says "held in the queue".
+- Dedupe keeps the best real match first, then the best held match.
+- Chain classes follow the hit matcher rule `SUPPRESS`. The Instruct-ERIC grants name X-ray diffraction, so they do not give X-ray imaging cards to the angiography line. The roadmap signal classes follow the same rule.
+- New stop words for spec evidence: work, works, supply, materials, energy, service, services, building, buildings, school. These words made spec evidence for kindergarten works and glassware.
+- We tried classes from the title words too. They gave false class matches (an ultrasonic metal powder atomizer became ultrasound). We removed them.
+
+## Playbook scope (finding 8)
+
+- After the backtest rerun, `pb-m-pin-names-equipment` serves sup-instruments and sup-medtech. So the 12 medtech cards of that playbook are in scope now.
+- The rule still applies to other playbooks. A playbook with `suppliers_served` gives a card to another supplier only on a product class match. Before the fix, `pb-k16-instrument-aging` and `pb-k7-grant-names-instrument` (sup-instruments) gave medtech and lab furniture cards.
+
+## Tender already published (finding 2)
+
+- Root cause: `already_published` returned early when the window had not opened yet. The CONSIP PIN window starts on 2026-12-01, and its tender ted:IT:668138-2026 came out on 2026-09-29.
+- Fix: no early return. A new first check reads the detective chains. A chain can accept one of the card's own signals. When its tender is out by the as-of date, the card goes to Removed with the tender reference.
+- The hit matcher check stays.
+- The dry run of 2026-W48 removes the CONSIP card (rank 1 before) with "linked to cc:ted:IT:536644-2026 by a chain".
+
+## Price intel (findings 6 and 17)
+
+- Basis: awards whose title names the product class of the line, in the same CPV division when the award has CPV codes. When that gives fewer than 3 values, the basis is awards with no class in the title and the same 5-digit CPV group.
+- Scope: this buyer, else buyers in the same country, else buyers of the same type (hospital, university) in all countries. The first pool with 3 or more values gives the percentiles. Unrelated awards from all countries never appear.
+- A pool with fewer than 3 values lists its awards but gives no price range. No pool gives an empty list and a note that says so.
+- The note names the basis and the scope, for example "where the title names ultrasound, from buyers in FI".
+
+## Contacts (finding 24)
+
+- A person is a contact only when their affiliation is the buyer. Paper authors: the author's OpenAlex institution (`data/papers/snippets.jsonl`) must match the buyer by OpenAlex id (`data/papers/institutions.json`), business id or name. Grant people: the research.fi consortium organisation must match by business id or name.
+- The lab head named in a paper must also be in the author list with the buyer affiliation.
+- The role shows the affiliation, for example "Last author (University of Oulu)". The source URL stays.
+- The dry run drops "L Büermann" (PTB Braunschweig) from the HUS card and "Rudolph E. Tanzi" (Massachusetts General Hospital) from the University of Helsinki card.
+
+## Card text of `expected_purchase` (finding 7)
+
+- `run.purchase_text` builds the card text once. It removes the signal label (`Prior information notice: `). It drops a repeated title, also when the first copy ends in a cut word. Then it cuts at a word boundary with an ellipsis when the text is longer than 300 characters or was already cut upstream.
+- The roadmap rule does not cut its text any more. The card cuts it.
+
+## Findings not in this scope
+
+- Finding 0: the live playbooks are in `playbooks.json` now. The baselines B1 and B2 and `roadmap-firi-2025` are still not. The export and the UI own this.
+- Translations (findings 1, 14 and 20) and VEAT labels and backtest hits (findings 21 to 23) belong to other workstreams.
+- Findings 3, 4, 9 to 13, 15, 16, 18, 19 and 25 also belong to other workstreams.

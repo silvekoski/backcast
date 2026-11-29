@@ -51,6 +51,7 @@ gate:
   or_median_lead_advantage_days: 90
   max_cost_per_hit_usd: 0.50
   retire_after_fails: 2
+  min_lift: 1.2           # precision over the base rate of the same buyers and class (R18)
 
 detective:
   lookback_months: 36

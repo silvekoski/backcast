@@ -22,12 +22,61 @@ CASE_IDS = ("noodi", "fintims", "turku-microscope", "fi-roadmap")
 _TED_DETAIL = re.compile(r"^https://ted\.europa\.eu/[a-z]{2}/notice/-/detail/(\d+-\d{4})$")
 
 
+SIGNAL_KINDS = ("signal", "construction", "prior_info", "grant", "paper", "press")  # every kind but tender and award
+
+
+def lead_span(case: Case) -> tuple[CaseEvent, CaseEvent] | None:
+    """(earliest verified signal event, first verified tender after it), or None when the case has no such pair."""
+    ev = sorted((e for e in case.events if e.verified), key=lambda e: e.date)
+    first = next((e for e in ev if e.kind in SIGNAL_KINDS), None)
+    tender = next((e for e in ev if first and e.kind == "tender" and e.date >= first.date), None)
+    return (first, tender) if tender else None
+
+
 def load_case(case_id: str) -> Case:
-    return Case.model_validate(yaml.safe_load((path("cases") / f"{case_id}.yaml").read_text()))
+    case = Case.model_validate(yaml.safe_load((path("cases") / f"{case_id}.yaml").read_text()))
+    span = lead_span(case)
+    if case.lead_days is None and span:
+        case.lead_days = (span[1].date - span[0].date).days
+    return case
 
 
 def load_cases() -> list[Case]:
     return [load_case(p.stem) for p in sorted(path("cases").glob("*.yaml"))]
+
+
+def case_playbooks(case: Case) -> list[str]:
+    """Live playbooks whose trigger accepts a signal of the case: the signals behind its events (signal id or the
+    same URL) and the accepted signals of the detective chains to its tenders. Needs the tables."""
+    import json
+
+    from backcast.backtest import harness as H
+    from backcast.db.store import connect
+    from backcast.factory import runtime as R
+    con = connect()
+    urls = sorted({_bare(e.url) for e in case.events if e.kind in SIGNAL_KINDS})
+    refs = sorted({e.notice_ref for e in case.events if e.notice_ref})
+    ids = {e.signal_id for e in case.events if e.signal_id}
+    for (lj,) in con.execute("SELECT links_json FROM chains WHERE tender_ref IN (SELECT unnest(?))", [refs]).fetchall():
+        ids |= {lk["signal_id"] for lk in json.loads(lj or "[]") if lk["accepted"]}
+    cols = [x[0] for x in con.execute("SELECT * FROM signals LIMIT 0").description]
+    sigs = [dict(zip(cols, r)) for r in con.execute(
+        "SELECT * FROM signals WHERE signal_id IN (SELECT unnest(?)) OR "
+        "rtrim(replace(url, '://www.', '://'), '/') IN (SELECT unnest(?))", [sorted(ids), urls]).fetchall()]
+    if not sigs:
+        return []
+    d = H.data()
+    return sorted(pb.id for pb in map(R.load, R.playbook_files(("live",)))
+                  if any(R.trigger_passes(pb, d.context(s)) for s in sigs))
+
+
+def cases_export() -> list[Case]:
+    """cases.json: the case files with lead_days, and playbook_ids from the live playbooks when a file sets none."""
+    return [c.model_copy(update={"playbook_ids": c.playbook_ids or case_playbooks(c)}) for c in load_cases()]
+
+
+def _bare(url: str) -> str:
+    return url.replace("://www.", "://").rstrip("/")
 
 
 def fetch_url(url: str) -> str:
@@ -40,7 +89,8 @@ def raw_path(source: str, url: str) -> Path:
     """Same cache key as connectors/http.fetch for a plain GET."""
     u = fetch_url(url)
     key = hashlib.sha256(repr(("GET", u, None, [])).encode()).hexdigest()[:24]
-    return path("raw") / source / key
+    p = path("raw") / source / key
+    return p if p.exists() else next(p.parent.glob(key + ".*"), p)  # fetch(..., suffix=".pdf") adds a suffix
 
 
 def norm(text: str) -> str:
@@ -71,11 +121,12 @@ def raw_text(source: str, url: str) -> str | None:
 
 
 def hf_text(notice_ref: str) -> str:
-    """Notice title, description and document text of one dataset notice."""
+    """Notice title, description, raw dataset record (for example the winner names of an award) and document text
+    of one dataset notice."""
     from backcast.db.store import connect
     con = connect()
-    rows = con.execute("SELECT coalesce(title, '') || ' ' || coalesce(description, '') FROM hf_notices "
-                       "WHERE notice_ref = ?", [notice_ref]).fetchall()
+    rows = con.execute("SELECT coalesce(title, '') || ' ' || coalesce(description, '') || ' ' || coalesce(raw, '') "
+                       "FROM hf_notices WHERE notice_ref = ?", [notice_ref]).fetchall()
     rows += con.execute("SELECT text FROM hf_documents WHERE notice_ref = ?", [notice_ref]).fetchall()
     return " ".join(norm(r[0] or "") for r in rows)
 

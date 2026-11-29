@@ -1,0 +1,138 @@
+id: pb-m-pin-names-equipment
+version: 5
+status: live
+origin: mined
+name: Prior information notice names an instrument or medical device, tender follows
+fields:
+  cpv_prefixes: []
+  buyer_types: []
+countries: all
+trigger:
+  family: contract_clock
+  kinds:
+  - prior_info_notice
+  sources: []
+  rules:
+    all:
+    - field: text
+      op: exists
+      value: null
+    - all: null
+      any:
+      - field: text
+        op: keyword_list
+        value: instruments
+      - field: text
+        op: keyword_list
+        value: lab_equipment
+      - field: text
+        op: keyword_list
+        value: medical_devices
+    any: null
+link:
+  buyer_from: signal.buyer_id
+  unit_from: null
+  expected_purchase_from: text
+llm_steps: []
+window:
+  min_days: 120
+  max_days: 1100
+  typical_days: 350
+score:
+  base: 0.3
+  add:
+  - when: buyer.buyer_type in ['university', 'research_institute', 'hospital']
+    value: 0.15
+  - when: buyer.has_prior_tender_same_cpv == True
+    value: 0.1
+expected_cpv_prefixes: []
+suppliers_served:
+- sup-instruments
+- sup-medtech
+backtest:
+  run_id: bt-20261129-050027
+  train:
+    hits: 16
+    false_alarms: 1
+    pending: 7
+    precision: 0.9412
+    median_lead_days: 350.0
+    share_over_365: 0.438
+    share_under_180: 0.062
+    buyers: 7
+    countries: 2
+    hits_missed_by_baselines: 2
+    cost_per_hit_usd: 0.0
+  test:
+    hits: 15
+    false_alarms: 0
+    pending: 20
+    precision: 1.0
+    median_lead_days: 558.0
+    share_over_365: 0.8
+    share_under_180: 0.067
+    buyers: 7
+    countries: 3
+    hits_missed_by_baselines: 2
+    cost_per_hit_usd: 0.0
+  fold2_test:
+    hits: 13
+    false_alarms: 0
+    pending: 22
+    precision: 1.0
+    median_lead_days: 566.0
+    share_over_365: 0.846
+    share_under_180: 0.077
+    buyers: 7
+    countries: 3
+    hits_missed_by_baselines: 2
+    cost_per_hit_usd: 0.0
+  gate:
+  - name: min_hits
+    passed: true
+    value: 12
+    threshold: 5
+  - name: min_buyers
+    passed: true
+    value: 7
+    threshold: 3
+  - name: min_precision
+    passed: true
+    value: 1.0
+    threshold: 0.1
+  - name: min_median_lead_days
+    passed: true
+    value: 558.0
+    threshold: 180
+  - name: beats_baselines
+    passed: true
+    value:
+      hits_missed_by_baselines: 2
+      median_lead_advantage_days: 392.0
+    threshold:
+      min_beats_baseline_hits: 2
+      or_median_lead_advantage_days: 90
+      baseline_median_lead_days: 166.0
+  - name: stable_two_folds
+    passed: true
+    value:
+      fold1:
+        hits: 13
+        precision: 1.0
+      fold2:
+        hits: 13
+        precision: 1.0
+    threshold:
+      min_hits_each_fold: 1
+      min_precision_each_fold: 0.1
+  - name: max_cost_per_hit_usd
+    passed: true
+    value: 0.0
+    threshold: 0.5
+  - name: min_lift_over_base_rate
+    passed: true
+    value: 1.67
+    threshold: 1.2
+  gate_passed: true
+  consecutive_fails: 0
+retired_reason: null

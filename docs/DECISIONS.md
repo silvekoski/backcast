@@ -47,3 +47,7 @@ Reason: the dataset bid counts for TED lots look unreliable (median 1 bid per lo
 
 ## D12. What the materials lead with
 The judges' notes say: "We don't judge dashboards or tooling." The video, the deck and the description lead with the new angles, the dated proof (signal public on date X, tender on date Y) and the readable playbooks. The UI appears as the place where that proof is visible, not as the product.
+
+## D13. Lift gate check and the hit definition
+The gate has a new check, `min_lift_over_base_rate`: precision divided by the base rate of the same buyers and class must be at least 1.2 (`config.yaml`, `gate.min_lift`). A playbook below it is no better than chance (R18). The check makes the gate stricter, never weaker. `pb-m-hospital-pin-medical-device` (lift 0.97) went live before the check existed. It would not pass promotion today, so the lead moved it to `retired` with that reason.
+A hit is a call for tenders or an award without a call (a direct award) of the same buyer inside the window. Both are the moment the purchase becomes public. No prior information notice counts as a hit. `docs/BACKTEST.md` states this rule.

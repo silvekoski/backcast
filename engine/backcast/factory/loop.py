@@ -345,7 +345,7 @@ def factory_run(dry_run: bool = False, n_patterns: int = 6, n_angles: int = 6, r
 
 
 def _funnel(run_id: str, out: dict) -> None:
-    g = out.get("gate", {})
+    g, new = out.get("gate", {}), out.get("new", [])
     stages = [FunnelStage(stage="chains read", count=out["chains"], rule="table chains (detective)"),
               FunnelStage(stage="chains of train tenders", count=out["chains_used"],
                           rule="tender published before backtest.train_end"),
@@ -353,10 +353,14 @@ def _funnel(run_id: str, out: dict) -> None:
               FunnelStage(stage="proposals", count=out["proposals"], rule="strong tier, prompt " + PROMPT,
                           llm_cost_usd=M.ledger()["factory_usd"]),
               FunnelStage(stage="compiled", count=out["compiled"], rule="runtime.compile_playbook, one repair"),
-              FunnelStage(stage="gated", count=len(g), rule="config.yaml gate on the test period"),
-              FunnelStage(stage="live", count=sum(v["status"] == "live" for v in g.values()), rule="all gate checks"),
-              FunnelStage(stage="retired", count=sum(v["status"] == "retired" for v in g.values()),
-                          rule="live and failed twice in a row")]
+              # this run's compiled playbooks only, so no stage is larger than the one before it (all stored
+              # playbooks are gated too, but they would make the funnel grow from run to run)
+              FunnelStage(stage="gated", count=sum(p in g for p in new),
+                          rule="this run's compiled playbooks through the config.yaml gate on the test period"),
+              FunnelStage(stage="live", count=sum(g[p]["status"] == "live" for p in new if p in g),
+                          rule=f"new playbooks that passed all gate checks. Stored playbooks gated again: "
+                               f"{len(set(g) - set(new))}, retired: {sum(v['status'] == 'retired' for v in g.values())}"
+                               " (live and failed twice in a row)")]
     write_table("funnel_runs", [FunnelRun(run_id=run_id, created_at=datetime.now(), kind="factory",
                                           stages_json=json.dumps([s.model_dump() for s in stages]))], part="factory")
 

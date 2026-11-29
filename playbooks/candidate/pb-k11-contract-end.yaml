@@ -40,7 +40,7 @@ expected_cpv_prefixes: []
 suppliers_served:
 - sup-medtech
 backtest:
-  run_id: fac-20261129-030826
+  run_id: bt-20261129-050905
   train:
     hits: 27
     false_alarms: 33
@@ -119,6 +119,10 @@ backtest:
     passed: true
     value: 0.0
     threshold: 0.5
+  - name: min_lift_over_base_rate
+    passed: true
+    value: 1.88
+    threshold: 1.2
   gate_passed: false
   consecutive_fails: 3
 retired_reason: null

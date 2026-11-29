@@ -14,7 +14,7 @@ from rapidfuzz import fuzz
 
 from backcast.cases import load_case
 from backcast.linker.buyers import lookup_buyer_id
-from backcast.linker.hit_matcher import product_classes
+from backcast.linker.hit_matcher import SUPPRESS, product_classes
 from backcast.models import Prediction, Signal
 
 PLAYBOOK_ID = "roadmap-firi-2025"
@@ -45,10 +45,13 @@ def roadmap_signals_and_predictions(grants: list[dict], as_of: date, run_id: str
         matched = [g for g in grants if g["public_date"] <= as_of and max(
             fuzz.token_set_ratio(short, (g["title"] or "").casefold()),
             fuzz.token_set_ratio(short, (g.get("title_en") or "").casefold())) >= 90]
-        classes = sorted({c for g in matched for c in g["product_classes"] or [] if c != "other"} |
-                         product_classes(" ".join(f"{g['title']} {g['expected_purchase'] or ''}" for g in matched)))
+        found = {c for g in matched for c in g["product_classes"] or [] if c != "other"} | \
+            product_classes(" ".join(f"{g['title']} {g['expected_purchase'] or ''}" for g in matched))
+        # the hit matcher rule over the union of all grants: X-ray in a diffractometer grant is not X-ray imaging
+        classes = sorted(c for c in found if not SUPPRESS.get(c, set()) & found)
         purchases = sorted({g["expected_purchase"] for g in matched if g["expected_purchase"]})
-        expected = "; ".join(purchases)[:300] or f"research infrastructure equipment for {name}"
+        # no cut here: the card cuts it at a word boundary (run.purchase_text)
+        expected = "; ".join(purchases) or f"research infrastructure equipment for {name}"
         sid = "roadmap:" + hashlib.sha1(name.encode()).hexdigest()[:12]
         sig = Signal(signal_id=sid, family="papers_grants", source=ev.source, url=ev.url, public_date=ev.date,
                      date_confidence="high", retrieved_at=datetime.combine(ev.date, datetime.min.time()),

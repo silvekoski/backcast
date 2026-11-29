@@ -282,16 +282,19 @@ def _write_tables(run_id, folds, pbs, evals, base, summary) -> None:
                       n_addressable=summary.get("n_addressable", 0),
                       notes=f"folds {','.join(folds)}; overall scope: {summary['overall_scope']}")
     write_table("backtest_runs", [run], mode="append", part="main")
+    # the funnel has the scope of the headline (overall slice): live playbooks only, no candidates, no baselines
+    scope = [ev for pid, ev in evals.items() if summary["overall_scope"] != "live" or pbs[pid][0].status == "live"]
     st = defaultdict(int)
-    for ev in evals.values():
+    for ev in scope:
         for f, s in ev["stats"].items():
             if f == "test":
                 for k, v in s.items():
                     st[k] += v
-    tp = [p for ev in evals.values() for p in ev["preds"].get("test", [])]
+    tp = [p for ev in scope for p in ev["preds"].get("test", [])]
     oc = Counter(p["outcome"] for p in tp)
-    stages = [FunnelStage(stage="signals scanned", count=st["scanned"], rule="signals of each playbook family, "
-                          "public on or before the last as-of date (summed over playbooks)"),
+    stages = [FunnelStage(stage="signals scanned", count=st["scanned"], rule=f"{summary['overall_scope']} playbooks "
+                          "only: signals of each playbook family, public on or before the last as-of date (summed "
+                          "over playbooks)"),
               FunnelStage(stage="passed a trigger", count=st["triggered"], rule="trigger rules, zero LLM calls"),
               FunnelStage(stage="read by an LLM step", count=st["llm_items"], rule="playbook llm_steps only",
                           llm_cost_usd=sum(v for (ws, step), v in M.ledger()["by_step"].items()
@@ -372,20 +375,45 @@ def _write_json(s: dict) -> None:
     ui.mkdir(parents=True, exist_ok=True)
     (ui / "backtest.json").write_text(rep.model_dump_json(indent=1))
     exports = []
-    chains = {}
-    try:
-        for cid, ref in con.execute("SELECT chain_id, tender_ref FROM chains").fetchall():
-            chains.setdefault(ref, []).append(cid)
-    except Exception:
-        pass
-    for f in R.playbook_files(("live", "candidate", "retired")):
+    files = R.playbook_files(("live", "candidate", "retired"))
+    examples = example_chains(con, [R.load(f) for f in files], s["run_id"])
+    for f in files:
         pb = R.load(f)
         note = f.with_suffix(".md")
-        refs = [x.get("matched_notice_ref") for x in s["playbooks"].get(pb.id, {}).get("examples", [])]
         exports.append(PlaybookExport(playbook=pb, note_md=note.read_text() if note.exists() else "",
-                                      yaml_text=f.read_text(),
-                                      example_chain_ids=[c for r in refs for c in chains.get(r, [])][:5]))
+                                      yaml_text=f.read_text(), example_chain_ids=examples.get(pb.id, [])))
     (ui / "playbooks.json").write_text(json.dumps([e.model_dump(mode="json") for e in exports], indent=1))
+
+
+def example_chains(con, pbs: list[Playbook], run_id: str, limit: int = 5) -> dict[str, list[str]]:
+    """Detective chains (table chains) that show each playbook at work, newest tender first: chains to a tender that
+    one of its hit predictions matched, then chains with an accepted signal that a hit used, then chains with an
+    accepted signal that its trigger accepts. A playbook with none of these gets no example (no made-up chain)."""
+    try:
+        chains = con.execute("SELECT chain_id, tender_ref, tender_id, links_json FROM chains "
+                             "ORDER BY tender_published DESC, chain_id").fetchall()
+        hits = con.execute("SELECT p.playbook_id, p.signal_ids, p.matched_notice_ref, n.tender_id FROM predictions p "
+                           "LEFT JOIN notices n ON n.notice_ref = p.matched_notice_ref "
+                           "WHERE p.run_id = ? AND p.outcome = 'hit'", [run_id]).fetchall()
+    except Exception:  # no chains or predictions table yet
+        return {}
+    acc = {c: {lk["signal_id"] for lk in json.loads(lj or "[]") if lk["accepted"]} for c, _, _, lj in chains}
+    cols = [x[0] for x in con.execute("SELECT * FROM signals LIMIT 0").description]
+    sigs = [dict(zip(cols, r)) for r in con.execute("SELECT * FROM signals WHERE signal_id IN (SELECT unnest(?))",
+                                                    [sorted(set().union(*acc.values()))]).fetchall()]
+    d = H.data() if sigs else None
+    by_pb: dict[str, tuple[set, set]] = defaultdict(lambda: (set(), set()))
+    for pid, sids, ref, tid in hits:
+        by_pb[pid][0].update(sids or [])
+        by_pb[pid][1].update(x for x in (ref, tid) if x)
+    out = {}
+    for pb in pbs:
+        used, tenders = by_pb.get(pb.id, (set(), set()))
+        fired = {s["signal_id"] for s in sigs if R.trigger_passes(pb, d.context(s))}
+        ids = [c for c, ref, tid, _ in chains if ref in tenders or tid in tenders]
+        ids += [c for c, *_ in chains if acc[c] & used] + [c for c, *_ in chains if acc[c] & fired]
+        out[pb.id] = list(dict.fromkeys(ids))[:limit]
+    return out
 
 
 def known_limits(s: dict) -> list[str]:

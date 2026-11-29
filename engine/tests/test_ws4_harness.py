@@ -130,10 +130,12 @@ def test_metrics_and_gate_use_config_numbers():
     r = M.result(hits + fas, "r", 0, "test", "playbook", "x", covered={"T0"}, cost=0.5)
     assert r.precision == 0.2 and r.buyers == 3 and r.hits_missed_by_baselines == 4 and r.cost_per_hit_usd == 0.1
     f = M.result(hits[:2] + fas[:5], "r", 1, "test", "playbook", "x")
-    checks, ok = M.gate(r, hits + fas, f, f, baseline_median=205)
+    checks, ok = M.gate(r, hits + fas, f, f, baseline_median=205, lift_value=2.0)
     assert ok, [c for c in checks if not c.passed]
+    checks, ok = M.gate(r, hits + fas, f, f, baseline_median=205, lift_value=0.97)  # no better than chance
+    assert not ok and not next(c for c in checks if c.name == "min_lift_over_base_rate").passed
     dup = [dict(h, matched_tender="T0") for h in hits]  # five predictions, one tender
-    checks, ok = M.gate(r, dup + fas, f, f, baseline_median=205)
+    checks, ok = M.gate(r, dup + fas, f, f, baseline_median=205, lift_value=2.0)
     assert not ok and not next(c for c in checks if c.name == "min_hits").passed
 
 

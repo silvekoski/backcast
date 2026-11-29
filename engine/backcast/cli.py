@@ -387,8 +387,14 @@ def case_run(case_id: str) -> None:
         mark = {True: f"[{GOOD}]found[/]", False: f"[{BAD}]not found[/]", None: ""}[ok]
         rows.append({"date": str(e.date), "kind": e.kind, "title": e.title[:70], "source": e.source, "quote": mark})
     console.print(table(rows))
-    if c.lead_days is not None:
+    span = cases.lead_span(c)
+    if c.lead_days is not None and span:
+        console.print(f"lead time: [bold {ACCENT}]{c.lead_days} days[/] from {span[0].date} ({span[0].kind}: "
+                      f"{span[0].title[:60]}) to the first tender on {span[1].date}")
+    elif c.lead_days is not None:
         console.print(f"lead time: [bold {ACCENT}]{c.lead_days} days[/]")
+    else:
+        console.print(f"[{MUTED}]lead time: n/a (no verified signal event before a tender)[/]")
     for note in c.corrections:
         console.print(f"[{WARN}]correction:[/] {note}")
     if bad:

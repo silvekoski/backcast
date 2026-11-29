@@ -56,7 +56,7 @@ export function About() {
           <Section title="Rules for the data">
             <ul className="m-0 flex list-disc flex-col gap-1 pl-5 text-sm">
               <li>Every signal has a fetched URL, a public date and an exact quote in the source language, with an English translation.</li>
-              <li>Every flagged tender traces back to a playbook, a rule and its source documents.</li>
+              <li>Every flagged tender traces back to a playbook or a baseline rule, the rule text and its source documents.</li>
               <li>Generated data carries a Synthetic label wherever it shows.</li>
               <li>Contacts show in the demo only. The app sends nothing and has no export of contact lists.</li>
               <li>No information requests to public bodies and no logins to procurement portals.</li>

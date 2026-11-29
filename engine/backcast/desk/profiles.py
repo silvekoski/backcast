@@ -27,7 +27,9 @@ from backcast.models import ProductLine, SupplierProfile
 
 W_CLASS, W_KEYWORD, W_SPEC, W_DEPT, DEPT_MISS = 0.5, 0.15, 0.1, 0.05, 0.75
 CPV_DEPTH_SCORE = {2: 0.04, 3: 0.1, 4: 0.15}  # depth 5+ scores 0.2
-_STOP = {"with", "and", "for", "the", "from", "system", "systems", "laboratory", "research", "imaging", "high"}
+_STOP = {"with", "and", "for", "the", "from", "system", "systems", "laboratory", "research", "imaging", "high",
+         # generic words that made spec evidence for kindergarten works and glassware (review finding 5)
+         "work", "works", "supply", "materials", "energy", "service", "services", "building", "buildings", "school"}
 
 
 @lru_cache
@@ -113,6 +115,18 @@ def score_line(line: ProductLine, text: str, cpv_prefixes: list[str], classes: l
             score *= DEPT_MISS
             reasons.append(f"department {department} not served (x{DEPT_MISS})")
     return round(min(score, 1.0), 4), reasons
+
+
+def real_match(reasons: list[str]) -> bool:
+    """R7: a product class or a model name, or product words (keyword, spec or use case) backed by a second specific
+    reason (the other kind of product word, or a CPV code of 4 digits or more). A CPV code alone, a keyword on a CPV
+    group, or spec words on a CPV group are a category-only match."""
+    has = lambda prefix: any(r.startswith(prefix) for r in reasons)
+    if has("product class ") or has("model "):
+        return True
+    cpv = max((int(m.group(1)) for r in reasons if (m := re.search(r"\(depth (\d+)", r))), default=0)
+    words = has("keyword ") + has("spec or use case ")
+    return words == 2 or (words == 1 and cpv >= 4)
 
 
 def product_match(profile: SupplierProfile, expected_purchase: str, cpv_prefixes: list[str] | None = None,

@@ -4,7 +4,16 @@ title: 'Building cascade: Noodi, Tampere University (Hervanta campus)'
 summary: Tampere University renovates and extends the Sähkötalo building on the Hervanta campus. The new part, Noodi, is built by University Properties of Finland Ltd and leased to the university. The building announcement (May 2024) and the foundation stone (March 2025) come before a wave of laboratory equipment tenders in 2026 that name Noodi as the delivery site.
 buyer_name: Tampere University Foundation sr
 country: FI
+building_id: tuni-sahkotalo-noodi
 events:
+- date: '2023-06-30'
+  kind: signal
+  title: 'Zoning plan 8757 proposal: the new part of Sähkötalo will hold laboratories (document dated 5 Jun 2023)'
+  url: https://www.tampere.fi/sites/default/files/2023-06/3_asemakaavahdotuksen_selostus_ehdotus_8757.pdf
+  source: cascade_plans
+  quote: Uudisosaan tullaan siis keskittämään laboratoriotoimintoja
+  signal_id: constr-08e37b76fa929963
+  verified: true
 - date: '2024-05-07'
   kind: press
   title: Tampere University announces the Sähkötalo renovation and expansion, June 2024 to 2027
@@ -55,6 +64,14 @@ events:
   source: ted
   quote: hankkii laboratoriotason kylmälaitteita uuteen Noodi-rakennukseen Hervannan kampukselle.
   notice_ref: ted:FI:274661-2026
+  verified: true
+- date: '2026-05-11'
+  kind: award
+  title: 'Award (Hilma): Noodi laboratory washing machines to SteelcoBelimed Oy'
+  url: https://www.hankintailmoitukset.fi/fi/public/procedure/29325/enotice/48712/
+  source: hf
+  quote: 'SteelcoBelimed Oy (3567069-6)'
+  notice_ref: hilma:FI:48712_20260511
   verified: true
 - date: '2026-05-12'
   kind: tender
@@ -113,6 +130,14 @@ events:
   notice_ref: ted:FI:420958-2026
   verified: true
 - date: '2026-06-30'
+  kind: award
+  title: 'Award (Hilma): Noodi hybrid fluorescence microscopy system to CYTENA GmbH'
+  url: https://www.hankintailmoitukset.fi/fi/public/procedure/32590/enotice/52742/
+  source: hf
+  quote: 'CYTENA GmbH (DE295807841)'
+  notice_ref: hilma:FI:52742_20260630
+  verified: true
+- date: '2026-06-30'
   kind: tender
   title: Shaking and CO2 incubators for Noodi, accelerated open procedure
   url: https://ted.europa.eu/en/notice/-/detail/448371-2026
@@ -128,6 +153,14 @@ events:
   quote: Labo Line Oy
   notice_ref: ted:FI:452667-2026
   verified: true
+- date: '2026-07-01'
+  kind: award
+  title: 'Award (Hilma): Noodi refrigerators and freezers to Labo Line Oy'
+  url: https://www.hankintailmoitukset.fi/fi/public/procedure/31374/enotice/52764/
+  source: hf
+  quote: 'Labo Line Oy (0918872-4)'
+  notice_ref: hilma:FI:52764_20260701
+  verified: true
 - date: '2026-07-08'
   kind: tender
   title: Heating cabinets and chamber furnaces for Noodi (Hilma only)
@@ -136,6 +169,14 @@ events:
   quote: Equipment is going to be located in brand new laboratory facility called 'Noodi' (new building at Hervanta campus, Tampere).
   notice_ref: hilma:FI:53315_20260708
   verified: true
+- date: '2026-07-19'
+  kind: award
+  title: 'Award (Hilma): biosafety cabinets and glove boxes to Labo Line Oy and Oy Teknocalor Ab'
+  url: https://www.hankintailmoitukset.fi/fi/public/procedure/32751/enotice/53628/
+  source: hf
+  quote: 'Labo Line Oy (0918872-4)//Oy Teknocalor Ab (0114852-5)'
+  notice_ref: hilma:FI:53628_20260719
+  verified: true
 - date: '2026-07-20'
   kind: award
   title: 'Award: biosafety cabinets and glove boxes to Labo Line Oy and Oy Teknocalor Ab'
@@ -143,6 +184,14 @@ events:
   source: ted
   quote: Oy Teknocalor Ab
   notice_ref: ted:FI:501447-2026
+  verified: true
+- date: '2026-07-29'
+  kind: award
+  title: 'Award (Hilma): Noodi grinding and polishing machines to BergmanLabora AB'
+  url: https://www.hankintailmoitukset.fi/fi/public/procedure/33554/enotice/53952/
+  source: hf
+  quote: 'BergmanLabora AB (556095-1401)'
+  notice_ref: hilma:FI:53952_20260729
   verified: true
 - date: '2026-08-01'
   kind: construction
@@ -166,6 +215,38 @@ events:
   source: ted
   quote: Tarjouspyyntöä tarkennettu kysymysten ja vastausten perusteella.
   notice_ref: ted:FI:576004-2026
+  verified: true
+- date: '2026-09-18'
+  kind: award
+  title: 'Award (Hilma): Noodi metallographic sample preparation devices to Struers ApS Suomi and BergmanLabora AB'
+  url: https://www.hankintailmoitukset.fi/fi/public/procedure/34340/enotice/57444/
+  source: hf
+  quote: 'Struers ApS Suomi (2379235-4)//BergmanLabora AB (SE556095140101)'
+  notice_ref: hilma:FI:57444_20260918
+  verified: true
+- date: '2026-09-23'
+  kind: award
+  title: 'Award (Hilma): Noodi heating cabinets and chamber furnaces to Labo Line Oy, VWR International Oy and Oy G. W. Berg & Co Ab'
+  url: https://www.hankintailmoitukset.fi/fi/public/procedure/35190/enotice/57810/
+  source: hf
+  quote: 'Labo Line Oy (0918872-4)//VWR International Oy (0614918-0)//Oy G. W. Berg & Co Ab (0155151-7)'
+  notice_ref: hilma:FI:57810_20260923
+  verified: true
+- date: '2026-09-25'
+  kind: award
+  title: 'Award (Hilma): Noodi sterilizing and drying devices to Hyxo Oy, Labo Line Oy and Oy Vestek Ab'
+  url: https://www.hankintailmoitukset.fi/fi/public/procedure/35760/enotice/58009/
+  source: hf
+  quote: 'Hyxo Oy (0123937-1)//Labo Line Oy (0918872-4)//Oy Vestek Ab (3236093-2)'
+  notice_ref: hilma:FI:58009_20260925
+  verified: true
+- date: '2026-09-27'
+  kind: award
+  title: 'Award (Hilma): Noodi incubators to Micromedic Oy and VWR International Oy'
+  url: https://www.hankintailmoitukset.fi/fi/public/procedure/34817/enotice/58008/
+  source: hf
+  quote: 'Micromedic Oy (3550801-5)//VWR International Oy (0614918-0)'
+  notice_ref: hilma:FI:58008_20260927
   verified: true
 - date: '2026-09-28'
   kind: tender
@@ -199,6 +280,14 @@ events:
   quote: ETS-Lindgren Oy
   notice_ref: ted:FI:732509-2026
   verified: true
+- date: '2026-10-22'
+  kind: award
+  title: 'Award (Hilma): Sähkötalo RF chamber to ETS-Lindgren Oy'
+  url: https://www.hankintailmoitukset.fi/fi/public/procedure/34405/enotice/59888/
+  source: hf
+  quote: 'ETS-Lindgren Oy (0132213-2)'
+  notice_ref: hilma:FI:59888_20261022
+  verified: true
 corrections:
 - 'Topping out, late October 2025: the source says the building ''reached roof height'' in a news item published 28.10.2025. It names no ceremony. Source: https://www.tuni.fi/en/news/construction-noodi-within-sahkotalo-building-reaches-roof-level-one-finlands-largest'
 - 'Completion: planned for summer 2026 (28.10.2025 news). The university page now says ''The building was completed in August 2026.'' Source: https://www.tuni.fi/en/tau/research/noodi-hub-experimental-research'
@@ -208,3 +297,5 @@ corrections:
 - 'TED 512824-2026 (micro-CT, max budget EUR 1,230,000) is not evidence for Noodi. The notice says only: ''Contracting authority aims to improve research capabilities with a new state-of-the-art Micro-CT system.'' Place of performance is NUTS FI19B. Not in the dataset. Source: https://ted.europa.eu/en/notice/512824-2026/xml'
 - The tender documents of 514087-2026 and 512824-2026 are on Cloudia Tarjouspalvelu behind a login. Backcast does not log in to procurement portals, so they were not read.
 - 'The first Noodi equipment tender is earlier than the spec says: Hilma 43988 (17 Mar 2026, laboratory washing machines) and TED 274661-2026 (22 Apr 2026, refrigerators and freezers ''uuteen Noodi-rakennukseen'').'
+- 'Zoning plan 8757: the proposal text is dated 5.6.2023 and the file is stored under /2023-06/. The case and the twin use 30 Jun 2023 (end of that month) as a conservative public date. Source: https://www.tampere.fi/sites/default/files/2023-06/3_asemakaavahdotuksen_selostus_ehdotus_8757.pdf'
+- 'Hilma award notices and TED award notices are separate publications of the same awards. The twin uses the Hilma dates (19 Jul and 27 Sep 2026). TED published the biosafety and incubator awards on 20 Jul and 29 Sep 2026. The case keeps both.'

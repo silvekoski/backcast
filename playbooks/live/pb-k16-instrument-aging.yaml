@@ -1,5 +1,5 @@
 id: pb-k16-instrument-aging
-version: 1
+version: 4
 status: live
 origin: human
 name: An instrument seen in papers reaches its replacement age
@@ -45,7 +45,7 @@ expected_cpv_prefixes: []
 suppliers_served:
 - sup-instruments
 backtest:
-  run_id: fac-20261129-030826
+  run_id: bt-20261129-050905
   train:
     hits: 14
     false_alarms: 11
@@ -56,7 +56,7 @@ backtest:
     share_under_180: 0.214
     buyers: 7
     countries: 3
-    hits_missed_by_baselines: 4
+    hits_missed_by_baselines: 9
     cost_per_hit_usd: 0.003151
   test:
     hits: 10
@@ -68,7 +68,7 @@ backtest:
     share_under_180: 0.2
     buyers: 5
     countries: 2
-    hits_missed_by_baselines: 2
+    hits_missed_by_baselines: 4
     cost_per_hit_usd: 0.005327
   fold2_test:
     hits: 4
@@ -102,7 +102,7 @@ backtest:
   - name: beats_baselines
     passed: true
     value:
-      hits_missed_by_baselines: 2
+      hits_missed_by_baselines: 4
       median_lead_advantage_days: 224.0
     threshold:
       min_beats_baseline_hits: 2
@@ -124,6 +124,10 @@ backtest:
     passed: true
     value: 0.005327
     threshold: 0.5
+  - name: min_lift_over_base_rate
+    passed: true
+    value: 2.25
+    threshold: 1.2
   gate_passed: true
   consecutive_fails: 0
 retired_reason: null

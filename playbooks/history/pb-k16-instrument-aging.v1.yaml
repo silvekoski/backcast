@@ -1,0 +1,129 @@
+id: pb-k16-instrument-aging
+version: 1
+status: live
+origin: human
+name: An instrument seen in papers reaches its replacement age
+fields:
+  cpv_prefixes: []
+  buyer_types:
+  - university
+  - research_institute
+  - hospital
+countries: all
+trigger:
+  family: papers_grants
+  kinds:
+  - instrument_aging
+  sources:
+  - openalex
+  rules:
+    all:
+    - field: details.replacement_due_year
+      op: exists
+      value: null
+    - field: signal.buyer_id
+      op: exists
+      value: null
+    any: null
+link:
+  buyer_from: signal.buyer_id
+  unit_from: details.last_author
+  expected_purchase_from: details.instrument_class or signal.expected_purchase
+llm_steps: []
+window:
+  min_days: 30
+  max_days: 730
+  typical_days: 365
+score:
+  base: 0.5
+  add:
+  - when: details.fleet_advantage == True
+    value: 0.15
+  - when: details.likely_age_years >= 8
+    value: 0.1
+expected_cpv_prefixes: []
+suppliers_served:
+- sup-instruments
+backtest:
+  run_id: fac-20261129-030826
+  train:
+    hits: 14
+    false_alarms: 11
+    pending: 23
+    precision: 0.56
+    median_lead_days: 460.5
+    share_over_365: 0.571
+    share_under_180: 0.214
+    buyers: 7
+    countries: 3
+    hits_missed_by_baselines: 4
+    cost_per_hit_usd: 0.003151
+  test:
+    hits: 10
+    false_alarms: 10
+    pending: 35
+    precision: 0.5
+    median_lead_days: 390.0
+    share_over_365: 0.6
+    share_under_180: 0.2
+    buyers: 5
+    countries: 2
+    hits_missed_by_baselines: 2
+    cost_per_hit_usd: 0.005327
+  fold2_test:
+    hits: 4
+    false_alarms: 2
+    pending: 41
+    precision: 0.6667
+    median_lead_days: 246.5
+    share_over_365: 0.5
+    share_under_180: 0.5
+    buyers: 4
+    countries: 2
+    hits_missed_by_baselines: 2
+    cost_per_hit_usd: 0.013317
+  gate:
+  - name: min_hits
+    passed: true
+    value: 8
+    threshold: 5
+  - name: min_buyers
+    passed: true
+    value: 5
+    threshold: 3
+  - name: min_precision
+    passed: true
+    value: 0.5
+    threshold: 0.1
+  - name: min_median_lead_days
+    passed: true
+    value: 390.0
+    threshold: 180
+  - name: beats_baselines
+    passed: true
+    value:
+      hits_missed_by_baselines: 2
+      median_lead_advantage_days: 224.0
+    threshold:
+      min_beats_baseline_hits: 2
+      or_median_lead_advantage_days: 90
+      baseline_median_lead_days: 166.0
+  - name: stable_two_folds
+    passed: true
+    value:
+      fold1:
+        hits: 6
+        precision: 0.4
+      fold2:
+        hits: 4
+        precision: 0.6667
+    threshold:
+      min_hits_each_fold: 1
+      min_precision_each_fold: 0.1
+  - name: max_cost_per_hit_usd
+    passed: true
+    value: 0.005327
+    threshold: 0.5
+  gate_passed: true
+  consecutive_fails: 0
+retired_reason: null

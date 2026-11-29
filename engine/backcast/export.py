@@ -19,7 +19,7 @@ from typing import Any, Callable
 from pydantic import BaseModel, TypeAdapter
 
 from backcast import funnel
-from backcast.cases import load_cases
+from backcast.cases import cases_export
 from backcast.config import config, path
 from backcast.db.store import connect, read_rows
 from backcast.desk.profiles import load_profiles
@@ -234,7 +234,7 @@ def export_ui(out: Path | None = None) -> dict[str, str]:
 
     w("budget.json", budget_report())
     w("chains.json", chain_exports())
-    w("cases.json", load_cases())
+    w("cases.json", cases_export())
     status["backtest.json"] = _from_hook("backtest_report", out / "backtest.json", "backtest.json")
     status["playbooks.json"] = _from_hook("playbooks_export", out / "playbooks.json", "playbooks.json")
     w("funnel.json", funnel.runs())  # after backtest.json: the funnel takes its cost per signal and per hit from it

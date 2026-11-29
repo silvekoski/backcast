@@ -9,7 +9,7 @@ from collections import Counter
 from datetime import datetime
 
 from backcast.config import path, value_tier
-from backcast.connectors.contract_clock import signals_from_notices
+from backcast.connectors.contract_clock import DIRECT_SUBTYPES, signals_from_notices
 from backcast.db.store import connect, write_table
 from backcast.linker.buyers import resolve
 from backcast.models import Notice
@@ -85,6 +85,14 @@ def load_notices() -> tuple[list[dict], int]:
     return rows, dupes
 
 
+def subtype_direct_refs() -> set[str]:
+    """prior_info notices whose eForms subtype (ted_fields, or the portal form field in raw) is a VEAT subtype."""
+    sql = f"""SELECT DISTINCT notice_ref FROM hf_notices WHERE notice_type = 'prior_info' AND coalesce(
+        json_extract_string(ted_fields, '$.notice_subtype'),
+        regexp_extract(raw, '"(?:form_type|noticeSubType|codiceEform)"\\s*:\\s*"?(\\w+)', 1)) IN {DIRECT_SUBTYPES}"""
+    return {r[0] for r in connect().execute(sql).fetchall()}
+
+
 def run() -> dict:
     rows, dupes = load_notices()
     buyers, mapping = resolve(rows)
@@ -94,7 +102,7 @@ def run() -> dict:
     n_notices = write_table("notices", notices, part="main")
     n_buyers = write_table("buyers", buyers, part="main")
     retrieved = datetime.fromtimestamp(path("hf_notices").stat().st_mtime).replace(microsecond=0)
-    signals, no_url = signals_from_notices(notices, retrieved)
+    signals, no_url = signals_from_notices(notices, retrieved, subtype_direct_refs())
     n_signals = write_table("signals", signals, part="contract_clock")
     report = {
         "notices": n_notices, "duplicate_notice_refs_dropped": dupes,

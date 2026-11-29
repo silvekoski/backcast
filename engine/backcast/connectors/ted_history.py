@@ -302,6 +302,14 @@ def pull(max_per_query: int = 5000) -> tuple[list[dict], dict]:
     return list(items.values()), per_query
 
 
+def veat_refs(items: list[dict] | None = None) -> set[str]:
+    """notice_refs of TED API notices of type veat (filed as prior_info). Reads the cached search results."""
+    items = items if items is not None else pull()[0]
+    pubs = {it["publication-number"] for it in items if it.get("notice-type") == "veat"}
+    refs = connect().execute("SELECT notice_ref FROM notices WHERE origin = 'ted_api'").fetchall()
+    return {r[0] for r in refs if r[0].rsplit(":", 1)[-1] in pubs}
+
+
 def dataset_pubnos() -> set[str]:
     con = connect()
     refs = con.execute("SELECT notice_ref FROM notices WHERE origin = 'dataset' AND source = 'ted'").fetchall()
@@ -357,7 +365,8 @@ def run(xml_enrich: bool = True) -> dict:
     notices = [Notice.model_validate(r) for r in rows]
     n_notices = write_table("notices", notices, part="ted_api")
     n_buyers = write_table("buyers", buyers, part="ted_api")
-    signals, no_url = signals_from_notices(notices, datetime.now().replace(microsecond=0))
+    veat = {r["notice_ref"] for it, r in zip(items, map(to_notice, items)) if r and it.get("notice-type") == "veat"}
+    signals, no_url = signals_from_notices(notices, datetime.now().replace(microsecond=0), veat)
     n_signals = write_table("signals", signals, part="contract_clock_ted")
     return {
         "api_items_per_query": per_query, "skipped_in_dataset": skipped,

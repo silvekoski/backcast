@@ -1,0 +1,153 @@
+id: pb-aging-instrument-fleet-replacement
+version: 3
+status: live
+origin: proposed
+name: Aging fleet of the same instrument class at one buyer
+fields:
+  cpv_prefixes:
+  - '385'
+  - '386'
+  - '389'
+  buyer_types:
+  - university
+  - hospital
+  - research_institute
+countries: all
+trigger:
+  family: papers_grants
+  kinds:
+  - instrument_aging
+  sources:
+  - openalex
+  rules:
+    all:
+    - field: details.fleet_count
+      op: gte
+      value: 3
+    - field: details.age_at_signal_years
+      op: gte
+      value: 7
+    - field: details.instrument_class
+      op: in
+      value:
+      - mass_spectrometer
+      - chromatography
+      - sequencer
+      - flow_cytometer
+      - confocal_microscope
+      - light_microscope
+      - electron_microscope
+      - nmr
+    any: null
+link:
+  buyer_from: signal.buyer_id
+  unit_from: null
+  expected_purchase_from: '"replacement of several aging mass spectrometers, chromatography systems, sequencers,
+    flow cytometers or microscopes"'
+llm_steps: []
+window:
+  min_days: 180
+  max_days: 720
+  typical_days: 400
+score:
+  base: 0.35
+  add:
+  - when: details.fleet_advantage == True
+    value: 0.1
+  - when: details.lifetime_is_assumption == False
+    value: 0.1
+  - when: buyer.has_prior_tender_same_cpv == True
+    value: 0.1
+expected_cpv_prefixes:
+- '385'
+- '386'
+- '389'
+suppliers_served:
+- sup-instruments
+backtest:
+  run_id: bt-20261129-050027
+  train:
+    hits: 3
+    false_alarms: 3
+    pending: 5
+    precision: 0.5
+    median_lead_days: 326.0
+    share_over_365: 0.333
+    share_under_180: 0.0
+    buyers: 3
+    countries: 2
+    hits_missed_by_baselines: 3
+    cost_per_hit_usd: 0.014707
+  test:
+    hits: 5
+    false_alarms: 1
+    pending: 6
+    precision: 0.8333
+    median_lead_days: 498.0
+    share_over_365: 0.6
+    share_under_180: 0.0
+    buyers: 5
+    countries: 1
+    hits_missed_by_baselines: 2
+    cost_per_hit_usd: 0.010653
+  fold2_test:
+    hits: 3
+    false_alarms: 0
+    pending: 8
+    precision: 1.0
+    median_lead_days: 498.0
+    share_over_365: 0.667
+    share_under_180: 0.0
+    buyers: 3
+    countries: 1
+    hits_missed_by_baselines: 1
+    cost_per_hit_usd: 0.017756
+  gate:
+  - name: min_hits
+    passed: true
+    value: 5
+    threshold: 5
+  - name: min_buyers
+    passed: true
+    value: 5
+    threshold: 3
+  - name: min_precision
+    passed: true
+    value: 0.8333
+    threshold: 0.1
+  - name: min_median_lead_days
+    passed: true
+    value: 498.0
+    threshold: 180
+  - name: beats_baselines
+    passed: true
+    value:
+      hits_missed_by_baselines: 2
+      median_lead_advantage_days: 332.0
+    threshold:
+      min_beats_baseline_hits: 2
+      or_median_lead_advantage_days: 90
+      baseline_median_lead_days: 166.0
+  - name: stable_two_folds
+    passed: true
+    value:
+      fold1:
+        hits: 2
+        precision: 0.6667
+      fold2:
+        hits: 3
+        precision: 1.0
+    threshold:
+      min_hits_each_fold: 1
+      min_precision_each_fold: 0.1
+  - name: max_cost_per_hit_usd
+    passed: true
+    value: 0.010653
+    threshold: 0.5
+  - name: min_lift_over_base_rate
+    passed: true
+    value: 4.27
+    threshold: 1.2
+  gate_passed: true
+  consecutive_fails: 0
+retired_reason: null

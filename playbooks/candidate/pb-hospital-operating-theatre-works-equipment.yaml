@@ -73,7 +73,7 @@ expected_cpv_prefixes:
 - '331'
 suppliers_served: []
 backtest:
-  run_id: fac-20261129-030826
+  run_id: bt-20261129-050905
   train:
     hits: 0
     false_alarms: 1
@@ -88,9 +88,9 @@ backtest:
     cost_per_hit_usd: null
   test:
     hits: 0
-    false_alarms: 1
-    pending: 2
-    precision: 0.0
+    false_alarms: 0
+    pending: 4
+    precision: null
     median_lead_days: null
     share_over_365: null
     share_under_180: null
@@ -101,7 +101,7 @@ backtest:
   fold2_test:
     hits: 0
     false_alarms: 0
-    pending: 3
+    pending: 4
     precision: null
     median_lead_days: null
     share_over_365: null
@@ -121,7 +121,7 @@ backtest:
     threshold: 3
   - name: min_precision
     passed: false
-    value: 0.0
+    value: null
     threshold: 0.1
   - name: min_median_lead_days
     passed: false
@@ -141,7 +141,7 @@ backtest:
     value:
       fold1:
         hits: 0
-        precision: 0.0
+        precision: null
       fold2:
         hits: 0
         precision: null
@@ -152,6 +152,10 @@ backtest:
     passed: false
     value: null
     threshold: 0.5
+  - name: min_lift_over_base_rate
+    passed: false
+    value: null
+    threshold: 1.2
   gate_passed: false
   consecutive_fails: 1
 retired_reason: null

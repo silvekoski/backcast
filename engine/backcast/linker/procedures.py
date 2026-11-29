@@ -1,6 +1,7 @@
 """Procedure linker v1: notice histories of one purchase into table part procedures/main.
 
 1. Group notices by tender_id.
+   A VEAT or direct-award notice (filed as prior_info in the dataset) is not a PIN and never fills prior_info_ref.
 2. Link a prior information notice (PIN) from another group to a call when the buyer entity is the same, a 3-digit
    CPV prefix matches, the titles are similar and the PIN comes 0 to 18 months before the call.
 
@@ -15,7 +16,7 @@ from datetime import date
 
 from rapidfuzz import fuzz
 
-from backcast.db.store import connect, write_table
+from backcast.db.store import connect, table_path, write_table
 from backcast.linker.buyers import fold
 from backcast.models import Procedure
 
@@ -48,15 +49,17 @@ def cpv_prefixes(codes, digits: int = CPV_DIGITS) -> set[str]:
 
 
 def load_notices() -> list[dict]:
-    con = connect()
-    rel = con.execute("SELECT notice_ref, tender_id, notice_type, published_at, buyer_id, country, title, cpv_codes "
-                      "FROM notices ORDER BY published_at, notice_ref")
+    # notices/ted_api_test (the ws4 backtest universe) stays out. The harness reads it on its own.
+    files = [table_path("notices", p).as_posix() for p in ("main", "ted_api")]
+    rel = connect().execute("SELECT notice_ref, tender_id, notice_type, published_at, buyer_id, country, title, "
+                            "cpv_codes FROM read_parquet(?) ORDER BY published_at, notice_ref", [files])
     cols = [c[0] for c in rel.description]
     return [dict(zip(cols, r)) for r in rel.fetchall()]
 
 
-def group(notices: list[dict]) -> dict[str, dict]:
-    """One procedure dict per tender_id. Stubs (notice_type "unknown") count only in notice_refs."""
+def group(notices: list[dict], direct: set[str] | frozenset = frozenset()) -> dict[str, dict]:
+    """One procedure dict per tender_id. Stubs (notice_type "unknown") count only in notice_refs.
+    direct: notice_refs of VEAT or direct-award notices. They are filed as prior_info but are not a PIN."""
     by_tid: dict[str, list[dict]] = defaultdict(list)
     for n in notices:
         by_tid[n["tender_id"]].append(n)
@@ -69,7 +72,7 @@ def group(notices: list[dict]) -> dict[str, dict]:
                  notice_refs=[n["notice_ref"] for n in ns], link_confidence=1.0, link_method="tender_id")
         for key, ntype in (("prior_info", "prior_info"), ("call", "competition"), ("award", "award"),
                            ("cancellation", "cancellation")):
-            first = next((n for n in ns if n["notice_type"] == ntype), None)
+            first = next((n for n in ns if n["notice_type"] == ntype and n["notice_ref"] not in direct), None)
             p[f"{key}_ref"], p[f"{key}_date"] = (first["notice_ref"], first["published_at"]) if first else (None, None)
         main = next((n for n in ns if n["notice_ref"] in (p["call_ref"], p["prior_info_ref"], p["award_ref"])), ns[0])
         p.update(country=main["country"], title=main["title"])
@@ -113,8 +116,11 @@ def link_pins(procs: dict[str, dict], title_min: int = TITLE_MIN) -> list[dict]:
     return links
 
 
-def build(notices: list[dict] | None = None) -> tuple[list[Procedure], dict]:
-    procs = group(notices if notices is not None else load_notices())
+def build(notices: list[dict] | None = None, direct: set[str] | None = None) -> tuple[list[Procedure], dict]:
+    if direct is None:
+        from backcast.connectors.contract_clock import direct_award_refs
+        direct = direct_award_refs() if notices is None else set()
+    procs = group(notices if notices is not None else load_notices(), direct)
     n_groups = len(procs)
     links = link_pins(procs)
     rows = [Procedure.model_validate(p) for p in procs.values()]
@@ -124,6 +130,7 @@ def build(notices: list[dict] | None = None) -> tuple[list[Procedure], dict]:
         "pin_by_tender_id": sum(1 for r in rows if r.link_method == "tender_id" and r.prior_info_ref and r.call_ref),
         "pin_links_beyond_tender_id": len(links),
         "pins_absorbed": len({lk["pin"] for lk in links}),
+        "direct_award_notices_skipped": len(direct),
         "median_pin_gap_days": sorted(lk["gap"] for lk in links)[len(links) // 2] if links else None,
     }
     return rows, stats

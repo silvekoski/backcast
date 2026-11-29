@@ -62,23 +62,23 @@ suppliers_served:
 - sup-labfurniture
 - sup-medtech
 backtest:
-  run_id: fac-20261129-030826
+  run_id: bt-20261129-050905
   train:
     hits: 5
     false_alarms: 15
-    pending: 42
+    pending: 41
     precision: 0.25
     median_lead_days: 365.0
     share_over_365: 0.6
     share_under_180: 0.0
     buyers: 5
     countries: 2
-    hits_missed_by_baselines: 2
+    hits_missed_by_baselines: 3
     cost_per_hit_usd: 0.0
   test:
     hits: 4
     false_alarms: 13
-    pending: 75
+    pending: 72
     precision: 0.2353
     median_lead_days: 591.5
     share_over_365: 0.75
@@ -90,14 +90,14 @@ backtest:
   fold2_test:
     hits: 3
     false_alarms: 7
-    pending: 77
+    pending: 74
     precision: 0.3
     median_lead_days: 529.0
     share_over_365: 0.667
     share_under_180: 0.333
     buyers: 3
     countries: 3
-    hits_missed_by_baselines: 2
+    hits_missed_by_baselines: 3
     cost_per_hit_usd: 0.0
   gate:
   - name: min_hits
@@ -141,6 +141,10 @@ backtest:
     passed: true
     value: 0.0
     threshold: 0.5
+  - name: min_lift_over_base_rate
+    passed: false
+    value: 0.46
+    threshold: 1.2
   gate_passed: false
   consecutive_fails: 3
 retired_reason: null

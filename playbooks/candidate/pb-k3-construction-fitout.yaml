@@ -64,42 +64,42 @@ expected_cpv_prefixes:
 suppliers_served:
 - sup-labfurniture
 backtest:
-  run_id: fac-20261129-030826
+  run_id: bt-20261129-050905
   train:
     hits: 12
-    false_alarms: 8
+    false_alarms: 6
     pending: 40
-    precision: 0.6
+    precision: 0.6667
     median_lead_days: 409.5
     share_over_365: 0.667
     share_under_180: 0.0
     buyers: 12
     countries: 4
-    hits_missed_by_baselines: 9
+    hits_missed_by_baselines: 10
     cost_per_hit_usd: 0.0
   test:
     hits: 5
     false_alarms: 11
-    pending: 75
+    pending: 72
     precision: 0.3125
     median_lead_days: 405.0
     share_over_365: 0.6
     share_under_180: 0.4
     buyers: 5
     countries: 4
-    hits_missed_by_baselines: 3
+    hits_missed_by_baselines: 4
     cost_per_hit_usd: 0.0
   fold2_test:
     hits: 3
     false_alarms: 8
-    pending: 77
+    pending: 74
     precision: 0.2727
     median_lead_days: 143.0
     share_over_365: 0.333
     share_under_180: 0.667
     buyers: 3
     countries: 3
-    hits_missed_by_baselines: 2
+    hits_missed_by_baselines: 3
     cost_per_hit_usd: 0.0
   gate:
   - name: min_hits
@@ -121,7 +121,7 @@ backtest:
   - name: beats_baselines
     passed: true
     value:
-      hits_missed_by_baselines: 3
+      hits_missed_by_baselines: 4
       median_lead_advantage_days: 239.0
     threshold:
       min_beats_baseline_hits: 2
@@ -143,6 +143,10 @@ backtest:
     passed: true
     value: 0.0
     threshold: 0.5
+  - name: min_lift_over_base_rate
+    passed: false
+    value: 0.58
+    threshold: 1.2
   gate_passed: false
   consecutive_fails: 3
 retired_reason: null

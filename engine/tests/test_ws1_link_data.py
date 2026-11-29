@@ -13,7 +13,11 @@ pytestmark = pytest.mark.skipif(not table_path("procedures", "main").exists(), r
 
 @pytest.fixture(scope="module")
 def con():
-    return connect()
+    con = connect()
+    # ws1 owns notices/main and notices/ted_api. notices/ted_api_test is the ws4 universe and stays out of procedures.
+    parts = [table_path("notices", p).as_posix() for p in ("main", "ted_api") if table_path("notices", p).exists()]
+    con.execute(f"CREATE TEMP VIEW ws1_notices AS SELECT * FROM read_parquet({parts!r}, union_by_name=true)")
+    return con
 
 
 def test_procedures_link_backward_in_time(con):
@@ -27,7 +31,7 @@ def test_procedures_link_backward_in_time(con):
 
 
 def test_every_dataset_notice_sits_in_a_procedure(con):
-    missing = con.execute("SELECT count(*) FROM notices WHERE notice_ref NOT IN "
+    missing = con.execute("SELECT count(*) FROM ws1_notices WHERE notice_ref NOT IN "
                           "(SELECT unnest(notice_refs) FROM procedures)").fetchone()[0]
     assert missing == 0
 
@@ -43,7 +47,7 @@ def test_ted_api_notices(con):
     if not table_path("notices", "ted_api").exists():
         pytest.skip("notices/ted_api not built")
     rows = con.execute("SELECT count(*), count(url), min(published_at), max(published_at), "
-                       "count(*) FILTER (WHERE tender_id NOT LIKE 'ted:%') FROM notices WHERE origin = 'ted_api'"
+                       "count(*) FILTER (WHERE tender_id NOT LIKE 'ted:%') FROM ws1_notices WHERE origin = 'ted_api'"
                        ).fetchone()
     assert rows[0] > 1000 and rows[1] == rows[0] and rows[4] == 0
     assert rows[2] >= date(2016, 1, 1) and rows[3] <= date(2025, 11, 30)

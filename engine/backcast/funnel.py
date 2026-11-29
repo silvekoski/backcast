@@ -45,33 +45,42 @@ def to_export(run: FunnelRun) -> FunnelExport:
                         cost_per_signal_usd=rep.get("cost_per_signal_usd"), cost_per_hit_usd=rep.get("cost_per_hit_usd"))
 
 
-def system_run() -> FunnelRun:
-    """One funnel over everything in the tables now: fetched items, LLM reads, signals, buyer links. The predictions
-    and hits are the headline of the backtest report (live playbooks, test period), so they match the Backtest page."""
-    con = connect()
-    one = lambda q: con.execute(q).fetchone()[0] or 0  # noqa: E731
-    hf = one("SELECT count(*) FROM hf_notices") if path("hf_notices").exists() else 0
+def upstream_stages(con, sigs: list[dict], scope: str) -> list[FunnelStage]:
+    """The first six stages of spec 7.10, one definition for every run (system and desk), so the same stage means the
+    same thing in each run. sigs: the signals in scope (keys extractor and buyer_id), scope: the rule of that set."""
+    n_sources = con.execute("SELECT count(DISTINCT source) FROM (SELECT source FROM signals UNION ALL "
+                            "SELECT source FROM notices)").fetchone()[0]
+    n_notices = con.execute("SELECT count(*) FROM notices").fetchone()[0]
     db = ops()
-    fetched = db.execute("SELECT count(*) FROM fetch_log WHERE status BETWEEN 200 AND 299").fetchone()[0]
-    llm_calls, llm_cost = db.execute("SELECT count(*), coalesce(sum(cost_usd), 0) FROM budget_ledger WHERE cached = 0").fetchone()
-    signals = one("SELECT count(*) FROM signals")
-    linked = one("SELECT count(*) FROM signals WHERE buyer_id IS NOT NULL")
-    sources = one("SELECT count(DISTINCT source) FROM signals")  # the same count as "signal_sources" in meta.json
+    n_fetch = db.execute("SELECT count(*) FROM fetch_log WHERE status BETWEEN 200 AND 299").fetchone()[0]
+    upstream = "workstream NOT IN ('desk', 'dev', 'ws6', 'demo')"
+    n_llm, llm_cost = db.execute(f"SELECT count(*), COALESCE(SUM(cost_usd), 0) FROM budget_ledger WHERE cached = 0 "
+                                 f"AND {upstream}").fetchone()
+    by_llm = sum(1 for s in sigs if any(x in (s.get("extractor") or "") for x in "+/"))  # module+prompt
+    st = [
+        ("sources scanned", n_sources, "distinct signal sources and notice portals in the tables", 0.0),
+        ("items fetched", n_notices + n_fetch, "notices (dataset and TED API) plus pages and API calls in fetch_log", 0.0),
+        ("items after the prefilter", len(sigs) - by_llm + n_llm,
+         "lower bound: signals from rule-only extractors plus items that an LLM read", 0.0),
+        ("items read by an LLM", n_llm, "uncached LLM calls of the source workstreams in the ledger", llm_cost),
+        ("signals extracted", len(sigs), scope, 0.0),
+        ("signals linked to a buyer", sum(1 for s in sigs if s.get("buyer_id")), "buyer_id resolved", 0.0),
+    ]
+    return [FunnelStage(stage=a, count=int(b), rule=c, llm_cost_usd=round(float(d), 6)) for a, b, c, d in st]
+
+
+def system_run() -> FunnelRun:
+    """One funnel over everything in the tables now: the spec 7.10 upstream stages (same definitions as the desk),
+    then the product predictions and hits. Those are the headline of the backtest report (live playbooks only, test
+    period; no candidates, no baselines), so they match the Backtest page and its cost per hit."""
+    con = connect()
+    sigs = [{"extractor": e, "buyer_id": b} for e, b in con.execute("SELECT extractor, buyer_id FROM signals").fetchall()]
+    stages = upstream_stages(con, sigs, "all signals in table signals")
     rep = _report()
     ov = rep.get("overall") or {}
     last = max([p.stat().st_mtime for p in table_path("signals").parent.glob("*.parquet")] or [0])
-    stages = [
-        FunnelStage(stage="sources scanned", count=sources, rule="Distinct sources of the signals in table signals"),
-        FunnelStage(stage="items fetched", count=hf + fetched, rule="Dataset notices plus fetched pages and API answers"),
-        FunnelStage(stage="items read by an LLM", count=llm_calls, llm_cost_usd=round(llm_cost, 6),
-                    rule="Only the prefilter shortlist goes to an LLM; cached repeats are free and not counted"),
-        FunnelStage(stage="signals extracted", count=signals,
-                    rule="A signal needs a fetched URL, a public date and an exact quote"),
-        FunnelStage(stage="signals linked to a buyer", count=linked,
-                    rule="Registration id, exact name, then fuzzy name inside the country"),
-    ]
     if ov.get("hits") is not None:
-        scope = f"live playbooks, test period of backtest {rep.get('run_id')}"
+        scope = f"{ov.get('slice_value') or 'live'} playbooks only, test period of backtest {rep.get('run_id')}"
         stages += [FunnelStage(stage="predictions", count=ov["hits"] + (ov.get("false_alarms") or 0) + (ov.get("pending") or 0),
                                rule=f"A playbook fired as of a weekly date: {scope}"),
                    FunnelStage(stage="hits", count=ov["hits"],

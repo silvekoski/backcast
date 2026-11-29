@@ -67,11 +67,15 @@ def test_roadmap_title_parsing_keeps_commas_inside_brackets():
 
 
 def test_contacts_never_come_from_notices(monkeypatch):
-    monkeypatch.setattr(org_mapper, "_research_fi_people", lambda: {"7": [("Ada Lovelace", "leader")]})
+    buyer = org_mapper._keys(regs=["0245896-3"])
+    monkeypatch.setattr(org_mapper, "_research_fi_people",
+                        lambda: {"7": [("Ada Lovelace", "leader", buyer, "University of Turku")]})
+    monkeypatch.setattr(org_mapper, "_paper_authors", lambda: {"W1": [("B", buyer, "University of Turku")]})
     notice = dict(source="ted", url="https://ted.europa.eu/x", details_json='{"contact": "Jane Buyer"}')
-    assert org_mapper._names(notice) == []
+    assert org_mapper._names(notice, buyer) == []
     grant = dict(source="research_fi", url="https://research.fi/en/results/funding/7", details_json='{"project_id": 7}')
-    (c,) = org_mapper._names(grant)
+    (c,) = org_mapper._names(grant, buyer)
     assert c.name == "Ada Lovelace" and c.source_kind == "grant" and c.source_url.startswith("https://research.fi")
-    paper = dict(source="openalex", url="https://doi.org/1", details_json='{"lab_head": "None", "last_author": "B"}')
-    assert [x.name for x in org_mapper._names(paper)] == ["B"]
+    paper = dict(source="openalex", url="https://doi.org/1",
+                 details_json='{"openalex_id": "W1", "lab_head": "None", "last_author": "B"}')
+    assert [x.name for x in org_mapper._names(paper, buyer)] == ["B"]
