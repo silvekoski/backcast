@@ -270,4 +270,60 @@ export const takes = {
       return { room, go, arrived, evidence };
     },
   },
+  // Video v2, the full field shift (record from the live site: BASE_URL=https://silvekoski.github.io/backcast/). Day outside
+  // with the radio call and the minimap, through the entrance, night with the flashlight, ticket 1 (742-day toast), ticket 2,
+  // the lift to floor 2 for ticket 3, the win card. Scenes s01, s16 to s19.
+  "R12-game": {
+    url: "#/buildings?mode=walk",
+    viewport: { width: 1280, height: 720 },
+    settle: 4000,
+    async act(page) {
+      const game = (fn, ...a) => page.evaluate(([fn, a]) => window.__twin.game[fn](...a), [fn, a]);
+      const state = () => page.evaluate(() => window.__twin.game.state());
+      const close = async () => {
+        await page.getByRole("button", { name: "Close the room facts" }).click({ timeout: 3000 }).catch(() => {});
+        await hideCursor(page);
+      };
+      await twinReady(page);
+      await page.waitForFunction(() => window.__twin.game.state().loaded === true, null, { timeout: 30000 });
+      const box = await page.locator("canvas").first().boundingBox();
+      await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+      await hideCursor(page);
+      const m = t0();
+      await game("start"); // a fresh shift: the first radio call types in again after 0.9 s
+      const radio = m();
+      await page.waitForTimeout(4500);
+      const { tickets } = await state();
+      const go = m();
+      const walk1 = game("walkTo", tickets[0].room, 14);
+      await page.waitForTimeout(7000);
+      await game("setNight", true); // the flashlight comes on with the night
+      const night = m();
+      await walk1;
+      const ring1 = m();
+      await page.keyboard.press("KeyE");
+      const evidence1 = m();
+      await page.waitForTimeout(4500);
+      await close();
+      await page.waitForTimeout(400);
+      const go2 = m();
+      await game("walkTo", tickets[1].room, 4);
+      await page.keyboard.press("KeyE");
+      const evidence2 = m();
+      await page.waitForTimeout(5500); // the radio call of ticket 3 comes 5 s after ticket 2
+      await close();
+      const go3 = m();
+      const walk3 = game("walkTo", tickets[2].room, 18);
+      await page.waitForFunction(() => window.__twin.game.state().floor === 2, null, { timeout: 30000 }).catch(() => {});
+      const floor2 = m();
+      await walk3;
+      const ring3 = m();
+      await page.keyboard.press("KeyE");
+      const evidence3 = m();
+      await page.locator('[aria-label="Shift complete"]').waitFor({ timeout: 15000 });
+      const win = m();
+      await page.waitForTimeout(5000);
+      return { radio, go, night, ring1, evidence1, go2, evidence2, go3, floor2, ring3, evidence3, win, tickets };
+    },
+  },
 };

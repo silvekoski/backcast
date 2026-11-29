@@ -53,6 +53,23 @@
 | Supplier websites (zeiss.com, waldner.de, philips.co.uk) | public pages | First drafts of the three supplier profiles in `suppliers/`. |
 | Viran challenge brief and slides (prompthack.aaltoes.com, PromptHack 05) | challenge material | The two context facts "77 days" and "1 in 4" in the video, the deck and the description. Exact text in `docs/sources/viran-brief.md`. |
 
+## Logos in the video
+
+The video shows these logos small, unmodified and only as credits. They are on the intro card ("Built for the Viran challenge at PromptHack 05") and the end card. The Hugging Face logo is also in the "Data from" strip of scene s10. They do not show endorsement. The files are in `video/public/logos/credits/`. We downloaded them on 29 November 2026.
+
+| Logo | Source URL (owner's own site) | Usage terms | In the video |
+|---|---|---|---|
+| Viran wordmark | https://viran.ai/brand/logo-typo.svg (the header logo of viran.ai) | viran.ai publishes no logo terms that we found. We use it as the credit of the challenge sponsor, unmodified. | Intro card, end card |
+| PromptHack mark (chevron) | https://prompthack.aaltoes.com/icon.svg | The site wordmark is styled text, not a file. So the mark is the file, and "PromptHack 05" is plain text. The site publishes no logo terms that we found. | Intro card, end card |
+| Hugging Face logo with title | https://huggingface.co/datasets/huggingface/brand-assets/resolve/main/hf-logo-with-title.svg, from https://huggingface.co/brand | The brand page says: "Download the official Hugging Face brand assets to use in your projects." | "Data from" strip (s10, end card) |
+
+These sources show as names in text, with no logo:
+
+- **TED and CORDIS (Publications Office of the EU).** The copyright notice of the Publications Office excludes logos from its general reuse permission: https://op.europa.eu/en/web/about-us/legal-notices/publications-office-of-the-european-union-copyright
+- **research.fi.** The site did not load for our client, so we found no official logo file or terms.
+- **OpenAlex.** The brand page (https://openalex.org/brand) blocks automated clients, so we could not read its terms.
+- **Aaltoes.** The PromptHack site names Aaltoes in text only. We show no Aaltoes logo.
+
 ## 3D models and textures
 
 | What | Source | License | Use |

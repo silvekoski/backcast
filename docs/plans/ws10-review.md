@@ -102,3 +102,67 @@ Stills of s19 (`out/stills/f5337.png` to `f5472.png`, `out/review/sheet-s19.png`
 - Frame 92 ("wait"): the evidence panel opens. The room turns green on the minimap, and the toast says "742 days lead time" (the same chain as s06). The callout "rooms that wait" arrives.
 
 The s19 game footage has more detail (gravel, grass, trees), so the file grew by 3.9 MB. In SI units the margin to 95 MB is now 0.2 MB.
+
+## Video v2 (render 6): statistics, logos, gameplay
+
+The user asked for visual statistics, official logos and the GTA gameplay. The voice, the script text, the music, the sounds and the scene lengths did not change (decisions 47 to 60 in docs/decisions/ws10.md). Fallback: `video/out/backcast-v1.mp4` and `backcast-v1.srt` (render 5).
+
+| Check | Target | Result |
+|---|---|---|
+| Length | 243.4 s (4:00 within 5 s) | 243.400 s, 7,301 frames |
+| Video | 1920x1080, 30 fps, H.264 | h264 High, 1920x1080, 30/1, 2.85 Mb/s. Audio AAC 192 kb/s, 48 kHz |
+| Loudness | about -14 LUFS | -14.1 LUFS integrated, LRA 2.9 LU, sample peak -1.3 dBFS |
+| File size | under 95 MB (decimal) | 92,735,374 bytes = 92.7 MB (89 MiB) |
+| Captions | equal to the voice | `out/backcast.srt` (82 cues) is byte for byte the same as render 5. The caption words equal the 528 words of `script.json` ("M-C-P" as "MCP"). |
+| Numbers | `vo/check_numbers.py` | 31 of 31 pass (9 new checks for the charts, the tiles, the game take and the logo files) |
+| Other scenes | no change | Frames at 190 s (s20) and 205 s (s22) match render 5 exactly (PSNR inf). 46 s (s05) 57.8 dB |
+| Poster | the intro card | `out/poster.png` now has the "Built for" line with the logos |
+
+What changed, scene by scene. Stills: `video/out/review/sheet-<scene>.png`, overview `video/out/review/all.png`. I looked at the sheets of every changed scene of the final render, plus single stills (`video/out/stills/`).
+
+- s00: "Built for the Viran challenge at PromptHack 05" with the Viran wordmark and the PromptHack mark.
+- s03: a gameplay flash on "It finds the purchase before the tender exists" (3.7 s): the radio call types in, the ticket names the expected purchase.
+- s09: a timeline bar from 7 May 2024 (first "May") to 19 May 2026 (second "May"), with 742 days from `chains.json`.
+- s10: a "Data from" strip: TED (Publications Office of the EU), the Hugging Face logo, research.fi, CORDIS, OpenAlex.
+- s13: the lead time histogram of the 55 hits with lines at 180 days and 1 year, the median line on "471", and counters for 55 hits, 42 tenders and 66% precision.
+- s14: a bar chart "Lead time, median per tender" over the Backtest take: 504.5, 152 and 166, each on its word.
+- s15: an animated funnel (items fetched, items read by an LLM, signals, predictions, hits) with the LLM cost of each stage, then $4.58 and 4 cents per hit.
+- s16 to s19: the Walk mode game from the live site (take R12-game). Day walk through the entrance, night with the flashlight, the ticket ring and the evidence with the 742-day toast, the lift to floor 2 for the RF chamber, the win card. The replay from above (4.4 s, s17) and the room click (1.9 s, s18) stay.
+- s24: five KPI tiles: 5 live playbooks (2 proposed by the machine), 55 hits on 42 tenders, 66.3% precision, 471 days median per hit, $0.04 per hit.
+- s26: the end card has the "Built for" line and the "Data from" strip.
+
+Gameplay screen time: 20.0 s in part 5 (s16 5.9 s, s17 4.5 s, s18 4.4 s, s19 5.1 s), plus the 3.7 s flash in s03. Render 5 had 5.1 s.
+
+Defects found in the stills, and fixes:
+
+1. s09: the bar grew fast with the house ease and was nearly full long before the second "May". It now fills with an in-out ease until the second "May".
+2. s10 and the end card: the Hugging Face logo was too small to read. It is now 1.9 times the text height.
+3. s19 (render v2a): the toast of ticket 2 ("784 days lead time") showed in the first second. s19 now starts at take 37.0 s, after the toast is gone. I rendered the full video again (render 6).
+
+Open points:
+
+- The s13 precision counter counts up for 0.8 s, so a single frame can show a value under 66% (for example the middle still of `review.sh` shows 65%).
+- Fixed in render 7: the win card is gone from s19. Before, the win card (s19, 2.6 s) showed app output that the voice does not name: 742, 784 and 772 days (checked against `chains.json`) and a supplier brief with a price range. All of it is the live app.
+- TED, CORDIS, research.fi, OpenAlex and Aaltoes show as names in text, not logos. The reasons are in CREDITS.md.
+- Nobody watched the full render with sound. The voice and the music did not change, and the loudness is the same as render 5.
+
+## Video v2 review fixes (render 7)
+
+Decisions 61 to 67 in docs/decisions/ws10.md. Fallback: `video/out/backcast-v1.mp4` and `backcast-v1.srt` (render 6). Render 5 is `backcast-v1-orig.mp4`.
+
+| Check | Result |
+|---|---|
+| Length | 243.400 s |
+| Video | h264, 1920x1080, 30/1 |
+| Loudness | -14.1 LUFS, LRA 2.9 LU, peak -1.3 dBFS |
+| File size | 91,732,947 bytes = 91.7 MB |
+| Captions | `out/backcast.srt` is byte for byte the same as render 6 |
+| Numbers | `vo/check_numbers.py`: 32 of 32 pass |
+| Other scenes | Frames at 46, 120, 190 and 205 s match render 6 exactly (PSNR inf) |
+| Freezes | freezedetect (0.15 s) finds none in s16 to s19 |
+
+- s13: the subtitle reads "days from the first public signal to the tender".
+- s15: "$4.58 all model calls" arrives on "$4.58". The note under 4 cents reads "$0.041 = source + factory spend / 55 hits".
+- s24: 471 and 42 come from `backtest.json`. The cost note reads "source + factory spend / hits".
+- s19: ticket 3, the walk to the lift ring, then the ring on floor 2 that still waits. No win card, and no lift freeze.
+- Not fixed: the repeated frames in the walk of `R12-game` and the 0.33 s freeze before the evidence panel in s18.

@@ -38,4 +38,6 @@ REMOTION_BROWSER=... node stills.mjs 380 1850   # stills of single frames before
 - The UI takes need a served build: `cd ui && bunx vite build --outDir /tmp/bc-ui-dist && python3 -m http.server 5183 --bind 127.0.0.1 -d /tmp/bc-ui-dist`, then `BASE_URL=http://127.0.0.1:5183/ npm run rec`.
 - The terminal takes run in a sandbox copy of the repo with no LLM key (`BACKCAST_REPO=/tmp/bcrec bash tapes/record_all.sh`), so a take never changes a repo file and never spends budget. See docs/decisions/ws10.md, items 18 to 20.
 - Each take also needs a `.hold.mp4` copy that holds its last frame: `ffmpeg -i X.mp4 -vf tpad=stop_mode=clone:stop_duration=20 X.hold.mp4`.
+- The game take `R12-game` (video v2) records the live site: `BASE_URL=https://silvekoski.github.io/backcast/ npm run rec -- R12-game`.
+- Charts (`src/scenes/charts.tsx`) import their numbers from `ui/public/data`. Credit logos are in `public/logos/credits/` (CREDITS.md).
 - The twin takes need the GPU. `rec/helpers.mjs` starts Chromium with GPU flags (`CHROME_FLAGS` replaces them).

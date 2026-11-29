@@ -1,5 +1,6 @@
 import { AbsoluteFill, useCurrentFrame } from "remotion";
-import { C, Logo, MONO, SceneFade, Stage, prog } from "../kit";
+import { Logo, SceneFade, Stage, prog } from "../kit";
+import { BuiltFor } from "./charts";
 
 // Opening card: the logo, large, then one line under it. No voice.
 export const S00: React.FC<{ dur: number }> = ({ dur }) => {
@@ -13,7 +14,7 @@ export const S00: React.FC<{ dur: number }> = ({ dur }) => {
           <div style={{ opacity: t, transform: `scale(${0.96 + 0.04 * t})`, filter: `blur(${(1 - t) * 8}px)` }}>
             <Logo name="product" h={120} />
           </div>
-          <div style={{ marginTop: 44, opacity: sub, fontFamily: MONO, fontSize: 24, color: C.sub, letterSpacing: "0.02em" }}>PromptHack 05 · Viran: win before the tender drops</div>
+          <div style={{ marginTop: 44, opacity: sub }}><BuiltFor size={26} /></div>
         </AbsoluteFill>
       </Stage>
     </SceneFade>

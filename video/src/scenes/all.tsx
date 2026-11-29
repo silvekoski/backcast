@@ -5,6 +5,9 @@ import { AbsoluteFill, Easing, Sequence, interpolate, useCurrentFrame } from "re
 import { C, DISPLAY, FadeUp, H, Logo, MONO, Panel, SceneFade, Stage, TEXT, alpha, cue, lerp, prog } from "../kit";
 import config from "../../video.config.json";
 import { Callout, Mark, Note, NumberCard, SpokenLine, Tape, Take } from "./parts";
+import { DataFrom, DataStrip, BuiltFor, Funnel, LeadHistogram, ProofBar, TenderBars } from "./charts";
+import bt from "../../../ui/public/data/backtest.json";
+const base = Object.fromEntries(bt.baselines.map((b) => [b.baseline, b]));
 
 type S = React.FC<{ dur: number }>;
 
@@ -71,10 +74,11 @@ export const S03: S = ({ dur }) => {
     ["Match", "Viran", cue("s03", "matches", 0, 40), false],
     ["Qualify", "Viran", cue("s03", "qualifies", 0, 60), false],
   ];
+  const flash = cue("s03", "It", 0, 246) - 4;
   return (
     <SceneFade dur={dur}>
       <Stage glow={0.6}>
-        <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", flexDirection: "row", gap: 30, marginTop: -60 }}>
+        <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", flexDirection: "row", gap: 30, marginTop: -60, opacity: 1 - prog(f, flash, 12) }}>
           {steps.map(([name, who, at, hot]) => {
             const t = prog(f, at - 3, 16);
             return (
@@ -88,6 +92,8 @@ export const S03: S = ({ dur }) => {
             );
           })}
         </AbsoluteFill>
+        {/* Gameplay flash: the first radio call types in, the ticket names the expected purchase (R12-game, live site). */}
+        <Sequence from={flash} layout="none"><Take src={GAME} dur={dur - flash} cuts={[{ at: 0, from: 0.6 }]} /></Sequence>
       </Stage>
     </SceneFade>
   );
@@ -166,15 +172,17 @@ export const S09: S = ({ dur }) => (
           event list after the Replay click (2.2 s), and again as the replay scrolls the page (6.5 to 8.5 s of the take). */}
       <Take src="R7-cases.hold.mp4" dur={dur} cuts={[{ at: 0, from: 0 }]}
         zoom={(f) => ({ z: 1.5, x: 0, y: interpolate(f, [70, 115, 195, 255], [0, 360, 360, 600], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.inOut(Easing.cubic) }) })} />
-      <Callout at={cue("s09", "May", 0, 140)} x={1180} y={470} w={560} label="Signal public · tuni.fi press release" value="7 May 2024" note="Sähkötalo renovation and expansion" />
-      <Callout at={cue("s09", "May", 1, 270)} x={1180} y={640} w={560} label="Tender · TED 340043-2026" value="19 May 2026" note="16 Class II biosafety cabinets for Noodi" />
+      <ProofBar />
     </Stage>
   </SceneFade>
 );
 
 export const S10: S = ({ dur }) => (
   <SceneFade dur={dur}>
-    <Stage glow={0.3}><Take src="R7-cases.hold.mp4" dur={dur} enter={false} cuts={[{ at: 0, from: 12.2, rate: 1.7 }]} /></Stage>
+    <Stage glow={0.3}>
+      <Take src="R7-cases.hold.mp4" dur={dur} enter={false} cuts={[{ at: 0, from: 12.2, rate: 1.7 }]} />
+      <DataStrip at={cue("s10", "public", 0, 70)} y={880} />
+    </Stage>
   </SceneFade>
 );
 
@@ -208,18 +216,8 @@ export const S12: S = ({ dur }) => {
   );
 };
 
-export const S13: S = ({ dur }) => (
-  <SceneFade dur={dur}>
-    <Stage glow={0.3}>
-      <Take src="R4-backtest.hold.mp4" dur={dur} cuts={[{ at: 0, from: 0, rate: 0.17 }]}>
-        <Mark at={cue("s13", "55", 0, 80)} x={36} y={380} w={444} h={182} />
-        <Mark at={cue("s13", "66", 0, 170)} x={504} y={380} w={444} h={182} />
-        <Mark at={cue("s13", "471", 0, 280)} x={1440} y={380} w={444} h={182} />
-      </Take>
-      <Callout at={cue("s13", "471", 0, 280)} x={1250} y={800} w={480} label="Backcast · median per hit" value="471 days" note="55 hit predictions · overall" />
-    </Stage>
-  </SceneFade>
-);
+// s13: the lead time histogram of the 55 hits, with counters for hits, tenders and precision (charts.tsx).
+export const S13: S = ({ dur }) => <SceneFade dur={dur}><Stage glow={0.3}><LeadHistogram /></Stage></SceneFade>;
 
 export const S14: S = ({ dur }) => (
   <SceneFade dur={dur}>
@@ -228,54 +226,57 @@ export const S14: S = ({ dur }) => (
           there before "504.5" (the Breakdowns table, with other lead times, is in view only in the scroll) and nearly stops. */}
       <Take src="R4-backtest.hold.mp4" dur={dur} enter={false} cuts={[{ at: 0, from: 2.0, rate: 6.2 / ((cue("s14", "504.5", 0, 95) - 4) / 30) },
         { at: cue("s14", "504.5", 0, 95) - 4, from: 8.2, rate: 0.1 }]} />
-      {/* All three are per tender (the best lead of each tender). The UI table rounds Backcast's 504.5 to 505 days, the voice and callout say 504.5. */}
-      <Callout at={cue("s14", "504.5", 0, 95)} x={1250} y={500} w={480} label="Backcast · live playbooks" value="504.5 days" note="median per tender · 42 tenders" />
-      <Callout at={cue("s14", "152", 0, 198)} x={1250} y={650} w={480} label="B1 · prior information notices" value="152 days" note="median per tender" />
-      <Callout at={cue("s14", "166", 0, 289)} x={1250} y={800} w={480} label="B2 · contract clock" value="166 days" note="median per tender" />
+      {/* All three are per tender (the best lead of each tender). The UI table rounds Backcast's 504.5 to 505 days, the voice and the chart say 504.5. */}
+      <TenderBars />
     </Stage>
   </SceneFade>
 );
 
-export const S15: S = ({ dur }) => {
-  const sw = cue("s15", "All", 0, 100) - 8;
+// s15: the system funnel with the LLM cost of each stage, then all model calls ($4.58) and the cost per hit (charts.tsx).
+export const S15: S = ({ dur }) => <SceneFade dur={dur}><Stage glow={0.3}><Funnel /></Stage></SceneFade>;
+
+// Part 5. The building: the 3D twin of Sähkötalo and Noodi, mostly as the Walk mode game.
+// R12-game (rec/takes.mjs, recorded from the live site, 1920x1080, no crop): the radio call types from 1.0 s, the walk
+// starts at 4.6 s, the entrance at about 8 s, night and the flashlight from 11.6 s, ticket 1 ring at 19.0 s and E at
+// 19.15 s (evidence panel, toast "742 days lead time"), ticket 3 from 34.3 s, the lift ring at 51.5 s, floor 2 at 52.4 s,
+// the win card at 57.5 s.
+export const GAME = "R12-game.mp4";
+/** Plays a take only from scene frame `from` to `to`, for scenes that cut between two takes. */
+const Part: React.FC<{ from: number; to: number; children: React.ReactNode }> = ({ from, to, children }) => <Sequence from={from} durationInFrames={to - from} layout="none">{children}</Sequence>;
+export const S16: S = ({ dur }) => <SceneFade dur={dur}><Stage glow={0.3}><Take src={GAME} dur={dur} cuts={[{ at: 0, from: 4.6 }]} /></Stage></SceneFade>;
+// The from-above replay on the floor plan and the 3D model, then the game at night: the rooms with their expected items.
+export const S17: S = ({ dur }) => {
+  const g = cue("s17", "Each", 0, 138) - 6;
   return (
     <SceneFade dur={dur}>
       <Stage glow={0.3}>
-        {/* From 3.7 s the page has scrolled past the tile "LLM cost of this run" (one run, $4.44): the shot shows the
-            stages and the project budget ($4.58), the total that the voice names. */}
-        <Sequence durationInFrames={sw} layout="none"><Take src="R5-funnel.hold.mp4" dur={sw} cuts={[{ at: 0, from: 3.7 }]} /></Sequence>
-        <Sequence from={sw} layout="none">
-          <Tape name="budget" dur={dur - sw} cuts={[{ at: 0, from: 0.5 }]}>
-            <Mark at={cue("s15", "458", 0, 140) - sw - 4} x={48} y={912} w={1450} h={54} />
-          </Tape>
-        </Sequence>
-        <Callout at={cue("s15", "4", 0, 210)} x={1250} y={700} w={470} label="LLM cost per hit" value="4 cents" note="$0.041 · docs/BACKTEST.md" />
+        <Part from={0} to={g}><Take src="R9-twin-replay.hold.mp4" bottom dur={g} cuts={[{ at: 0, from: 0.6, rate: 2.2 }]} /></Part>
+        <Part from={g} to={dur}><Take src={GAME} dur={dur - g} enter={false} cuts={[{ at: 0, from: 11.4 }]} /></Part>
       </Stage>
     </SceneFade>
   );
 };
-
-// Part 5. The building: the 3D twin of Sähkötalo and Noodi.
-export const S16: S = ({ dur }) => <SceneFade dur={dur}><Stage glow={0.3}><Take src="R6-buildings.hold.mp4" bottom dur={dur} cuts={[{ at: 0, from: 0 }]} /></Stage></SceneFade>;
-export const S17: S = ({ dur }) => <SceneFade dur={dur}><Stage glow={0.3}><Take src="R9-twin-replay.hold.mp4" bottom dur={dur} cuts={[{ at: 0, from: 0.6, rate: 1.5 }]} /></Stage></SceneFade>;
-// The take clicks the room at 4.41 s and opens the evidence tab at 9.77 s (rec/takes.mjs marks).
+// The take clicks the room at 4.41 s (rec/takes.mjs marks). A short room click, then the game: the technician steps into
+// the ticket ring, E opens the evidence, and the toast gives the tender date and the 742-day lead time.
 export const R10_CLICK = 4.41;
 export const S18: S = ({ dur }) => {
-  const at = cue("s18", "Click", 0, 8);
-  return <SceneFade dur={dur}><Stage glow={0.3}><Take src="R10-twin-room.hold.mp4" bottom dur={dur} cuts={[{ at: 0, from: Math.max(0, R10_CLICK - 0.4 - at / 30) }, { at: at + 75, from: 9.2 }]} /></Stage></SceneFade>;
+  const at = cue("s18", "Click", 0, 8), g = at + 50;
+  return (
+    <SceneFade dur={dur}>
+      <Stage glow={0.3}>
+        <Part from={0} to={g}><Take src="R10-twin-room.hold.mp4" bottom dur={g} cuts={[{ at: 0, from: Math.max(0, R10_CLICK - 0.4 - at / 30) }]} /></Part>
+        <Part from={g} to={dur}><Take src={GAME} dur={dur - g} enter={false} cuts={[{ at: 0, from: 18.0 }]} /></Part>
+      </Stage>
+    </SceneFade>
+  );
 };
-// The walk take is the Walk mode game, 16:9 (1920x1080), so it needs no crop. The technician walks to the entrance from
-// 2.6 s and is through the door at 4.6 s. He steps into the first ticket ring at 15.4 s, and E opens the evidence panel at
-// 15.9 s (frame 92 of the scene, on "wait"). The ticket card (top left) is the room that waits: its expected purchase, buyer,
-// room and window. Marks use the take pixels (1920 wide).
-export const R11_DOOR = 2.6, R11_RING = 14.9;
+// Ticket 3 (an anechoic RF chamber on floor 2): its ticket after the toast of ticket 2 is gone, the walk to the lift
+// and the floor-2 ring that still waits. It ends at take 52.87 s, before the evidence opens (52.9 s), so no win card.
+// The second cut skips the 0.43 s page freeze of the lift and the lift fade (take 52.03 to 52.5 s). A short fade-out keeps the ring visible.
 export const S19: S = ({ dur }) => (
-  <SceneFade dur={dur}>
+  <SceneFade dur={dur} outF={4}>
     <Stage glow={0.3}>
-      <Take src="R11-twin-walk.hold.mp4" dur={dur} cuts={[{ at: 0, from: R11_DOOR }, { at: 62, from: R11_RING }]}>
-        <Mark at={cue("s19", "rooms", 0, 76)} x={16} y={14} w={534} h={403} />
-      </Take>
-      <Callout at={cue("s19", "wait", 0, 92)} x={660} y={110} w={440} label="rooms that wait" value="Expected purchase" note="the ticket: items, buyer, room, window" />
+      <Take src={GAME} dur={dur} cuts={[{ at: 0, from: 37.0 }, { at: 36, from: 48.53 }, { at: dur - 12, from: 52.5 }]} />
     </Stage>
   </SceneFade>
 );
@@ -330,18 +331,39 @@ export const S23: S = ({ dur }) => (
 );
 
 // Part 8. Close: three result numbers, the pitch line, the end card.
-export const S24: S = ({ dur }) => (
-  <SceneFade dur={dur}>
-    <Stage glow={0.7}>
-      <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", flexDirection: "row", gap: 40, marginTop: -40 }}>
-        <NumberCard at={cue("s24", "5", 0, 6)} value="5" label="live playbooks" w={480} />
-        <NumberCard at={cue("s24", "55", 0, 60)} value="55" label="hits on 42 tenders" w={480} />
-        <NumberCard at={cue("s24", "471", 0, 150)} value="471" unit="days" label="median lead time" w={560} accent />
-      </AbsoluteFill>
-      <Note at={cue("s24", "471", 0, 150) + 10} y={800}>Test period 1 Jun 2026 to 26 Nov 2026 · docs/BACKTEST.md</Note>
-    </Stage>
-  </SceneFade>
-);
+// s24: five KPI tiles (backtest.json), each on its word. Precision arrives with the hits, the cost per hit with the days.
+export const S24: S = ({ dur }) => {
+  const f = useCurrentFrame();
+  const tile = (at: number, value: string, label: string, note: string, accent = false, unit?: string) => {
+    const t = prog(f, at, 16);
+    return (
+      <div style={{ width: 330, opacity: t, transform: `translateY(${(1 - t) * 14}px)` }}>
+        <Panel style={{ padding: "34px 30px", minHeight: 250, boxShadow: accent ? `0 0 0 4px ${alpha(C.accent, 0.12)}, 0 30px 70px -30px ${alpha(C.accent, 0.55)}` : undefined }}>
+          <div style={{ fontFamily: DISPLAY, fontSize: 96, fontWeight: 500, lineHeight: 1, color: accent ? C.accent : C.text, letterSpacing: "-0.02em", whiteSpace: "nowrap" }}>
+            {value}{unit && <span style={{ fontSize: 40, marginLeft: 8, color: C.sub }}>{unit}</span>}
+          </div>
+          <div style={{ fontFamily: TEXT, fontSize: 26, color: C.text, marginTop: 18, lineHeight: 1.25 }}>{label}</div>
+          <div style={{ fontFamily: TEXT, fontSize: 20, color: C.sub, marginTop: 6, lineHeight: 1.3 }}>{note}</div>
+        </Panel>
+      </div>
+    );
+  };
+  const p = cue("s24", "hits", 0, 85), d = cue("s24", "days", 0, 200);
+  return (
+    <SceneFade dur={dur}>
+      <Stage glow={0.7}>
+        <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", flexDirection: "row", gap: 24, marginTop: -40 }}>
+          {tile(cue("s24", "5", 0, 6), String(bt.n_live), "live playbooks", `${bt.n_proposed_live} proposed by the machine`)}
+          {tile(cue("s24", "55", 0, 62), String(bt.overall.hits), `hits on ${base.Backcast.tenders_covered} tenders`, "real tenders in their window")}
+          {tile(p, `${(bt.overall.precision * 100).toFixed(1)}%`, "precision", `${bt.overall.hits} hits, ${bt.overall.false_alarms} false alarms`)}
+          {tile(cue("s24", "471", 0, 158), String(bt.overall.median_lead_days), "median per hit", "lead time before the tender", true, "days")}
+          {tile(d, `$${bt.cost_per_hit_usd.toFixed(2)}`, "LLM cost per hit", "source + factory spend / hits")}
+        </AbsoluteFill>
+        <Note at={cue("s24", "471", 0, 158) + 10} y={800}>Test period 1 Jun 2026 to 26 Nov 2026 · docs/BACKTEST.md</Note>
+      </Stage>
+    </SceneFade>
+  );
+};
 
 export const S26: S = ({ dur }) => {
   const f = useCurrentFrame();
@@ -360,7 +382,8 @@ export const S26: S = ({ dur }) => {
               </React.Fragment>
             ))}
           </div>
-          <div style={{ fontFamily: TEXT, fontSize: 24, color: C.sub, marginTop: 46 }}>PromptHack 05 · Viran challenge · Win before the tender drops</div>
+          <div style={{ marginTop: 50, opacity: prog(f, 40, 16) }}><BuiltFor size={24} /></div>
+          <div style={{ marginTop: 22, opacity: prog(f, 48, 16) }}><DataFrom size={20} /></div>
         </AbsoluteFill>
       </Stage>
     </SceneFade>
