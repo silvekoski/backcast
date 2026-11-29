@@ -5,7 +5,7 @@ Deft: paste only the text under "Text".
 
 ## Text
 
-We did not find one signal. We built a machine that finds and proves signals, months before the tender drops.
+I did not find one signal. I built a machine that finds and proves signals, months before the tender drops.
 
 ## Notes
 

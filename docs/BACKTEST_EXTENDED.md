@@ -2,7 +2,7 @@
 
 ## About this extended run
 
-This is an extended run. We made it on 2026-11-29 between 11:50 and 12:31, after the submission freeze. Its backtest run id is `bt-20261129-121904`. The factory run id is `fac-20261129-120114`.
+This is an extended run. I made it on 2026-11-29 between 11:50 and 12:31, after the submission freeze. Its backtest run id is `bt-20261129-121904`. The factory run id is `fac-20261129-120114`.
 
 The submission headline stays the frozen run `bt-20261129-050905` in `docs/BACKTEST.md` (decision D16). The video, the deck, the description and the README quote the frozen run. This report does not replace it.
 

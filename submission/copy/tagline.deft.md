@@ -6,7 +6,7 @@ Field: PromptHack `tagline`. Limit: 140 characters. Draft: `tagline.draft.md`. S
 
 ## Text
 
-We did not find one signal. We built a machine that finds and proves signals, months before the tender drops.
+I did not find one signal. I built a machine that finds and proves signals, months before the tender drops.
 
 ## Checks (spec 0.7)
 

@@ -19,7 +19,7 @@ const DATASET: Record<string, string> = {
   predictions: "Predictions (all playbooks, all dates)",
 };
 
-const PITCH = "We did not find one signal. We built a machine that finds and proves signals.";
+const PITCH = "I did not find one signal. I built a machine that finds and proves signals.";
 
 const STEPS: [string, string][] = [
   ["Connectors", "Read public sources: grants, papers, building permits, council minutes, contract end dates and the tender dataset."],

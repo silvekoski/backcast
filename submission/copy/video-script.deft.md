@@ -42,7 +42,7 @@ Source: docs/SPEC.md 1.1
 
 **s04** (part 2)
 
-> We did not find one signal. We built a machine that finds and proves signals.
+> I did not find one signal. I built a machine that finds and proves signals.
 
 Screen: The pitch line, word by word.
 
@@ -228,7 +228,7 @@ Source: ui/public/data/backtest.json (n_live, overall)
 
 **s25** (part 8)
 
-> We did not find one signal. We built a machine that finds and proves signals.
+> I did not find one signal. I built a machine that finds and proves signals.
 
 Screen: Take R8-about: the About page opens with the pitch line. The second sentence goes full screen.
 

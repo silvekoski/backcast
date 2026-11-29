@@ -15,7 +15,7 @@
 
 # Backcast
 
-We did not find one signal. We built a machine that finds and proves signals, months before the tender drops.
+I did not find one signal. I built a machine that finds and proves signals, months before the tender drops.
 
 [4-minute video](https://silvekoski.github.io/backcast/video/) · [Live demo](https://silvekoski.github.io/backcast/) · [Deck](https://silvekoski.github.io/backcast/#/deck) · [Backtest report](docs/BACKTEST.md) · [MCP guide](docs/INTEGRATION.md) · [3-minute demo path](docs/DEMO.md)
 
@@ -87,6 +87,12 @@ mv data/raw/hf/data/*.parquet data/raw/hf/
 ```
 
 The dataset keeps its files in a `data/` folder, so the `mv` line moves them to the paths in `config.yaml`. After this step, `data/raw/hf/notices.parquet` and `data/raw/hf/documents.parquet` exist.
+
+**Optional: floor-plan segmentation.** The twin walls come from a U-Net floor-plan model (see `docs/decisions/ws5-seg.md`). The model file is not in git. Put it at `data/models/floorplan-seg.pt` and run the step with two extra packages, `torch` and `segmentation-models-pytorch`:
+
+```bash
+cd engine && uv run --with torch --with segmentation-models-pytorch python -m backcast.cascade.segment
+```
 
 ### Reproduce the data, the backtest and the deep cases
 

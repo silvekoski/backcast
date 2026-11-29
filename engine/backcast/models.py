@@ -675,7 +675,7 @@ class ExportMeta(BaseModel):
     """meta.json"""
     generated_at: datetime
     version: str
-    pitch: str = "We did not find one signal. We built a machine that finds and proves signals."
+    pitch: str = "I did not find one signal. I built a machine that finds and proves signals."
     dataset: dict[str, Any] = {}
     links: dict[str, str] = {}
     default_building: str | None = None

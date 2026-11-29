@@ -2,7 +2,7 @@
 
 ## Code and design
 
-| What | Source | License | How we use it |
+| What | Source | License | How I use it |
 |---|---|---|---|
 | ui-starter-kit | github.com/silvekoski/ui-starter-kit | MIT | Design system, components and charts of the UI, the deck and the cover. Copied and changed. |
 | Remotion video template | github.com/henrikkvamme/junction-2026 (`.claude/skills/remotion-video`) | see the repository | Method and project structure for the video. |
@@ -55,20 +55,20 @@
 
 ## Logos in the video
 
-The video shows these logos small, unmodified and only as credits. They are on the intro card ("Built for the Viran challenge at PromptHack 05") and the end card. The Hugging Face logo is also in the "Data from" strip of scene s10. They do not show endorsement. The files are in `video/public/logos/credits/`. We downloaded them on 29 November 2026.
+The video shows these logos small, unmodified and only as credits. They are on the intro card ("Built for the Viran challenge at PromptHack 05") and the end card. The Hugging Face logo is also in the "Data from" strip of scene s10. They do not show endorsement. The files are in `video/public/logos/credits/`. I downloaded them on 29 November 2026.
 
 | Logo | Source URL (owner's own site) | Usage terms | In the video |
 |---|---|---|---|
-| Viran wordmark | https://viran.ai/brand/logo-typo.svg (the header logo of viran.ai) | viran.ai publishes no logo terms that we found. We use it as the credit of the challenge sponsor, unmodified. | Intro card, end card |
-| PromptHack mark (chevron) | https://prompthack.aaltoes.com/icon.svg | The site wordmark is styled text, not a file. So the mark is the file, and "PromptHack 05" is plain text. The site publishes no logo terms that we found. | Intro card, end card |
+| Viran wordmark | https://viran.ai/brand/logo-typo.svg (the header logo of viran.ai) | viran.ai publishes no logo terms that I found. I use it as the credit of the challenge sponsor, unmodified. | Intro card, end card |
+| PromptHack mark (chevron) | https://prompthack.aaltoes.com/icon.svg | The site wordmark is styled text, not a file. So the mark is the file, and "PromptHack 05" is plain text. The site publishes no logo terms that I found. | Intro card, end card |
 | Hugging Face logo with title | https://huggingface.co/datasets/huggingface/brand-assets/resolve/main/hf-logo-with-title.svg, from https://huggingface.co/brand | The brand page says: "Download the official Hugging Face brand assets to use in your projects." | "Data from" strip (s10, end card) |
 
 These sources show as names in text, with no logo:
 
 - **TED and CORDIS (Publications Office of the EU).** The copyright notice of the Publications Office excludes logos from its general reuse permission: https://op.europa.eu/en/web/about-us/legal-notices/publications-office-of-the-european-union-copyright
-- **research.fi.** The site did not load for our client, so we found no official logo file or terms.
-- **OpenAlex.** The brand page (https://openalex.org/brand) blocks automated clients, so we could not read its terms.
-- **Aaltoes.** The PromptHack site names Aaltoes in text only. We show no Aaltoes logo.
+- **research.fi.** The site did not load for my client, so I found no official logo file or terms.
+- **OpenAlex.** The brand page (https://openalex.org/brand) blocks automated clients, so I could not read its terms.
+- **Aaltoes.** The PromptHack site names Aaltoes in text only. I show no Aaltoes logo.
 
 ## 3D models and textures
 
@@ -77,6 +77,12 @@ These sources show as names in text, with no logo:
 | Technician (`ui/public/game/technician.glb`) | Microsoft Rocketbox `Construction_Male_01` and its clips, as built in github.com/silvekoski/nightshift | MIT, Copyright (c) 2020 Microsoft. The license file is `ui/public/game/LICENSE-Rocketbox.md`. | The player of the field shift game. |
 | Spruce (`ui/public/game/spruce.glb`) | "Spruce" by randum (sketchfab.com/randum), sketchfab.com/3d-models/spruce-7505b872dd6a447ea698efc1ab2d8f8f, decimated in github.com/silvekoski/nightshift | CC BY 4.0 | The trees on the campus ground. |
 | `asphalt_02` and `concrete_floor_01` (`ui/public/game/*_diff_1k.jpg`) | Poly Haven (polyhaven.com/a/asphalt_02, polyhaven.com/a/concrete_floor_01), from github.com/silvekoski/yard-simulation, shrunk to 1024 px | CC0 1.0 | The forecourt and the walks to the entrances. |
+
+## Models
+
+| What | Source | License | Use |
+|---|---|---|---|
+| Floor-plan segmentation model (U-Net, ResNet-34 encoder) supplied by the project owner | `data/models/floorplan-seg.pt`, not in git. It runs with segmentation-models-pytorch (MIT) and PyTorch (BSD-3-Clause). | Supplied for this project | The wall, opening and interior layers of the twin (`engine/backcast/cascade/segment.py`). |
 
 ## Fonts
 

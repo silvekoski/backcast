@@ -5,7 +5,7 @@ First draft of ws10 part 2, before the plain-English pass. The final text is in 
 s01: Viran's challenge brief gives two numbers. From a call for tenders to the contract start, the median time is 77 days. And 1 in 4 EU contracts gets a single bid.
 s02: The buyer writes the specification months before that, often with the first supplier who talks to them. When the tender is public, the race is often over.
 s03: Viran collects, matches and qualifies tenders. Backcast adds one step before them: anticipate. It finds the purchase before the tender exists.
-s04: We did not find one signal. We built a machine that finds and proves signals.
+s04: I did not find one signal. I built a machine that finds and proves signals.
 s05: Backcast runs from one command line, and every step leaves a trace.
 s06: The tender detective starts from a real tender: 16 biosafety cabinets for Noodi, a new research building in Tampere. It searches back in time and finds a public signal 742 days earlier.
 s07: The playbook factory turns such chains into rules, and it proposes new angles of its own. A dry run shows the cost before any model call.
@@ -26,5 +26,5 @@ s21: The brief tells the sales team who to contact, what the buyer paid before, 
 s22: Viran's own Claude can run all of this, because Backcast is also an M-C-P server.
 s23: Claude lists the playbooks, explains a signal with its sources, and runs a playbook. Every tool call is on screen.
 s24: Five live playbooks. 55 hits. A median lead time of 471 days.
-s25: We did not find one signal. We built a machine that finds and proves signals.
+s25: I did not find one signal. I built a machine that finds and proves signals.
 s26: Backcast. The demo, the code and the backtest report are open on GitHub.

@@ -43,7 +43,7 @@ No agent-browser session or profile on this machine holds a PromptHack sign-in (
 
 ## D11. Source of the two hook facts
 "77 days" and "1 in 4" come from the Viran challenge brief, with its own data note (TED calls and awards, Dec 2025 to Nov 2026). The exact text is in `docs/sources/viran-brief.md`. Every material that uses them cites "Viran challenge brief".
-Reason: the dataset bid counts for TED lots look unreliable (median 1 bid per lot), so we do not recompute the share ourselves.
+Reason: the dataset bid counts for TED lots look unreliable (median 1 bid per lot), so I do not recompute the share myself.
 
 ## D12. What the materials lead with
 The judges' notes say: "We don't judge dashboards or tooling." The video, the deck and the description lead with the new angles, the dated proof (signal public on date X, tender on date Y) and the readable playbooks. The UI appears as the place where that proof is visible, not as the product.

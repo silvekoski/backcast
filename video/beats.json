@@ -173,7 +173,7 @@
   {
    "part": 2,
    "id": "s04",
-   "text": "We did not find one signal. We built a machine that finds and proves signals.",
+   "text": "I did not find one signal. I built a machine that finds and proves signals.",
    "show": "The pitch line, word by word.",
    "src": [
     "ui/public/data/meta.json (pitch)"
@@ -433,7 +433,7 @@
   {
    "part": 8,
    "id": "s25",
-   "text": "We did not find one signal. We built a machine that finds and proves signals.",
+   "text": "I did not find one signal. I built a machine that finds and proves signals.",
    "show": "Take R8-about: the About page opens with the pitch line. The second sentence goes full screen.",
    "src": [
     "ui/public/data/meta.json (pitch)"
