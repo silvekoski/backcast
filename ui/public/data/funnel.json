@@ -1,0 +1,167 @@
+[
+ {
+  "cost_per_hit_usd": null,
+  "cost_per_signal_usd": null,
+  "created_at": "2026-11-29T01:40:47.211453",
+  "kind": "detective",
+  "run_id": "detective-20261129T014047",
+  "stages": [
+   {
+    "count": 10153,
+    "llm_cost_usd": 0.0,
+    "rule": "first call of each procedure since 2019-06-01",
+    "stage": "tenders in pool"
+   },
+   {
+    "count": 120,
+    "llm_cost_usd": 0.0,
+    "rule": "deep cases, then 32 countries x 3 supplier fields x new or renewal",
+    "stage": "tenders sampled"
+   },
+   {
+    "count": 120,
+    "llm_cost_usd": 0.0,
+    "rule": "step 1: notice, CPV, documents (TED API for deep cases outside the dataset)",
+    "stage": "tenders read"
+   },
+   {
+    "count": 120,
+    "llm_cost_usd": 0.003813,
+    "rule": "step 2: buyer, unit, product terms, CPV, place. Cheap tier translated 53 titles",
+    "stage": "search keys built"
+   },
+   {
+    "count": 11866,
+    "llm_cost_usd": 0.0,
+    "rule": "step 3: every producer in the signals table",
+    "stage": "signals scanned"
+   },
+   {
+    "count": 7961,
+    "llm_cost_usd": 0.0,
+    "rule": "step 3: same buyer, or same country and product, CPV, terms or place, 1 day to 36 months before",
+    "stage": "candidates in window"
+   },
+   {
+    "count": 327,
+    "llm_cost_usd": 0.759274,
+    "rule": "step 4 and 5: score >= 5.0, top 10 per tender",
+    "stage": "candidates to the strong tier"
+   },
+   {
+    "count": 46,
+    "llm_cost_usd": 0.0,
+    "rule": "step 6: the strong tier says the item makes the purchase more likely",
+    "stage": "signals accepted"
+   },
+   {
+    "count": 23,
+    "llm_cost_usd": 0.0,
+    "rule": "step 7: chain written with lead times",
+    "stage": "chains with an accepted signal"
+   }
+  ]
+ },
+ {
+  "cost_per_hit_usd": 0.0,
+  "cost_per_signal_usd": null,
+  "created_at": "2026-11-29T01:36:53.610471",
+  "kind": "backtest",
+  "run_id": "bt-20261129-013610",
+  "stages": [
+   {
+    "count": 17584,
+    "llm_cost_usd": 0.0,
+    "rule": "signals of each playbook family, public on or before the last as-of date (summed over playbooks)",
+    "stage": "signals scanned"
+   },
+   {
+    "count": 2693,
+    "llm_cost_usd": 0.0,
+    "rule": "trigger rules, zero LLM calls",
+    "stage": "passed a trigger"
+   },
+   {
+    "count": 0,
+    "llm_cost_usd": 0.0,
+    "rule": "playbook llm_steps only",
+    "stage": "read by an LLM step"
+   },
+   {
+    "count": 1569,
+    "llm_cost_usd": 0.0,
+    "rule": "one per signal set; window open at as-of",
+    "stage": "predictions"
+   },
+   {
+    "count": 49,
+    "llm_cost_usd": 0.0,
+    "rule": "ws1 hit matcher, verdict hit, dataset tender",
+    "stage": "hits"
+   },
+   {
+    "count": 109,
+    "llm_cost_usd": 0.0,
+    "rule": "window closed, no tender",
+    "stage": "false alarms"
+   },
+   {
+    "count": 1411,
+    "llm_cost_usd": 0.0,
+    "rule": "window still open at the data end",
+    "stage": "pending"
+   }
+  ]
+ },
+ {
+  "cost_per_hit_usd": 0.003136,
+  "cost_per_signal_usd": 0.000194,
+  "created_at": "2026-11-29T01:19:51",
+  "kind": "system",
+  "run_id": "system",
+  "stages": [
+   {
+    "count": 18,
+    "llm_cost_usd": 0.0,
+    "rule": "The provided dataset plus each public source that connectors/http.py fetched from",
+    "stage": "sources scanned"
+   },
+   {
+    "count": 30696,
+    "llm_cost_usd": 0.0,
+    "rule": "Dataset notices plus fetched pages and API answers",
+    "stage": "items fetched"
+   },
+   {
+    "count": 3081,
+    "llm_cost_usd": 2.298583,
+    "rule": "Only the prefilter shortlist goes to an LLM; cached repeats are free and not counted",
+    "stage": "items read by an LLM"
+   },
+   {
+    "count": 11866,
+    "llm_cost_usd": 0.0,
+    "rule": "A signal needs a fetched URL, a public date and an exact quote",
+    "stage": "signals extracted"
+   },
+   {
+    "count": 11622,
+    "llm_cost_usd": 0.0,
+    "rule": "Registration id, exact name, then fuzzy name inside the country",
+    "stage": "signals linked to a buyer"
+   },
+   {
+    "count": 13606,
+    "llm_cost_usd": 0.0,
+    "rule": "A live playbook fired as of a weekly date",
+    "stage": "predictions"
+   },
+   {
+    "count": 733,
+    "llm_cost_usd": 0.0,
+    "rule": "A real tender matched the prediction inside its window",
+    "stage": "hits"
+   }
+  ]
+ }
+]

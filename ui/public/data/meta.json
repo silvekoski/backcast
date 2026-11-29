@@ -1,0 +1,29 @@
+{
+ "dataset": {
+  "buyers": 5789,
+  "chains": 120,
+  "countries": 32,
+  "installed_base": 1934,
+  "notices": 28524,
+  "predictions": 13606,
+  "procedures": 17153,
+  "signal_sources": 48,
+  "signals": 11866,
+  "ted_api_notices": 4555,
+  "tenders": 12850
+ },
+ "default_building": "tuni-sahkotalo-noodi",
+ "generated_at": "2026-11-29T01:40:47",
+ "links": {
+  "demo": "https://silvekoski.github.io/backcast/",
+  "repo": "https://github.com/silvekoski/backcast"
+ },
+ "pitch": "We did not find one signal. We built a machine that finds and proves signals.",
+ "suppliers": [
+  "sup-instruments",
+  "sup-labfurniture",
+  "sup-medtech"
+ ],
+ "version": "1.0.0",
+ "weeks": []
+}

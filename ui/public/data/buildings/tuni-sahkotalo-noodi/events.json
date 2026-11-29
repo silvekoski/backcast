@@ -1,0 +1,325 @@
+[
+ {
+  "date": "2023-06-30",
+  "kind": "signal",
+  "title": "Zoning plan 8757 proposal: Sähkötalo new part will hold laboratories",
+  "url": "https://www.tampere.fi/sites/default/files/2023-06/3_asemakaavahdotuksen_selostus_ehdotus_8757.pdf",
+  "room_ids": [
+   "tuni-sahkotalo-noodi-f1-f",
+   "tuni-sahkotalo-noodi-f1-e",
+   "tuni-sahkotalo-noodi-f1-j+b",
+   "tuni-sahkotalo-noodi-f1-a",
+   "tuni-sahkotalo-noodi-f1-i",
+   "tuni-sahkotalo-noodi-f1-noodi",
+   "tuni-sahkotalo-noodi-f2-sf212a",
+   "tuni-sahkotalo-noodi-f2-e",
+   "tuni-sahkotalo-noodi-f2-j+b",
+   "tuni-sahkotalo-noodi-f2-a",
+   "tuni-sahkotalo-noodi-f2-i",
+   "tuni-sahkotalo-noodi-f2-noodi",
+   "tuni-sahkotalo-noodi-f3-f",
+   "tuni-sahkotalo-noodi-f3-e",
+   "tuni-sahkotalo-noodi-f3-j+b",
+   "tuni-sahkotalo-noodi-f3-a",
+   "tuni-sahkotalo-noodi-f3-i",
+   "tuni-sahkotalo-noodi-f3-noodi"
+  ],
+  "item_ids": []
+ },
+ {
+  "date": "2024-05-07",
+  "kind": "construction",
+  "title": "Tampere University is embarking on a major renovation and expansion of the Sähkötalo building on the Hervanta campus",
+  "url": "https://tuni.fi/en/news/construction-set-begin-new-experimental-research-hub-hervanta-campus-tampere-university",
+  "room_ids": [
+   "tuni-sahkotalo-noodi-f1-f",
+   "tuni-sahkotalo-noodi-f1-e",
+   "tuni-sahkotalo-noodi-f1-j+b",
+   "tuni-sahkotalo-noodi-f1-a",
+   "tuni-sahkotalo-noodi-f1-i",
+   "tuni-sahkotalo-noodi-f1-noodi",
+   "tuni-sahkotalo-noodi-f2-sf212a",
+   "tuni-sahkotalo-noodi-f2-e",
+   "tuni-sahkotalo-noodi-f2-j+b",
+   "tuni-sahkotalo-noodi-f2-a",
+   "tuni-sahkotalo-noodi-f2-i",
+   "tuni-sahkotalo-noodi-f2-noodi",
+   "tuni-sahkotalo-noodi-f3-f",
+   "tuni-sahkotalo-noodi-f3-e",
+   "tuni-sahkotalo-noodi-f3-j+b",
+   "tuni-sahkotalo-noodi-f3-a",
+   "tuni-sahkotalo-noodi-f3-i",
+   "tuni-sahkotalo-noodi-f3-noodi"
+  ],
+  "item_ids": []
+ },
+ {
+  "date": "2025-10-28",
+  "kind": "construction",
+  "title": "The construction of Noodi, a state-of-the-art research infrastructure and new hub for experimental research, is progressing on the Hervanta campus of Tampere University",
+  "url": "https://www.tuni.fi/en/news/construction-noodi-within-sahkotalo-building-reaches-roof-level-one-finlands-largest",
+  "room_ids": [
+   "tuni-sahkotalo-noodi-f1-f",
+   "tuni-sahkotalo-noodi-f1-e",
+   "tuni-sahkotalo-noodi-f1-j+b",
+   "tuni-sahkotalo-noodi-f1-a",
+   "tuni-sahkotalo-noodi-f1-i",
+   "tuni-sahkotalo-noodi-f1-noodi",
+   "tuni-sahkotalo-noodi-f2-sf212a",
+   "tuni-sahkotalo-noodi-f2-e",
+   "tuni-sahkotalo-noodi-f2-j+b",
+   "tuni-sahkotalo-noodi-f2-a",
+   "tuni-sahkotalo-noodi-f2-i",
+   "tuni-sahkotalo-noodi-f2-noodi",
+   "tuni-sahkotalo-noodi-f3-f",
+   "tuni-sahkotalo-noodi-f3-e",
+   "tuni-sahkotalo-noodi-f3-j+b",
+   "tuni-sahkotalo-noodi-f3-a",
+   "tuni-sahkotalo-noodi-f3-i",
+   "tuni-sahkotalo-noodi-f3-noodi"
+  ],
+  "item_ids": []
+ },
+ {
+  "date": "2026-04-22",
+  "kind": "tender",
+  "title": "Laboratoriotason kylmälaitteiden hankinta uuteen Noodi-rakennukseen",
+  "url": "https://ted.europa.eu/en/notice/-/detail/274661-2026",
+  "room_ids": [
+   "tuni-sahkotalo-noodi-f3-noodi"
+  ],
+  "item_ids": [
+   "tuni-sahkotalo-noodi-f3-noodi-ult_freezer-41"
+  ]
+ },
+ {
+  "date": "2026-05-12",
+  "kind": "tender",
+  "title": "Hybrid fluorescence microscopy system",
+  "url": "https://www.hankintailmoitukset.fi/fi/public/procedure/32590/enotice/48942/",
+  "room_ids": [
+   "tuni-sahkotalo-noodi-f1-noodi"
+  ],
+  "item_ids": [
+   "tuni-sahkotalo-noodi-f1-noodi-light_microscope-16"
+  ]
+ },
+ {
+  "date": "2026-05-19",
+  "kind": "tender",
+  "title": "Biosafety cabinets and glove boxes (for new laboratory facility)",
+  "url": "https://ted.europa.eu/en/notice/-/detail/340043-2026",
+  "room_ids": [
+   "tuni-sahkotalo-noodi-f1-noodi"
+  ],
+  "item_ids": [
+   "tuni-sahkotalo-noodi-f1-noodi-biosafety_cabinet-9",
+   "tuni-sahkotalo-noodi-f1-noodi-glove_box-14"
+  ]
+ },
+ {
+  "date": "2026-06-01",
+  "kind": "tender",
+  "title": "Grinding and polishing machines (for new laboratory facility)",
+  "url": "https://www.hankintailmoitukset.fi/fi/public/procedure/33554/enotice/50452/",
+  "room_ids": [
+   "tuni-sahkotalo-noodi-f2-noodi"
+  ],
+  "item_ids": [
+   "tuni-sahkotalo-noodi-f2-noodi-other-46"
+  ]
+ },
+ {
+  "date": "2026-06-16",
+  "kind": "tender",
+  "title": "Metallographic sample preparation devices (for new laboratory facility)",
+  "url": "https://www.hankintailmoitukset.fi/fi/public/procedure/34340/enotice/51789/",
+  "room_ids": [
+   "tuni-sahkotalo-noodi-f2-noodi"
+  ],
+  "item_ids": [
+   "tuni-sahkotalo-noodi-f2-noodi-other-47"
+  ]
+ },
+ {
+  "date": "2026-06-18",
+  "kind": "tender",
+  "title": "An Anechoic Radio Frequency (RF) Chamber",
+  "url": "https://ted.europa.eu/en/notice/-/detail/420958-2026",
+  "room_ids": [
+   "tuni-sahkotalo-noodi-f2-sf212a"
+  ],
+  "item_ids": [
+   "tuni-sahkotalo-noodi-f2-sf212a-rf_chamber-48"
+  ]
+ },
+ {
+  "date": "2026-06-30",
+  "kind": "award",
+  "title": "Hybrid fluorescence microscopy system: CYTENA GmbH",
+  "url": "https://www.hankintailmoitukset.fi/fi/public/procedure/32590/enotice/52742/",
+  "room_ids": [
+   "tuni-sahkotalo-noodi-f1-noodi"
+  ],
+  "item_ids": [
+   "tuni-sahkotalo-noodi-f1-noodi-light_microscope-16"
+  ]
+ },
+ {
+  "date": "2026-06-30",
+  "kind": "tender",
+  "title": "Shaking incubators and CO2 incubators (for new laboratory facility)",
+  "url": "https://ted.europa.eu/en/notice/-/detail/448371-2026",
+  "room_ids": [
+   "tuni-sahkotalo-noodi-f1-noodi"
+  ],
+  "item_ids": [
+   "tuni-sahkotalo-noodi-f1-noodi-incubator-10"
+  ]
+ },
+ {
+  "date": "2026-07-01",
+  "kind": "award",
+  "title": "Laboratoriotason kylmälaitteiden hankinta uuteen Noodi-rakennukseen: Labo Line Oy",
+  "url": "https://www.hankintailmoitukset.fi/fi/public/procedure/31374/enotice/52764/",
+  "room_ids": [
+   "tuni-sahkotalo-noodi-f3-noodi"
+  ],
+  "item_ids": [
+   "tuni-sahkotalo-noodi-f3-noodi-ult_freezer-41"
+  ]
+ },
+ {
+  "date": "2026-07-08",
+  "kind": "tender",
+  "title": "Heating cabinets and chamber furnaces (for new laboratory facility)",
+  "url": "https://www.hankintailmoitukset.fi/fi/public/procedure/35190/enotice/53315/",
+  "room_ids": [
+   "tuni-sahkotalo-noodi-f1-noodi"
+  ],
+  "item_ids": [
+   "tuni-sahkotalo-noodi-f1-noodi-other-49"
+  ]
+ },
+ {
+  "date": "2026-07-19",
+  "kind": "award",
+  "title": "Biosafety cabinets and glove boxes (for new laboratory facility): Labo Line Oy, Oy Teknocalor Ab",
+  "url": "https://www.hankintailmoitukset.fi/fi/public/procedure/32751/enotice/53628/",
+  "room_ids": [
+   "tuni-sahkotalo-noodi-f1-noodi"
+  ],
+  "item_ids": [
+   "tuni-sahkotalo-noodi-f1-noodi-biosafety_cabinet-9",
+   "tuni-sahkotalo-noodi-f1-noodi-glove_box-14"
+  ]
+ },
+ {
+  "date": "2026-07-29",
+  "kind": "award",
+  "title": "Grinding and polishing machines (for new laboratory facility): BergmanLabora AB",
+  "url": "https://www.hankintailmoitukset.fi/fi/public/procedure/33554/enotice/53952/",
+  "room_ids": [
+   "tuni-sahkotalo-noodi-f2-noodi"
+  ],
+  "item_ids": [
+   "tuni-sahkotalo-noodi-f2-noodi-other-46"
+  ]
+ },
+ {
+  "date": "2026-08-08",
+  "kind": "tender",
+  "title": "Sterilizing and drying devices (for new laboratory facility)",
+  "url": "https://www.hankintailmoitukset.fi/fi/public/procedure/35760/enotice/54453/",
+  "room_ids": [
+   "tuni-sahkotalo-noodi-f1-noodi"
+  ],
+  "item_ids": [
+   "tuni-sahkotalo-noodi-f1-noodi-autoclave-50"
+  ]
+ },
+ {
+  "date": "2026-09-18",
+  "kind": "award",
+  "title": "Metallographic sample preparation devices (for new laboratory facility): BergmanLabora AB, Struers ApS Suomi",
+  "url": "https://www.hankintailmoitukset.fi/fi/public/procedure/34340/enotice/57444/",
+  "room_ids": [
+   "tuni-sahkotalo-noodi-f2-noodi"
+  ],
+  "item_ids": [
+   "tuni-sahkotalo-noodi-f2-noodi-other-47"
+  ]
+ },
+ {
+  "date": "2026-09-23",
+  "kind": "award",
+  "title": "Heating cabinets and chamber furnaces (for new laboratory facility): Oy G. W. Berg & Co Ab, VWR International Oy, Labo Line Oy",
+  "url": "https://www.hankintailmoitukset.fi/fi/public/procedure/35190/enotice/57810/",
+  "room_ids": [
+   "tuni-sahkotalo-noodi-f1-noodi"
+  ],
+  "item_ids": [
+   "tuni-sahkotalo-noodi-f1-noodi-other-49"
+  ]
+ },
+ {
+  "date": "2026-09-25",
+  "kind": "award",
+  "title": "Sterilizing and drying devices (for new laboratory facility): Oy Vestek Ab, Hyxo Oy, Labo Line Oy",
+  "url": "https://www.hankintailmoitukset.fi/fi/public/procedure/35760/enotice/58009/",
+  "room_ids": [
+   "tuni-sahkotalo-noodi-f1-noodi"
+  ],
+  "item_ids": [
+   "tuni-sahkotalo-noodi-f1-noodi-autoclave-50"
+  ]
+ },
+ {
+  "date": "2026-09-27",
+  "kind": "award",
+  "title": "Shaking incubators and CO2 incubators (for new laboratory facility): VWR International Oy, Micromedic Oy",
+  "url": "https://www.hankintailmoitukset.fi/fi/public/procedure/34817/enotice/58008/",
+  "room_ids": [
+   "tuni-sahkotalo-noodi-f1-noodi"
+  ],
+  "item_ids": [
+   "tuni-sahkotalo-noodi-f1-noodi-incubator-10"
+  ]
+ },
+ {
+  "date": "2026-09-28",
+  "kind": "tender",
+  "title": "Vibration isolation tables (for new laboratory facility)",
+  "url": "https://www.hankintailmoitukset.fi/fi/public/procedure/37784/enotice/58041/",
+  "room_ids": [
+   "tuni-sahkotalo-noodi-f1-noodi"
+  ],
+  "item_ids": [
+   "tuni-sahkotalo-noodi-f1-noodi-lab_furniture-51"
+  ]
+ },
+ {
+  "date": "2026-10-19",
+  "kind": "tender",
+  "title": "Freeze dryers and vacuum ovens (for new laboratory facility)",
+  "url": "https://www.hankintailmoitukset.fi/fi/public/procedure/38853/enotice/59741/",
+  "room_ids": [
+   "tuni-sahkotalo-noodi-f3-noodi"
+  ],
+  "item_ids": [
+   "tuni-sahkotalo-noodi-f3-noodi-other-52"
+  ]
+ },
+ {
+  "date": "2026-10-22",
+  "kind": "award",
+  "title": "An Anechoic Radio Frequency (RF) Chamber: ETS-Lindgren Oy",
+  "url": "https://ted.europa.eu/en/notice/-/detail/732509-2026",
+  "room_ids": [
+   "tuni-sahkotalo-noodi-f2-sf212a"
+  ],
+  "item_ids": [
+   "tuni-sahkotalo-noodi-f2-sf212a-rf_chamber-48"
+  ]
+ }
+]

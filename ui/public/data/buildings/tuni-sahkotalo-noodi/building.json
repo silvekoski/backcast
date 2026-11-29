@@ -1,0 +1,532 @@
+{
+ "building_id": "tuni-sahkotalo-noodi",
+ "name": "Sähkötalo and Noodi, Hervanta campus",
+ "buyer_name": "Tampere University",
+ "country": "FI",
+ "city": "Tampere",
+ "plan_source_url": "https://www.tampere.fi/sites/default/files/2022-11/sahkotalo_rakennushistoriaselvitys_09022020_8757.pdf",
+ "plan_license": "Public planning document published by the City of Tampere for zoning plan 8757 (building history survey by Aihio Arkkitehdit Oy for Suomen Yliopistokiinteistöt Oy, 9.2.2020). Plans by Toivo Korhonen, 10.3.1976, from the City of Tampere building control archive. No open licence is stated. Used for research and demo with attribution. Wing and programme diagrams: (c) Suomen Yliopistokiinteistöt Oy, published in the zoning report 8757 (19.5.2025).",
+ "floors": [
+  {
+   "floor": 1,
+   "name": "1. kerros",
+   "elevation_m": 0.0,
+   "plan_image": "plan_f1.png",
+   "ink_image": "ink_f1.png",
+   "walls_image": "walls_f1.png",
+   "width_px": 735,
+   "height_px": 1153,
+   "meters_per_unit": null
+  },
+  {
+   "floor": 2,
+   "name": "2. kerros",
+   "elevation_m": 3.6,
+   "plan_image": "plan_f2.png",
+   "ink_image": "ink_f2.png",
+   "walls_image": "walls_f2.png",
+   "width_px": 741,
+   "height_px": 1192,
+   "meters_per_unit": null
+  },
+  {
+   "floor": 3,
+   "name": "3. kerros",
+   "elevation_m": 7.2,
+   "plan_image": "plan_f3.png",
+   "ink_image": "ink_f3.png",
+   "walls_image": "walls_f3.png",
+   "width_px": 746,
+   "height_px": 1206,
+   "meters_per_unit": null
+  }
+ ],
+ "rooms": [
+  {
+   "room_id": "tuni-sahkotalo-noodi-f1-f",
+   "floor": 1,
+   "label": "F-siipi",
+   "room_type": "office",
+   "department": "EFN-peruskorjausosa: Mikroskopiakeskus, Red labs, ITC-laboratoriot, Opetustiloja, Toimistotiloja",
+   "area_m2": null,
+   "height_m": 3.2,
+   "polygon": [
+    [
+     0.3361,
+     0.0269
+    ],
+    [
+     0.9605,
+     0.0269
+    ],
+    [
+     0.9605,
+     0.1353
+    ],
+    [
+     0.3361,
+     0.1353
+    ]
+   ]
+  },
+  {
+   "room_id": "tuni-sahkotalo-noodi-f1-e",
+   "floor": 1,
+   "label": "E-siipi",
+   "room_type": "electron_microscopy_room",
+   "department": "Mikroskopiakeskus (Tampere Microscopy Center)",
+   "area_m2": null,
+   "height_m": 3.2,
+   "polygon": [
+    [
+     0.3415,
+     0.1353
+    ],
+    [
+     0.9388,
+     0.1353
+    ],
+    [
+     0.9388,
+     0.2559
+    ],
+    [
+     0.3415,
+     0.2559
+    ]
+   ]
+  },
+  {
+   "room_id": "tuni-sahkotalo-noodi-f1-j+b",
+   "floor": 1,
+   "label": "J+B-siipi",
+   "room_type": "workshop",
+   "department": "ABIJ-peruskorjausosa: Fablabs, Prolabs, ITC-laboratorios, Learningspaces, Juniversity",
+   "area_m2": null,
+   "height_m": 3.2,
+   "polygon": [
+    [
+     0.1769,
+     0.7476
+    ],
+    [
+     0.5782,
+     0.7476
+    ],
+    [
+     0.5782,
+     0.8231
+    ],
+    [
+     0.1769,
+     0.8231
+    ]
+   ]
+  },
+  {
+   "room_id": "tuni-sahkotalo-noodi-f1-a",
+   "floor": 1,
+   "label": "A-siipi",
+   "room_type": "other",
+   "department": "ABIJ-peruskorjausosa: Fablabs, Prolabs, ITC-laboratorios, Learningspaces, Juniversity",
+   "area_m2": null,
+   "height_m": 3.2,
+   "polygon": [
+    [
+     0.5728,
+     0.8734
+    ],
+    [
+     0.9769,
+     0.8734
+    ],
+    [
+     0.9769,
+     0.9801
+    ],
+    [
+     0.5728,
+     0.9801
+    ]
+   ]
+  },
+  {
+   "room_id": "tuni-sahkotalo-noodi-f1-i",
+   "floor": 1,
+   "label": "I-siipi",
+   "room_type": "cleanroom",
+   "department": null,
+   "area_m2": null,
+   "height_m": 3.2,
+   "polygon": [
+    [
+     0.068,
+     0.8768
+    ],
+    [
+     0.3075,
+     0.8768
+    ],
+    [
+     0.3075,
+     0.9853
+    ],
+    [
+     0.068,
+     0.9853
+    ]
+   ]
+  },
+  {
+   "room_id": "tuni-sahkotalo-noodi-f1-noodi",
+   "floor": 1,
+   "label": "Noodi (uudisosa), 1. kerros",
+   "room_type": "chemistry_lab",
+   "department": "Uudisosa 1. kerros: Service and storage, Aerosol, Chemistry, Photonics, MET-laboratories",
+   "area_m2": null,
+   "height_m": 3.2,
+   "polygon": [
+    [
+     0.0571,
+     0.2559
+    ],
+    [
+     0.9701,
+     0.2559
+    ],
+    [
+     0.9701,
+     0.7476
+    ],
+    [
+     0.0571,
+     0.7476
+    ]
+   ]
+  },
+  {
+   "room_id": "tuni-sahkotalo-noodi-f2-sf212a",
+   "floor": 2,
+   "label": "SF212A Anechoic RF Chamber (F-wing)",
+   "room_type": "rf_lab",
+   "department": "LAB.itc (Faculty of Information Technology and Communication Sciences)",
+   "area_m2": null,
+   "height_m": 3.2,
+   "polygon": [
+    [
+     0.3347,
+     0.0294
+    ],
+    [
+     0.9649,
+     0.0294
+    ],
+    [
+     0.9649,
+     0.1351
+    ],
+    [
+     0.3347,
+     0.1351
+    ]
+   ]
+  },
+  {
+   "room_id": "tuni-sahkotalo-noodi-f2-e",
+   "floor": 2,
+   "label": "E-siipi",
+   "room_type": "electron_microscopy_room",
+   "department": "Mikroskopiakeskus (Tampere Microscopy Center)",
+   "area_m2": null,
+   "height_m": 3.2,
+   "polygon": [
+    [
+     0.4521,
+     0.1502
+    ],
+    [
+     0.9568,
+     0.1502
+    ],
+    [
+     0.9568,
+     0.2383
+    ],
+    [
+     0.4521,
+     0.2383
+    ]
+   ]
+  },
+  {
+   "room_id": "tuni-sahkotalo-noodi-f2-j+b",
+   "floor": 2,
+   "label": "J+B-siipi",
+   "room_type": "workshop",
+   "department": "ABIJ-peruskorjausosa: Fablabs, Prolabs, ITC-laboratorios, Learningspaces, Juniversity",
+   "area_m2": null,
+   "height_m": 3.2,
+   "polygon": [
+    [
+     0.1188,
+     0.7601
+    ],
+    [
+     0.9744,
+     0.7601
+    ],
+    [
+     0.9744,
+     0.8616
+    ],
+    [
+     0.1188,
+     0.8616
+    ]
+   ]
+  },
+  {
+   "room_id": "tuni-sahkotalo-noodi-f2-a",
+   "floor": 2,
+   "label": "A-siipi",
+   "room_type": "other",
+   "department": "ABIJ-peruskorjausosa: Fablabs, Prolabs, ITC-laboratorios, Learningspaces, Juniversity",
+   "area_m2": null,
+   "height_m": 3.2,
+   "polygon": [
+    [
+     0.5695,
+     0.8616
+    ],
+    [
+     0.9757,
+     0.8616
+    ],
+    [
+     0.9757,
+     0.9673
+    ],
+    [
+     0.5695,
+     0.9673
+    ]
+   ]
+  },
+  {
+   "room_id": "tuni-sahkotalo-noodi-f2-i",
+   "floor": 2,
+   "label": "I-siipi",
+   "room_type": "cleanroom",
+   "department": null,
+   "area_m2": null,
+   "height_m": 3.2,
+   "polygon": [
+    [
+     0.058,
+     0.8658
+    ],
+    [
+     0.2335,
+     0.8658
+    ],
+    [
+     0.2335,
+     0.9723
+    ],
+    [
+     0.058,
+     0.9723
+    ]
+   ]
+  },
+  {
+   "room_id": "tuni-sahkotalo-noodi-f2-noodi",
+   "floor": 2,
+   "label": "Noodi (uudisosa), 2. kerros",
+   "room_type": "cell_culture_lab",
+   "department": "Uudisosa 2. kerros: Material Science, Shared laboratories, Student laboratories, MET-laboratories, ITC-laboratories",
+   "area_m2": null,
+   "height_m": 3.2,
+   "polygon": [
+    [
+     0.0486,
+     0.2643
+    ],
+    [
+     0.9703,
+     0.2643
+    ],
+    [
+     0.9703,
+     0.7416
+    ],
+    [
+     0.0486,
+     0.7416
+    ]
+   ]
+  },
+  {
+   "room_id": "tuni-sahkotalo-noodi-f3-f",
+   "floor": 3,
+   "label": "F-siipi",
+   "room_type": "office",
+   "department": "EFN-peruskorjausosa: Mikroskopiakeskus, Red labs, ITC-laboratoriot, Opetustiloja, Toimistotiloja",
+   "area_m2": null,
+   "height_m": 3.2,
+   "polygon": [
+    [
+     0.3338,
+     0.0232
+    ],
+    [
+     0.9008,
+     0.0232
+    ],
+    [
+     0.9008,
+     0.1285
+    ],
+    [
+     0.3338,
+     0.1285
+    ]
+   ]
+  },
+  {
+   "room_id": "tuni-sahkotalo-noodi-f3-e",
+   "floor": 3,
+   "label": "E-siipi",
+   "room_type": "electron_microscopy_room",
+   "department": "Mikroskopiakeskus (Tampere Microscopy Center)",
+   "area_m2": null,
+   "height_m": 3.2,
+   "polygon": [
+    [
+     0.4491,
+     0.1443
+    ],
+    [
+     0.9598,
+     0.1443
+    ],
+    [
+     0.9598,
+     0.2488
+    ],
+    [
+     0.4491,
+     0.2488
+    ]
+   ]
+  },
+  {
+   "room_id": "tuni-sahkotalo-noodi-f3-j+b",
+   "floor": 3,
+   "label": "J+B-siipi",
+   "room_type": "workshop",
+   "department": "ABIJ-peruskorjausosa: Fablabs, Prolabs, ITC-laboratorios, Learningspaces, Juniversity",
+   "area_m2": null,
+   "height_m": 3.2,
+   "polygon": [
+    [
+     0.1193,
+     0.7363
+    ],
+    [
+     0.9718,
+     0.7363
+    ],
+    [
+     0.9718,
+     0.8516
+    ],
+    [
+     0.1193,
+     0.8516
+    ]
+   ]
+  },
+  {
+   "room_id": "tuni-sahkotalo-noodi-f3-a",
+   "floor": 3,
+   "label": "A-siipi",
+   "room_type": "other",
+   "department": "ABIJ-peruskorjausosa: Fablabs, Prolabs, ITC-laboratorios, Learningspaces, Juniversity",
+   "area_m2": null,
+   "height_m": 3.2,
+   "polygon": [
+    [
+     0.5724,
+     0.8516
+    ],
+    [
+     0.9786,
+     0.8516
+    ],
+    [
+     0.9786,
+     0.9992
+    ],
+    [
+     0.5724,
+     0.9992
+    ]
+   ]
+  },
+  {
+   "room_id": "tuni-sahkotalo-noodi-f3-i",
+   "floor": 3,
+   "label": "I-siipi",
+   "room_type": "cleanroom",
+   "department": null,
+   "area_m2": null,
+   "height_m": 3.2,
+   "polygon": [
+    [
+     0.0603,
+     0.8566
+    ],
+    [
+     0.309,
+     0.8566
+    ],
+    [
+     0.309,
+     1.0
+    ],
+    [
+     0.0603,
+     1.0
+    ]
+   ]
+  },
+  {
+   "room_id": "tuni-sahkotalo-noodi-f3-noodi",
+   "floor": 3,
+   "label": "Noodi (uudisosa), 3. kerros",
+   "room_type": "cell_culture_lab",
+   "department": "Uudisosa 3. kerros: Bio and Circular Economy, Chemistry, Shared laboratories",
+   "area_m2": null,
+   "height_m": 3.2,
+   "polygon": [
+    [
+     0.0483,
+     0.2488
+    ],
+    [
+     0.9732,
+     0.2488
+    ],
+    [
+     0.9732,
+     0.7363
+    ],
+    [
+     0.0483,
+     0.7363
+    ]
+   ]
+  }
+ ]
+}

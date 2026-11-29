@@ -1,0 +1,1299 @@
+[
+ {
+  "item_id": "tuni-sahkotalo-noodi-f1-f-it_equipment-0",
+  "room_id": "tuni-sahkotalo-noodi-f1-f",
+  "item_class": "it_equipment",
+  "label": "IT equipment",
+  "playbook_id": null,
+  "signal_ids": [
+   "constr-08e37b76fa929963",
+   "constr-1718f94f58dc4215",
+   "constr-47c03f210068b8fe"
+  ],
+  "window_start": "2025-05-07",
+  "window_end": "2027-05-07",
+  "supplier_id": null,
+  "product_line_id": null,
+  "timeline": {
+   "predicted_at": "2024-05-07",
+   "signal_public": "2024-05-07",
+   "tender_published": null,
+   "tender_ref": null,
+   "tender_url": null,
+   "awarded_at": null,
+   "winner": null
+  }
+ },
+ {
+  "item_id": "tuni-sahkotalo-noodi-f1-f-office_furniture-1",
+  "room_id": "tuni-sahkotalo-noodi-f1-f",
+  "item_class": "office_furniture",
+  "label": "Office furniture",
+  "playbook_id": null,
+  "signal_ids": [
+   "constr-08e37b76fa929963",
+   "constr-1718f94f58dc4215",
+   "constr-47c03f210068b8fe"
+  ],
+  "window_start": "2025-05-07",
+  "window_end": "2027-05-07",
+  "supplier_id": null,
+  "product_line_id": null,
+  "timeline": {
+   "predicted_at": "2024-05-07",
+   "signal_public": "2024-05-07",
+   "tender_published": null,
+   "tender_ref": null,
+   "tender_url": null,
+   "awarded_at": null,
+   "winner": null
+  }
+ },
+ {
+  "item_id": "tuni-sahkotalo-noodi-f1-f-electron_microscope-2",
+  "room_id": "tuni-sahkotalo-noodi-f1-f",
+  "item_class": "electron_microscope",
+  "label": "Electron microscope",
+  "playbook_id": null,
+  "signal_ids": [
+   "constr-08e37b76fa929963",
+   "constr-1718f94f58dc4215",
+   "constr-47c03f210068b8fe"
+  ],
+  "window_start": "2025-05-07",
+  "window_end": "2027-05-07",
+  "supplier_id": null,
+  "product_line_id": null,
+  "timeline": {
+   "predicted_at": "2024-05-07",
+   "signal_public": "2024-05-07",
+   "tender_published": null,
+   "tender_ref": null,
+   "tender_url": null,
+   "awarded_at": null,
+   "winner": null
+  }
+ },
+ {
+  "item_id": "tuni-sahkotalo-noodi-f1-f-light_microscope-3",
+  "room_id": "tuni-sahkotalo-noodi-f1-f",
+  "item_class": "light_microscope",
+  "label": "Light microscope",
+  "playbook_id": null,
+  "signal_ids": [
+   "constr-08e37b76fa929963",
+   "constr-1718f94f58dc4215",
+   "constr-47c03f210068b8fe"
+  ],
+  "window_start": "2025-05-07",
+  "window_end": "2027-05-07",
+  "supplier_id": null,
+  "product_line_id": null,
+  "timeline": {
+   "predicted_at": "2024-05-07",
+   "signal_public": "2024-05-07",
+   "tender_published": null,
+   "tender_ref": null,
+   "tender_url": null,
+   "awarded_at": null,
+   "winner": null
+  }
+ },
+ {
+  "item_id": "tuni-sahkotalo-noodi-f1-e-electron_microscope-4",
+  "room_id": "tuni-sahkotalo-noodi-f1-e",
+  "item_class": "electron_microscope",
+  "label": "Electron microscope",
+  "playbook_id": null,
+  "signal_ids": [
+   "constr-08e37b76fa929963",
+   "constr-1718f94f58dc4215",
+   "constr-47c03f210068b8fe"
+  ],
+  "window_start": "2025-05-07",
+  "window_end": "2027-05-07",
+  "supplier_id": null,
+  "product_line_id": null,
+  "timeline": {
+   "predicted_at": "2024-05-07",
+   "signal_public": "2024-05-07",
+   "tender_published": null,
+   "tender_ref": null,
+   "tender_url": null,
+   "awarded_at": null,
+   "winner": null
+  }
+ },
+ {
+  "item_id": "tuni-sahkotalo-noodi-f1-e-light_microscope-5",
+  "room_id": "tuni-sahkotalo-noodi-f1-e",
+  "item_class": "light_microscope",
+  "label": "Light microscope",
+  "playbook_id": null,
+  "signal_ids": [
+   "constr-08e37b76fa929963",
+   "constr-1718f94f58dc4215",
+   "constr-47c03f210068b8fe"
+  ],
+  "window_start": "2025-05-07",
+  "window_end": "2027-05-07",
+  "supplier_id": null,
+  "product_line_id": null,
+  "timeline": {
+   "predicted_at": "2024-05-07",
+   "signal_public": "2024-05-07",
+   "tender_published": null,
+   "tender_ref": null,
+   "tender_url": null,
+   "awarded_at": null,
+   "winner": null
+  }
+ },
+ {
+  "item_id": "tuni-sahkotalo-noodi-f1-j+b-it_equipment-6",
+  "room_id": "tuni-sahkotalo-noodi-f1-j+b",
+  "item_class": "it_equipment",
+  "label": "IT equipment",
+  "playbook_id": null,
+  "signal_ids": [
+   "constr-08e37b76fa929963",
+   "constr-1718f94f58dc4215",
+   "constr-47c03f210068b8fe"
+  ],
+  "window_start": "2025-05-07",
+  "window_end": "2027-05-07",
+  "supplier_id": null,
+  "product_line_id": null,
+  "timeline": {
+   "predicted_at": "2024-05-07",
+   "signal_public": "2024-05-07",
+   "tender_published": null,
+   "tender_ref": null,
+   "tender_url": null,
+   "awarded_at": null,
+   "winner": null
+  }
+ },
+ {
+  "item_id": "tuni-sahkotalo-noodi-f1-a-it_equipment-7",
+  "room_id": "tuni-sahkotalo-noodi-f1-a",
+  "item_class": "it_equipment",
+  "label": "IT equipment",
+  "playbook_id": null,
+  "signal_ids": [
+   "constr-08e37b76fa929963",
+   "constr-1718f94f58dc4215",
+   "constr-47c03f210068b8fe"
+  ],
+  "window_start": "2025-05-07",
+  "window_end": "2027-05-07",
+  "supplier_id": null,
+  "product_line_id": null,
+  "timeline": {
+   "predicted_at": "2024-05-07",
+   "signal_public": "2024-05-07",
+   "tender_published": null,
+   "tender_ref": null,
+   "tender_url": null,
+   "awarded_at": null,
+   "winner": null
+  }
+ },
+ {
+  "item_id": "tuni-sahkotalo-noodi-f1-noodi-spectrometer-8",
+  "room_id": "tuni-sahkotalo-noodi-f1-noodi",
+  "item_class": "spectrometer",
+  "label": "Spectrometer",
+  "playbook_id": null,
+  "signal_ids": [
+   "constr-08e37b76fa929963",
+   "constr-1718f94f58dc4215",
+   "constr-47c03f210068b8fe"
+  ],
+  "window_start": "2025-05-07",
+  "window_end": "2027-05-07",
+  "supplier_id": null,
+  "product_line_id": null,
+  "timeline": {
+   "predicted_at": "2023-06-30",
+   "signal_public": "2023-06-30",
+   "tender_published": null,
+   "tender_ref": null,
+   "tender_url": null,
+   "awarded_at": null,
+   "winner": null
+  }
+ },
+ {
+  "item_id": "tuni-sahkotalo-noodi-f1-noodi-biosafety_cabinet-9",
+  "room_id": "tuni-sahkotalo-noodi-f1-noodi",
+  "item_class": "biosafety_cabinet",
+  "label": "Biosafety cabinet",
+  "playbook_id": null,
+  "signal_ids": [
+   "constr-08e37b76fa929963",
+   "constr-1718f94f58dc4215",
+   "constr-47c03f210068b8fe"
+  ],
+  "window_start": "2025-05-07",
+  "window_end": "2027-05-07",
+  "supplier_id": null,
+  "product_line_id": null,
+  "timeline": {
+   "predicted_at": "2023-06-30",
+   "signal_public": "2023-06-30",
+   "tender_published": "2026-05-19",
+   "tender_ref": "ted:FI:340043-2026",
+   "tender_url": "https://ted.europa.eu/en/notice/-/detail/340043-2026",
+   "awarded_at": "2026-07-19",
+   "winner": "Labo Line Oy, Oy Teknocalor Ab"
+  }
+ },
+ {
+  "item_id": "tuni-sahkotalo-noodi-f1-noodi-incubator-10",
+  "room_id": "tuni-sahkotalo-noodi-f1-noodi",
+  "item_class": "incubator",
+  "label": "Incubator",
+  "playbook_id": null,
+  "signal_ids": [
+   "constr-08e37b76fa929963",
+   "constr-1718f94f58dc4215",
+   "constr-47c03f210068b8fe"
+  ],
+  "window_start": "2025-05-07",
+  "window_end": "2027-05-07",
+  "supplier_id": null,
+  "product_line_id": null,
+  "timeline": {
+   "predicted_at": "2023-06-30",
+   "signal_public": "2023-06-30",
+   "tender_published": "2026-06-30",
+   "tender_ref": "ted:FI:448371-2026",
+   "tender_url": "https://ted.europa.eu/en/notice/-/detail/448371-2026",
+   "awarded_at": "2026-09-27",
+   "winner": "VWR International Oy, Micromedic Oy"
+  }
+ },
+ {
+  "item_id": "tuni-sahkotalo-noodi-f1-noodi-centrifuge-11",
+  "room_id": "tuni-sahkotalo-noodi-f1-noodi",
+  "item_class": "centrifuge",
+  "label": "Centrifuge",
+  "playbook_id": null,
+  "signal_ids": [
+   "constr-08e37b76fa929963",
+   "constr-1718f94f58dc4215",
+   "constr-47c03f210068b8fe"
+  ],
+  "window_start": "2025-05-07",
+  "window_end": "2027-05-07",
+  "supplier_id": null,
+  "product_line_id": null,
+  "timeline": {
+   "predicted_at": "2023-06-30",
+   "signal_public": "2023-06-30",
+   "tender_published": null,
+   "tender_ref": null,
+   "tender_url": null,
+   "awarded_at": null,
+   "winner": null
+  }
+ },
+ {
+  "item_id": "tuni-sahkotalo-noodi-f1-noodi-ult_freezer-12",
+  "room_id": "tuni-sahkotalo-noodi-f1-noodi",
+  "item_class": "ult_freezer",
+  "label": "Lab cold equipment",
+  "playbook_id": null,
+  "signal_ids": [
+   "constr-08e37b76fa929963",
+   "constr-1718f94f58dc4215",
+   "constr-47c03f210068b8fe"
+  ],
+  "window_start": "2025-05-07",
+  "window_end": "2027-05-07",
+  "supplier_id": null,
+  "product_line_id": null,
+  "timeline": {
+   "predicted_at": "2023-06-30",
+   "signal_public": "2023-06-30",
+   "tender_published": null,
+   "tender_ref": null,
+   "tender_url": null,
+   "awarded_at": null,
+   "winner": null
+  }
+ },
+ {
+  "item_id": "tuni-sahkotalo-noodi-f1-noodi-fume_hood-13",
+  "room_id": "tuni-sahkotalo-noodi-f1-noodi",
+  "item_class": "fume_hood",
+  "label": "Fume hood",
+  "playbook_id": null,
+  "signal_ids": [
+   "constr-08e37b76fa929963",
+   "constr-1718f94f58dc4215",
+   "constr-47c03f210068b8fe"
+  ],
+  "window_start": "2025-05-07",
+  "window_end": "2027-05-07",
+  "supplier_id": null,
+  "product_line_id": null,
+  "timeline": {
+   "predicted_at": "2023-06-30",
+   "signal_public": "2023-06-30",
+   "tender_published": null,
+   "tender_ref": null,
+   "tender_url": null,
+   "awarded_at": null,
+   "winner": null
+  }
+ },
+ {
+  "item_id": "tuni-sahkotalo-noodi-f1-noodi-glove_box-14",
+  "room_id": "tuni-sahkotalo-noodi-f1-noodi",
+  "item_class": "glove_box",
+  "label": "Glove box",
+  "playbook_id": null,
+  "signal_ids": [
+   "constr-08e37b76fa929963",
+   "constr-1718f94f58dc4215",
+   "constr-47c03f210068b8fe"
+  ],
+  "window_start": "2025-05-07",
+  "window_end": "2027-05-07",
+  "supplier_id": null,
+  "product_line_id": null,
+  "timeline": {
+   "predicted_at": "2023-06-30",
+   "signal_public": "2023-06-30",
+   "tender_published": "2026-05-19",
+   "tender_ref": "ted:FI:340043-2026",
+   "tender_url": "https://ted.europa.eu/en/notice/-/detail/340043-2026",
+   "awarded_at": "2026-07-19",
+   "winner": "Labo Line Oy, Oy Teknocalor Ab"
+  }
+ },
+ {
+  "item_id": "tuni-sahkotalo-noodi-f1-noodi-chromatography-15",
+  "room_id": "tuni-sahkotalo-noodi-f1-noodi",
+  "item_class": "chromatography",
+  "label": "Chromatograph",
+  "playbook_id": null,
+  "signal_ids": [
+   "constr-08e37b76fa929963",
+   "constr-1718f94f58dc4215",
+   "constr-47c03f210068b8fe"
+  ],
+  "window_start": "2025-05-07",
+  "window_end": "2027-05-07",
+  "supplier_id": null,
+  "product_line_id": null,
+  "timeline": {
+   "predicted_at": "2023-06-30",
+   "signal_public": "2023-06-30",
+   "tender_published": null,
+   "tender_ref": null,
+   "tender_url": null,
+   "awarded_at": null,
+   "winner": null
+  }
+ },
+ {
+  "item_id": "tuni-sahkotalo-noodi-f1-noodi-light_microscope-16",
+  "room_id": "tuni-sahkotalo-noodi-f1-noodi",
+  "item_class": "light_microscope",
+  "label": "Light microscope",
+  "playbook_id": null,
+  "signal_ids": [
+   "constr-08e37b76fa929963",
+   "constr-1718f94f58dc4215",
+   "constr-47c03f210068b8fe"
+  ],
+  "window_start": "2025-05-07",
+  "window_end": "2027-05-07",
+  "supplier_id": null,
+  "product_line_id": null,
+  "timeline": {
+   "predicted_at": "2023-06-30",
+   "signal_public": "2023-06-30",
+   "tender_published": "2026-05-12",
+   "tender_ref": "hilma:FI:48942_20260512",
+   "tender_url": "https://www.hankintailmoitukset.fi/fi/public/procedure/32590/enotice/48942/",
+   "awarded_at": "2026-06-30",
+   "winner": "CYTENA GmbH"
+  }
+ },
+ {
+  "item_id": "tuni-sahkotalo-noodi-f2-e-electron_microscope-17",
+  "room_id": "tuni-sahkotalo-noodi-f2-e",
+  "item_class": "electron_microscope",
+  "label": "Electron microscope",
+  "playbook_id": null,
+  "signal_ids": [
+   "constr-08e37b76fa929963",
+   "constr-1718f94f58dc4215",
+   "constr-47c03f210068b8fe"
+  ],
+  "window_start": "2025-05-07",
+  "window_end": "2027-05-07",
+  "supplier_id": null,
+  "product_line_id": null,
+  "timeline": {
+   "predicted_at": "2024-05-07",
+   "signal_public": "2024-05-07",
+   "tender_published": null,
+   "tender_ref": null,
+   "tender_url": null,
+   "awarded_at": null,
+   "winner": null
+  }
+ },
+ {
+  "item_id": "tuni-sahkotalo-noodi-f2-e-light_microscope-18",
+  "room_id": "tuni-sahkotalo-noodi-f2-e",
+  "item_class": "light_microscope",
+  "label": "Light microscope",
+  "playbook_id": null,
+  "signal_ids": [
+   "constr-08e37b76fa929963",
+   "constr-1718f94f58dc4215",
+   "constr-47c03f210068b8fe"
+  ],
+  "window_start": "2025-05-07",
+  "window_end": "2027-05-07",
+  "supplier_id": null,
+  "product_line_id": null,
+  "timeline": {
+   "predicted_at": "2024-05-07",
+   "signal_public": "2024-05-07",
+   "tender_published": null,
+   "tender_ref": null,
+   "tender_url": null,
+   "awarded_at": null,
+   "winner": null
+  }
+ },
+ {
+  "item_id": "tuni-sahkotalo-noodi-f2-j+b-it_equipment-19",
+  "room_id": "tuni-sahkotalo-noodi-f2-j+b",
+  "item_class": "it_equipment",
+  "label": "IT equipment",
+  "playbook_id": null,
+  "signal_ids": [
+   "constr-08e37b76fa929963",
+   "constr-1718f94f58dc4215",
+   "constr-47c03f210068b8fe"
+  ],
+  "window_start": "2025-05-07",
+  "window_end": "2027-05-07",
+  "supplier_id": null,
+  "product_line_id": null,
+  "timeline": {
+   "predicted_at": "2024-05-07",
+   "signal_public": "2024-05-07",
+   "tender_published": null,
+   "tender_ref": null,
+   "tender_url": null,
+   "awarded_at": null,
+   "winner": null
+  }
+ },
+ {
+  "item_id": "tuni-sahkotalo-noodi-f2-a-it_equipment-20",
+  "room_id": "tuni-sahkotalo-noodi-f2-a",
+  "item_class": "it_equipment",
+  "label": "IT equipment",
+  "playbook_id": null,
+  "signal_ids": [
+   "constr-08e37b76fa929963",
+   "constr-1718f94f58dc4215",
+   "constr-47c03f210068b8fe"
+  ],
+  "window_start": "2025-05-07",
+  "window_end": "2027-05-07",
+  "supplier_id": null,
+  "product_line_id": null,
+  "timeline": {
+   "predicted_at": "2024-05-07",
+   "signal_public": "2024-05-07",
+   "tender_published": null,
+   "tender_ref": null,
+   "tender_url": null,
+   "awarded_at": null,
+   "winner": null
+  }
+ },
+ {
+  "item_id": "tuni-sahkotalo-noodi-f2-noodi-light_microscope-21",
+  "room_id": "tuni-sahkotalo-noodi-f2-noodi",
+  "item_class": "light_microscope",
+  "label": "Light microscope",
+  "playbook_id": null,
+  "signal_ids": [
+   "constr-08e37b76fa929963",
+   "constr-1718f94f58dc4215",
+   "constr-47c03f210068b8fe"
+  ],
+  "window_start": "2025-05-07",
+  "window_end": "2027-05-07",
+  "supplier_id": null,
+  "product_line_id": null,
+  "timeline": {
+   "predicted_at": "2023-06-30",
+   "signal_public": "2023-06-30",
+   "tender_published": null,
+   "tender_ref": null,
+   "tender_url": null,
+   "awarded_at": null,
+   "winner": null
+  }
+ },
+ {
+  "item_id": "tuni-sahkotalo-noodi-f2-noodi-biosafety_cabinet-22",
+  "room_id": "tuni-sahkotalo-noodi-f2-noodi",
+  "item_class": "biosafety_cabinet",
+  "label": "Biosafety cabinet",
+  "playbook_id": null,
+  "signal_ids": [
+   "constr-08e37b76fa929963",
+   "constr-1718f94f58dc4215",
+   "constr-47c03f210068b8fe"
+  ],
+  "window_start": "2025-05-07",
+  "window_end": "2027-05-07",
+  "supplier_id": null,
+  "product_line_id": null,
+  "timeline": {
+   "predicted_at": "2023-06-30",
+   "signal_public": "2023-06-30",
+   "tender_published": null,
+   "tender_ref": null,
+   "tender_url": null,
+   "awarded_at": null,
+   "winner": null
+  }
+ },
+ {
+  "item_id": "tuni-sahkotalo-noodi-f2-noodi-incubator-23",
+  "room_id": "tuni-sahkotalo-noodi-f2-noodi",
+  "item_class": "incubator",
+  "label": "Incubator",
+  "playbook_id": null,
+  "signal_ids": [
+   "constr-08e37b76fa929963",
+   "constr-1718f94f58dc4215",
+   "constr-47c03f210068b8fe"
+  ],
+  "window_start": "2025-05-07",
+  "window_end": "2027-05-07",
+  "supplier_id": null,
+  "product_line_id": null,
+  "timeline": {
+   "predicted_at": "2023-06-30",
+   "signal_public": "2023-06-30",
+   "tender_published": null,
+   "tender_ref": null,
+   "tender_url": null,
+   "awarded_at": null,
+   "winner": null
+  }
+ },
+ {
+  "item_id": "tuni-sahkotalo-noodi-f2-noodi-centrifuge-24",
+  "room_id": "tuni-sahkotalo-noodi-f2-noodi",
+  "item_class": "centrifuge",
+  "label": "Centrifuge",
+  "playbook_id": null,
+  "signal_ids": [
+   "constr-08e37b76fa929963",
+   "constr-1718f94f58dc4215",
+   "constr-47c03f210068b8fe"
+  ],
+  "window_start": "2025-05-07",
+  "window_end": "2027-05-07",
+  "supplier_id": null,
+  "product_line_id": null,
+  "timeline": {
+   "predicted_at": "2023-06-30",
+   "signal_public": "2023-06-30",
+   "tender_published": null,
+   "tender_ref": null,
+   "tender_url": null,
+   "awarded_at": null,
+   "winner": null
+  }
+ },
+ {
+  "item_id": "tuni-sahkotalo-noodi-f2-noodi-ult_freezer-25",
+  "room_id": "tuni-sahkotalo-noodi-f2-noodi",
+  "item_class": "ult_freezer",
+  "label": "Lab cold equipment",
+  "playbook_id": null,
+  "signal_ids": [
+   "constr-08e37b76fa929963",
+   "constr-1718f94f58dc4215",
+   "constr-47c03f210068b8fe"
+  ],
+  "window_start": "2025-05-07",
+  "window_end": "2027-05-07",
+  "supplier_id": null,
+  "product_line_id": null,
+  "timeline": {
+   "predicted_at": "2023-06-30",
+   "signal_public": "2023-06-30",
+   "tender_published": null,
+   "tender_ref": null,
+   "tender_url": null,
+   "awarded_at": null,
+   "winner": null
+  }
+ },
+ {
+  "item_id": "tuni-sahkotalo-noodi-f2-noodi-electron_microscope-26",
+  "room_id": "tuni-sahkotalo-noodi-f2-noodi",
+  "item_class": "electron_microscope",
+  "label": "Electron microscope",
+  "playbook_id": null,
+  "signal_ids": [
+   "constr-08e37b76fa929963",
+   "constr-1718f94f58dc4215",
+   "constr-47c03f210068b8fe"
+  ],
+  "window_start": "2025-05-07",
+  "window_end": "2027-05-07",
+  "supplier_id": null,
+  "product_line_id": null,
+  "timeline": {
+   "predicted_at": "2023-06-30",
+   "signal_public": "2023-06-30",
+   "tender_published": null,
+   "tender_ref": null,
+   "tender_url": null,
+   "awarded_at": null,
+   "winner": null
+  }
+ },
+ {
+  "item_id": "tuni-sahkotalo-noodi-f2-noodi-xray_diffractometer-27",
+  "room_id": "tuni-sahkotalo-noodi-f2-noodi",
+  "item_class": "xray_diffractometer",
+  "label": "X-ray diffractometer",
+  "playbook_id": null,
+  "signal_ids": [
+   "constr-08e37b76fa929963",
+   "constr-1718f94f58dc4215",
+   "constr-47c03f210068b8fe"
+  ],
+  "window_start": "2025-05-07",
+  "window_end": "2027-05-07",
+  "supplier_id": null,
+  "product_line_id": null,
+  "timeline": {
+   "predicted_at": "2023-06-30",
+   "signal_public": "2023-06-30",
+   "tender_published": null,
+   "tender_ref": null,
+   "tender_url": null,
+   "awarded_at": null,
+   "winner": null
+  }
+ },
+ {
+  "item_id": "tuni-sahkotalo-noodi-f2-noodi-lab_bench-28",
+  "room_id": "tuni-sahkotalo-noodi-f2-noodi",
+  "item_class": "lab_bench",
+  "label": "Lab bench",
+  "playbook_id": null,
+  "signal_ids": [
+   "constr-08e37b76fa929963",
+   "constr-1718f94f58dc4215",
+   "constr-47c03f210068b8fe"
+  ],
+  "window_start": "2025-05-07",
+  "window_end": "2027-05-07",
+  "supplier_id": null,
+  "product_line_id": null,
+  "timeline": {
+   "predicted_at": "2023-06-30",
+   "signal_public": "2023-06-30",
+   "tender_published": null,
+   "tender_ref": null,
+   "tender_url": null,
+   "awarded_at": null,
+   "winner": null
+  }
+ },
+ {
+  "item_id": "tuni-sahkotalo-noodi-f2-noodi-it_equipment-29",
+  "room_id": "tuni-sahkotalo-noodi-f2-noodi",
+  "item_class": "it_equipment",
+  "label": "IT equipment",
+  "playbook_id": null,
+  "signal_ids": [
+   "constr-08e37b76fa929963",
+   "constr-1718f94f58dc4215",
+   "constr-47c03f210068b8fe"
+  ],
+  "window_start": "2025-05-07",
+  "window_end": "2027-05-07",
+  "supplier_id": null,
+  "product_line_id": null,
+  "timeline": {
+   "predicted_at": "2023-06-30",
+   "signal_public": "2023-06-30",
+   "tender_published": null,
+   "tender_ref": null,
+   "tender_url": null,
+   "awarded_at": null,
+   "winner": null
+  }
+ },
+ {
+  "item_id": "tuni-sahkotalo-noodi-f3-f-it_equipment-30",
+  "room_id": "tuni-sahkotalo-noodi-f3-f",
+  "item_class": "it_equipment",
+  "label": "IT equipment",
+  "playbook_id": null,
+  "signal_ids": [
+   "constr-08e37b76fa929963",
+   "constr-1718f94f58dc4215",
+   "constr-47c03f210068b8fe"
+  ],
+  "window_start": "2025-05-07",
+  "window_end": "2027-05-07",
+  "supplier_id": null,
+  "product_line_id": null,
+  "timeline": {
+   "predicted_at": "2024-05-07",
+   "signal_public": "2024-05-07",
+   "tender_published": null,
+   "tender_ref": null,
+   "tender_url": null,
+   "awarded_at": null,
+   "winner": null
+  }
+ },
+ {
+  "item_id": "tuni-sahkotalo-noodi-f3-f-office_furniture-31",
+  "room_id": "tuni-sahkotalo-noodi-f3-f",
+  "item_class": "office_furniture",
+  "label": "Office furniture",
+  "playbook_id": null,
+  "signal_ids": [
+   "constr-08e37b76fa929963",
+   "constr-1718f94f58dc4215",
+   "constr-47c03f210068b8fe"
+  ],
+  "window_start": "2025-05-07",
+  "window_end": "2027-05-07",
+  "supplier_id": null,
+  "product_line_id": null,
+  "timeline": {
+   "predicted_at": "2024-05-07",
+   "signal_public": "2024-05-07",
+   "tender_published": null,
+   "tender_ref": null,
+   "tender_url": null,
+   "awarded_at": null,
+   "winner": null
+  }
+ },
+ {
+  "item_id": "tuni-sahkotalo-noodi-f3-f-electron_microscope-32",
+  "room_id": "tuni-sahkotalo-noodi-f3-f",
+  "item_class": "electron_microscope",
+  "label": "Electron microscope",
+  "playbook_id": null,
+  "signal_ids": [
+   "constr-08e37b76fa929963",
+   "constr-1718f94f58dc4215",
+   "constr-47c03f210068b8fe"
+  ],
+  "window_start": "2025-05-07",
+  "window_end": "2027-05-07",
+  "supplier_id": null,
+  "product_line_id": null,
+  "timeline": {
+   "predicted_at": "2024-05-07",
+   "signal_public": "2024-05-07",
+   "tender_published": null,
+   "tender_ref": null,
+   "tender_url": null,
+   "awarded_at": null,
+   "winner": null
+  }
+ },
+ {
+  "item_id": "tuni-sahkotalo-noodi-f3-f-light_microscope-33",
+  "room_id": "tuni-sahkotalo-noodi-f3-f",
+  "item_class": "light_microscope",
+  "label": "Light microscope",
+  "playbook_id": null,
+  "signal_ids": [
+   "constr-08e37b76fa929963",
+   "constr-1718f94f58dc4215",
+   "constr-47c03f210068b8fe"
+  ],
+  "window_start": "2025-05-07",
+  "window_end": "2027-05-07",
+  "supplier_id": null,
+  "product_line_id": null,
+  "timeline": {
+   "predicted_at": "2024-05-07",
+   "signal_public": "2024-05-07",
+   "tender_published": null,
+   "tender_ref": null,
+   "tender_url": null,
+   "awarded_at": null,
+   "winner": null
+  }
+ },
+ {
+  "item_id": "tuni-sahkotalo-noodi-f3-e-electron_microscope-34",
+  "room_id": "tuni-sahkotalo-noodi-f3-e",
+  "item_class": "electron_microscope",
+  "label": "Electron microscope",
+  "playbook_id": null,
+  "signal_ids": [
+   "constr-08e37b76fa929963",
+   "constr-1718f94f58dc4215",
+   "constr-47c03f210068b8fe"
+  ],
+  "window_start": "2025-05-07",
+  "window_end": "2027-05-07",
+  "supplier_id": null,
+  "product_line_id": null,
+  "timeline": {
+   "predicted_at": "2024-05-07",
+   "signal_public": "2024-05-07",
+   "tender_published": null,
+   "tender_ref": null,
+   "tender_url": null,
+   "awarded_at": null,
+   "winner": null
+  }
+ },
+ {
+  "item_id": "tuni-sahkotalo-noodi-f3-e-light_microscope-35",
+  "room_id": "tuni-sahkotalo-noodi-f3-e",
+  "item_class": "light_microscope",
+  "label": "Light microscope",
+  "playbook_id": null,
+  "signal_ids": [
+   "constr-08e37b76fa929963",
+   "constr-1718f94f58dc4215",
+   "constr-47c03f210068b8fe"
+  ],
+  "window_start": "2025-05-07",
+  "window_end": "2027-05-07",
+  "supplier_id": null,
+  "product_line_id": null,
+  "timeline": {
+   "predicted_at": "2024-05-07",
+   "signal_public": "2024-05-07",
+   "tender_published": null,
+   "tender_ref": null,
+   "tender_url": null,
+   "awarded_at": null,
+   "winner": null
+  }
+ },
+ {
+  "item_id": "tuni-sahkotalo-noodi-f3-j+b-it_equipment-36",
+  "room_id": "tuni-sahkotalo-noodi-f3-j+b",
+  "item_class": "it_equipment",
+  "label": "IT equipment",
+  "playbook_id": null,
+  "signal_ids": [
+   "constr-08e37b76fa929963",
+   "constr-1718f94f58dc4215",
+   "constr-47c03f210068b8fe"
+  ],
+  "window_start": "2025-05-07",
+  "window_end": "2027-05-07",
+  "supplier_id": null,
+  "product_line_id": null,
+  "timeline": {
+   "predicted_at": "2024-05-07",
+   "signal_public": "2024-05-07",
+   "tender_published": null,
+   "tender_ref": null,
+   "tender_url": null,
+   "awarded_at": null,
+   "winner": null
+  }
+ },
+ {
+  "item_id": "tuni-sahkotalo-noodi-f3-a-it_equipment-37",
+  "room_id": "tuni-sahkotalo-noodi-f3-a",
+  "item_class": "it_equipment",
+  "label": "IT equipment",
+  "playbook_id": null,
+  "signal_ids": [
+   "constr-08e37b76fa929963",
+   "constr-1718f94f58dc4215",
+   "constr-47c03f210068b8fe"
+  ],
+  "window_start": "2025-05-07",
+  "window_end": "2027-05-07",
+  "supplier_id": null,
+  "product_line_id": null,
+  "timeline": {
+   "predicted_at": "2024-05-07",
+   "signal_public": "2024-05-07",
+   "tender_published": null,
+   "tender_ref": null,
+   "tender_url": null,
+   "awarded_at": null,
+   "winner": null
+  }
+ },
+ {
+  "item_id": "tuni-sahkotalo-noodi-f3-noodi-light_microscope-38",
+  "room_id": "tuni-sahkotalo-noodi-f3-noodi",
+  "item_class": "light_microscope",
+  "label": "Light microscope",
+  "playbook_id": null,
+  "signal_ids": [
+   "constr-08e37b76fa929963",
+   "constr-1718f94f58dc4215",
+   "constr-47c03f210068b8fe"
+  ],
+  "window_start": "2025-05-07",
+  "window_end": "2027-05-07",
+  "supplier_id": null,
+  "product_line_id": null,
+  "timeline": {
+   "predicted_at": "2023-06-30",
+   "signal_public": "2023-06-30",
+   "tender_published": null,
+   "tender_ref": null,
+   "tender_url": null,
+   "awarded_at": null,
+   "winner": null
+  }
+ },
+ {
+  "item_id": "tuni-sahkotalo-noodi-f3-noodi-biosafety_cabinet-39",
+  "room_id": "tuni-sahkotalo-noodi-f3-noodi",
+  "item_class": "biosafety_cabinet",
+  "label": "Biosafety cabinet",
+  "playbook_id": null,
+  "signal_ids": [
+   "constr-08e37b76fa929963",
+   "constr-1718f94f58dc4215",
+   "constr-47c03f210068b8fe"
+  ],
+  "window_start": "2025-05-07",
+  "window_end": "2027-05-07",
+  "supplier_id": null,
+  "product_line_id": null,
+  "timeline": {
+   "predicted_at": "2023-06-30",
+   "signal_public": "2023-06-30",
+   "tender_published": null,
+   "tender_ref": null,
+   "tender_url": null,
+   "awarded_at": null,
+   "winner": null
+  }
+ },
+ {
+  "item_id": "tuni-sahkotalo-noodi-f3-noodi-incubator-40",
+  "room_id": "tuni-sahkotalo-noodi-f3-noodi",
+  "item_class": "incubator",
+  "label": "Incubator",
+  "playbook_id": null,
+  "signal_ids": [
+   "constr-08e37b76fa929963",
+   "constr-1718f94f58dc4215",
+   "constr-47c03f210068b8fe"
+  ],
+  "window_start": "2025-05-07",
+  "window_end": "2027-05-07",
+  "supplier_id": null,
+  "product_line_id": null,
+  "timeline": {
+   "predicted_at": "2023-06-30",
+   "signal_public": "2023-06-30",
+   "tender_published": null,
+   "tender_ref": null,
+   "tender_url": null,
+   "awarded_at": null,
+   "winner": null
+  }
+ },
+ {
+  "item_id": "tuni-sahkotalo-noodi-f3-noodi-ult_freezer-41",
+  "room_id": "tuni-sahkotalo-noodi-f3-noodi",
+  "item_class": "ult_freezer",
+  "label": "Lab cold equipment",
+  "playbook_id": null,
+  "signal_ids": [
+   "constr-08e37b76fa929963",
+   "constr-1718f94f58dc4215",
+   "constr-47c03f210068b8fe"
+  ],
+  "window_start": "2025-05-07",
+  "window_end": "2027-05-07",
+  "supplier_id": null,
+  "product_line_id": null,
+  "timeline": {
+   "predicted_at": "2023-06-30",
+   "signal_public": "2023-06-30",
+   "tender_published": "2026-04-22",
+   "tender_ref": "ted:FI:274661-2026",
+   "tender_url": "https://ted.europa.eu/en/notice/-/detail/274661-2026",
+   "awarded_at": "2026-07-01",
+   "winner": "Labo Line Oy"
+  }
+ },
+ {
+  "item_id": "tuni-sahkotalo-noodi-f3-noodi-fume_hood-42",
+  "room_id": "tuni-sahkotalo-noodi-f3-noodi",
+  "item_class": "fume_hood",
+  "label": "Fume hood",
+  "playbook_id": null,
+  "signal_ids": [
+   "constr-08e37b76fa929963",
+   "constr-1718f94f58dc4215",
+   "constr-47c03f210068b8fe"
+  ],
+  "window_start": "2025-05-07",
+  "window_end": "2027-05-07",
+  "supplier_id": null,
+  "product_line_id": null,
+  "timeline": {
+   "predicted_at": "2023-06-30",
+   "signal_public": "2023-06-30",
+   "tender_published": null,
+   "tender_ref": null,
+   "tender_url": null,
+   "awarded_at": null,
+   "winner": null
+  }
+ },
+ {
+  "item_id": "tuni-sahkotalo-noodi-f3-noodi-glove_box-43",
+  "room_id": "tuni-sahkotalo-noodi-f3-noodi",
+  "item_class": "glove_box",
+  "label": "Glove box",
+  "playbook_id": null,
+  "signal_ids": [
+   "constr-08e37b76fa929963",
+   "constr-1718f94f58dc4215",
+   "constr-47c03f210068b8fe"
+  ],
+  "window_start": "2025-05-07",
+  "window_end": "2027-05-07",
+  "supplier_id": null,
+  "product_line_id": null,
+  "timeline": {
+   "predicted_at": "2023-06-30",
+   "signal_public": "2023-06-30",
+   "tender_published": null,
+   "tender_ref": null,
+   "tender_url": null,
+   "awarded_at": null,
+   "winner": null
+  }
+ },
+ {
+  "item_id": "tuni-sahkotalo-noodi-f3-noodi-chromatography-44",
+  "room_id": "tuni-sahkotalo-noodi-f3-noodi",
+  "item_class": "chromatography",
+  "label": "Chromatograph",
+  "playbook_id": null,
+  "signal_ids": [
+   "constr-08e37b76fa929963",
+   "constr-1718f94f58dc4215",
+   "constr-47c03f210068b8fe"
+  ],
+  "window_start": "2025-05-07",
+  "window_end": "2027-05-07",
+  "supplier_id": null,
+  "product_line_id": null,
+  "timeline": {
+   "predicted_at": "2023-06-30",
+   "signal_public": "2023-06-30",
+   "tender_published": null,
+   "tender_ref": null,
+   "tender_url": null,
+   "awarded_at": null,
+   "winner": null
+  }
+ },
+ {
+  "item_id": "tuni-sahkotalo-noodi-f3-noodi-spectrometer-45",
+  "room_id": "tuni-sahkotalo-noodi-f3-noodi",
+  "item_class": "spectrometer",
+  "label": "Spectrometer",
+  "playbook_id": null,
+  "signal_ids": [
+   "constr-08e37b76fa929963",
+   "constr-1718f94f58dc4215",
+   "constr-47c03f210068b8fe"
+  ],
+  "window_start": "2025-05-07",
+  "window_end": "2027-05-07",
+  "supplier_id": null,
+  "product_line_id": null,
+  "timeline": {
+   "predicted_at": "2023-06-30",
+   "signal_public": "2023-06-30",
+   "tender_published": null,
+   "tender_ref": null,
+   "tender_url": null,
+   "awarded_at": null,
+   "winner": null
+  }
+ },
+ {
+  "item_id": "tuni-sahkotalo-noodi-f2-noodi-other-46",
+  "room_id": "tuni-sahkotalo-noodi-f2-noodi",
+  "item_class": "other",
+  "label": "Grinding and polishing machines (for new laboratory facility)",
+  "playbook_id": null,
+  "signal_ids": [],
+  "window_start": null,
+  "window_end": null,
+  "supplier_id": null,
+  "product_line_id": null,
+  "timeline": {
+   "predicted_at": null,
+   "signal_public": "2023-06-30",
+   "tender_published": "2026-06-01",
+   "tender_ref": "hilma:FI:50452_20260601",
+   "tender_url": "https://www.hankintailmoitukset.fi/fi/public/procedure/33554/enotice/50452/",
+   "awarded_at": "2026-07-29",
+   "winner": "BergmanLabora AB"
+  }
+ },
+ {
+  "item_id": "tuni-sahkotalo-noodi-f2-noodi-other-47",
+  "room_id": "tuni-sahkotalo-noodi-f2-noodi",
+  "item_class": "other",
+  "label": "Metallographic sample preparation devices (for new laboratory facility)",
+  "playbook_id": null,
+  "signal_ids": [],
+  "window_start": null,
+  "window_end": null,
+  "supplier_id": null,
+  "product_line_id": null,
+  "timeline": {
+   "predicted_at": null,
+   "signal_public": "2023-06-30",
+   "tender_published": "2026-06-16",
+   "tender_ref": "hilma:FI:51789_20260616",
+   "tender_url": "https://www.hankintailmoitukset.fi/fi/public/procedure/34340/enotice/51789/",
+   "awarded_at": "2026-09-18",
+   "winner": "BergmanLabora AB, Struers ApS Suomi"
+  }
+ },
+ {
+  "item_id": "tuni-sahkotalo-noodi-f2-sf212a-rf_chamber-48",
+  "room_id": "tuni-sahkotalo-noodi-f2-sf212a",
+  "item_class": "rf_chamber",
+  "label": "Anechoic RF chamber",
+  "playbook_id": null,
+  "signal_ids": [],
+  "window_start": null,
+  "window_end": null,
+  "supplier_id": null,
+  "product_line_id": null,
+  "timeline": {
+   "predicted_at": null,
+   "signal_public": "2024-05-07",
+   "tender_published": "2026-06-18",
+   "tender_ref": "ted:FI:420958-2026",
+   "tender_url": "https://ted.europa.eu/en/notice/-/detail/420958-2026",
+   "awarded_at": "2026-10-22",
+   "winner": "ETS-Lindgren Oy"
+  }
+ },
+ {
+  "item_id": "tuni-sahkotalo-noodi-f1-noodi-other-49",
+  "room_id": "tuni-sahkotalo-noodi-f1-noodi",
+  "item_class": "other",
+  "label": "Heating cabinets and chamber furnaces (for new laboratory facility)",
+  "playbook_id": null,
+  "signal_ids": [],
+  "window_start": null,
+  "window_end": null,
+  "supplier_id": null,
+  "product_line_id": null,
+  "timeline": {
+   "predicted_at": null,
+   "signal_public": "2023-06-30",
+   "tender_published": "2026-07-08",
+   "tender_ref": "hilma:FI:53315_20260708",
+   "tender_url": "https://www.hankintailmoitukset.fi/fi/public/procedure/35190/enotice/53315/",
+   "awarded_at": "2026-09-23",
+   "winner": "Oy G. W. Berg & Co Ab, VWR International Oy, Labo Line Oy"
+  }
+ },
+ {
+  "item_id": "tuni-sahkotalo-noodi-f1-noodi-autoclave-50",
+  "room_id": "tuni-sahkotalo-noodi-f1-noodi",
+  "item_class": "autoclave",
+  "label": "Steriliser",
+  "playbook_id": null,
+  "signal_ids": [],
+  "window_start": null,
+  "window_end": null,
+  "supplier_id": null,
+  "product_line_id": null,
+  "timeline": {
+   "predicted_at": null,
+   "signal_public": "2023-06-30",
+   "tender_published": "2026-08-08",
+   "tender_ref": "hilma:FI:54453_20260808",
+   "tender_url": "https://www.hankintailmoitukset.fi/fi/public/procedure/35760/enotice/54453/",
+   "awarded_at": "2026-09-25",
+   "winner": "Oy Vestek Ab, Hyxo Oy, Labo Line Oy"
+  }
+ },
+ {
+  "item_id": "tuni-sahkotalo-noodi-f1-noodi-lab_furniture-51",
+  "room_id": "tuni-sahkotalo-noodi-f1-noodi",
+  "item_class": "lab_furniture",
+  "label": "Vibration isolation table",
+  "playbook_id": null,
+  "signal_ids": [],
+  "window_start": null,
+  "window_end": null,
+  "supplier_id": null,
+  "product_line_id": null,
+  "timeline": {
+   "predicted_at": null,
+   "signal_public": "2023-06-30",
+   "tender_published": "2026-09-28",
+   "tender_ref": "hilma:FI:58041_20260928",
+   "tender_url": "https://www.hankintailmoitukset.fi/fi/public/procedure/37784/enotice/58041/",
+   "awarded_at": null,
+   "winner": null
+  }
+ },
+ {
+  "item_id": "tuni-sahkotalo-noodi-f3-noodi-other-52",
+  "room_id": "tuni-sahkotalo-noodi-f3-noodi",
+  "item_class": "other",
+  "label": "Freeze dryers and vacuum ovens (for new laboratory facility)",
+  "playbook_id": null,
+  "signal_ids": [],
+  "window_start": null,
+  "window_end": null,
+  "supplier_id": null,
+  "product_line_id": null,
+  "timeline": {
+   "predicted_at": null,
+   "signal_public": "2023-06-30",
+   "tender_published": "2026-10-19",
+   "tender_ref": "hilma:FI:59741_20261019",
+   "tender_url": "https://www.hankintailmoitukset.fi/fi/public/procedure/38853/enotice/59741/",
+   "awarded_at": null,
+   "winner": null
+  }
+ }
+]

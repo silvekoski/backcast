@@ -1,0 +1,4029 @@
+[
+ {
+  "playbook": {
+   "id": "pb-aging-heavy-instrument-repeated-use",
+   "version": 1,
+   "status": "candidate",
+   "origin": "proposed",
+   "name": "Old heavy instrument still used often in papers",
+   "fields": {
+    "cpv_prefixes": [
+     "38"
+    ],
+    "buyer_types": [
+     "university",
+     "hospital",
+     "research_institute"
+    ]
+   },
+   "countries": "all",
+   "trigger": {
+    "family": "papers_grants",
+    "kinds": [
+     "instrument_aging"
+    ],
+    "sources": [
+     "openalex"
+    ],
+    "rules": {
+     "all": [
+      {
+       "field": "details.instrument_class",
+       "op": "in",
+       "value": [
+        "mass_spectrometer",
+        "sequencer",
+        "nmr",
+        "electron_microscope",
+        "confocal_microscope",
+        "flow_cytometer",
+        "xray_diffractometer",
+        "micro_ct"
+       ]
+      },
+      {
+       "field": "details.age_at_signal_years",
+       "op": "gte",
+       "value": 10
+      },
+      {
+       "field": "details.n_mentions_at_signal",
+       "op": "gte",
+       "value": 3
+      }
+     ],
+     "any": null
+    }
+   },
+   "link": {
+    "buyer_from": "signal.buyer_id",
+    "unit_from": null,
+    "expected_purchase_from": "details.instrument_class or signal.title"
+   },
+   "llm_steps": [],
+   "window": {
+    "min_days": 180,
+    "max_days": 540,
+    "typical_days": 300
+   },
+   "score": {
+    "base": 0.25,
+    "add": [
+     {
+      "when": "details.fleet_count != None and details.fleet_count >= 2",
+      "value": 0.1
+     },
+     {
+      "when": "details.age_at_signal_years >= 14",
+      "value": 0.1
+     }
+    ]
+   },
+   "expected_cpv_prefixes": [
+    "38"
+   ],
+   "suppliers_served": [],
+   "backtest": {
+    "run_id": "fac-20261129-015822",
+    "train": {
+     "hits": 0,
+     "false_alarms": 0,
+     "pending": 2,
+     "precision": null,
+     "median_lead_days": null,
+     "share_over_365": null,
+     "share_under_180": null,
+     "buyers": 0,
+     "countries": 0,
+     "hits_missed_by_baselines": 0,
+     "cost_per_hit_usd": null
+    },
+    "test": {
+     "hits": 0,
+     "false_alarms": 0,
+     "pending": 2,
+     "precision": null,
+     "median_lead_days": null,
+     "share_over_365": null,
+     "share_under_180": null,
+     "buyers": 0,
+     "countries": 0,
+     "hits_missed_by_baselines": 0,
+     "cost_per_hit_usd": null
+    },
+    "fold2_test": {
+     "hits": 0,
+     "false_alarms": 0,
+     "pending": 2,
+     "precision": null,
+     "median_lead_days": null,
+     "share_over_365": null,
+     "share_under_180": null,
+     "buyers": 0,
+     "countries": 0,
+     "hits_missed_by_baselines": 0,
+     "cost_per_hit_usd": null
+    },
+    "gate": [
+     {
+      "name": "min_hits",
+      "passed": false,
+      "value": 0,
+      "threshold": 5
+     },
+     {
+      "name": "min_buyers",
+      "passed": false,
+      "value": 0,
+      "threshold": 3
+     },
+     {
+      "name": "min_precision",
+      "passed": false,
+      "value": null,
+      "threshold": 0.1
+     },
+     {
+      "name": "min_median_lead_days",
+      "passed": false,
+      "value": null,
+      "threshold": 180
+     },
+     {
+      "name": "beats_baselines",
+      "passed": false,
+      "value": {
+       "hits_missed_by_baselines": 0,
+       "median_lead_advantage_days": null
+      },
+      "threshold": {
+       "min_beats_baseline_hits": 2,
+       "or_median_lead_advantage_days": 90,
+       "baseline_median_lead_days": 205.0
+      }
+     },
+     {
+      "name": "stable_two_folds",
+      "passed": false,
+      "value": {
+       "fold1": {
+        "hits": 0,
+        "precision": null
+       },
+       "fold2": {
+        "hits": 0,
+        "precision": null
+       }
+      },
+      "threshold": {
+       "min_hits_each_fold": 1,
+       "min_precision_each_fold": 0.1
+      }
+     },
+     {
+      "name": "max_cost_per_hit_usd",
+      "passed": false,
+      "value": null,
+      "threshold": 0.5
+     }
+    ],
+    "gate_passed": false,
+    "consecutive_fails": 1
+   },
+   "retired_reason": null
+  },
+  "note_md": "**Watches:** Aging-instrument signals for heavy classes where the machine is at least 10 years old and is cited in at least 3 papers.\n\n**Why it predicts a tender:** A machine that is old but still in heavy use is a likely replacement target. Repeated mentions show that the lab depends on it.\n\n**Fix over pb-k16-instrument-aging:** That playbook had 18 false alarms for 2 hits and a 55-day lead. This one needs a heavy class, age 10 or more and 3 or more mentions. The 180-day minimum drops early matches.\n\n**Example chains:** no example chain yet.\n\n**Failure modes:** The lab keeps the machine with a service contract. The age is only assumed. Papers cite a machine that has been moved or retired.\n\n**Does not work:** Light microscopes, furniture and small equipment.\n",
+  "yaml_text": "id: pb-aging-heavy-instrument-repeated-use\nversion: 1\nstatus: candidate\norigin: proposed\nname: Old heavy instrument still used often in papers\nfields:\n  cpv_prefixes:\n  - '38'\n  buyer_types:\n  - university\n  - hospital\n  - research_institute\ncountries: all\ntrigger:\n  family: papers_grants\n  kinds:\n  - instrument_aging\n  sources:\n  - openalex\n  rules:\n    all:\n    - field: details.instrument_class\n      op: in\n      value:\n      - mass_spectrometer\n      - sequencer\n      - nmr\n      - electron_microscope\n      - confocal_microscope\n      - flow_cytometer\n      - xray_diffractometer\n      - micro_ct\n    - field: details.age_at_signal_years\n      op: gte\n      value: 10\n    - field: details.n_mentions_at_signal\n      op: gte\n      value: 3\n    any: null\nlink:\n  buyer_from: signal.buyer_id\n  unit_from: null\n  expected_purchase_from: details.instrument_class or signal.title\nllm_steps: []\nwindow:\n  min_days: 180\n  max_days: 540\n  typical_days: 300\nscore:\n  base: 0.25\n  add:\n  - when: details.fleet_count != None and details.fleet_count >= 2\n    value: 0.1\n  - when: details.age_at_signal_years >= 14\n    value: 0.1\nexpected_cpv_prefixes:\n- '38'\nsuppliers_served: []\nbacktest:\n  run_id: fac-20261129-015822\n  train:\n    hits: 0\n    false_alarms: 0\n    pending: 2\n    precision: null\n    median_lead_days: null\n    share_over_365: null\n    share_under_180: null\n    buyers: 0\n    countries: 0\n    hits_missed_by_baselines: 0\n    cost_per_hit_usd: null\n  test:\n    hits: 0\n    false_alarms: 0\n    pending: 2\n    precision: null\n    median_lead_days: null\n    share_over_365: null\n    share_under_180: null\n    buyers: 0\n    countries: 0\n    hits_missed_by_baselines: 0\n    cost_per_hit_usd: null\n  fold2_test:\n    hits: 0\n    false_alarms: 0\n    pending: 2\n    precision: null\n    median_lead_days: null\n    share_over_365: null\n    share_under_180: null\n    buyers: 0\n    countries: 0\n    hits_missed_by_baselines: 0\n    cost_per_hit_usd: null\n  gate:\n  - name: min_hits\n    passed: false\n    value: 0\n    threshold: 5\n  - name: min_buyers\n    passed: false\n    value: 0\n    threshold: 3\n  - name: min_precision\n    passed: false\n    value: null\n    threshold: 0.1\n  - name: min_median_lead_days\n    passed: false\n    value: null\n    threshold: 180\n  - name: beats_baselines\n    passed: false\n    value:\n      hits_missed_by_baselines: 0\n      median_lead_advantage_days: null\n    threshold:\n      min_beats_baseline_hits: 2\n      or_median_lead_advantage_days: 90\n      baseline_median_lead_days: 205.0\n  - name: stable_two_folds\n    passed: false\n    value:\n      fold1:\n        hits: 0\n        precision: null\n      fold2:\n        hits: 0\n        precision: null\n    threshold:\n      min_hits_each_fold: 1\n      min_precision_each_fold: 0.1\n  - name: max_cost_per_hit_usd\n    passed: false\n    value: null\n    threshold: 0.5\n  gate_passed: false\n  consecutive_fails: 1\nretired_reason: null\n",
+  "example_chain_ids": []
+ },
+ {
+  "playbook": {
+   "id": "pb-cancelled-instrument-retender",
+   "version": 1,
+   "status": "candidate",
+   "origin": "proposed",
+   "name": "Cancelled instrument tender is re-run later",
+   "fields": {
+    "cpv_prefixes": [
+     "38",
+     "33"
+    ],
+    "buyer_types": [
+     "university",
+     "hospital",
+     "research_institute"
+    ]
+   },
+   "countries": "all",
+   "trigger": {
+    "family": "contract_clock",
+    "kinds": [
+     "cancellation"
+    ],
+    "sources": [
+     "bkms",
+     "boamp",
+     "doffin",
+     "euskadi",
+     "hilma",
+     "intercenter",
+     "nen",
+     "placsp",
+     "pvl",
+     "ted",
+     "tenderarena",
+     "tenderned",
+     "usp_at"
+    ],
+    "rules": {
+     "all": [
+      {
+       "all": null,
+       "any": [
+        {
+         "field": "text",
+         "op": "keyword_list",
+         "value": "instruments"
+        },
+        {
+         "field": "text",
+         "op": "keyword_list",
+         "value": "lab_equipment"
+        },
+        {
+         "field": "text",
+         "op": "keyword_list",
+         "value": "medical_devices"
+        }
+       ]
+      }
+     ],
+     "any": null
+    }
+   },
+   "link": {
+    "buyer_from": "signal.buyer_id",
+    "unit_from": null,
+    "expected_purchase_from": "signal.expected_purchase or signal.title"
+   },
+   "llm_steps": [],
+   "window": {
+    "min_days": 120,
+    "max_days": 540,
+    "typical_days": 240
+   },
+   "score": {
+    "base": 0.3,
+    "add": [
+     {
+      "when": "buyer.has_prior_tender_same_cpv == True",
+      "value": 0.1
+     },
+     {
+      "when": "buyer.buyer_type in ['university', 'hospital']",
+      "value": 0.1
+     }
+    ]
+   },
+   "expected_cpv_prefixes": [
+    "38",
+    "33"
+   ],
+   "suppliers_served": [],
+   "backtest": {
+    "run_id": "fac-20261129-015822",
+    "train": {
+     "hits": 0,
+     "false_alarms": 1,
+     "pending": 1,
+     "precision": 0.0,
+     "median_lead_days": null,
+     "share_over_365": null,
+     "share_under_180": null,
+     "buyers": 0,
+     "countries": 0,
+     "hits_missed_by_baselines": 0,
+     "cost_per_hit_usd": null
+    },
+    "test": {
+     "hits": 0,
+     "false_alarms": 0,
+     "pending": 2,
+     "precision": null,
+     "median_lead_days": null,
+     "share_over_365": null,
+     "share_under_180": null,
+     "buyers": 0,
+     "countries": 0,
+     "hits_missed_by_baselines": 0,
+     "cost_per_hit_usd": null
+    },
+    "fold2_test": {
+     "hits": 0,
+     "false_alarms": 0,
+     "pending": 2,
+     "precision": null,
+     "median_lead_days": null,
+     "share_over_365": null,
+     "share_under_180": null,
+     "buyers": 0,
+     "countries": 0,
+     "hits_missed_by_baselines": 0,
+     "cost_per_hit_usd": null
+    },
+    "gate": [
+     {
+      "name": "min_hits",
+      "passed": false,
+      "value": 0,
+      "threshold": 5
+     },
+     {
+      "name": "min_buyers",
+      "passed": false,
+      "value": 0,
+      "threshold": 3
+     },
+     {
+      "name": "min_precision",
+      "passed": false,
+      "value": null,
+      "threshold": 0.1
+     },
+     {
+      "name": "min_median_lead_days",
+      "passed": false,
+      "value": null,
+      "threshold": 180
+     },
+     {
+      "name": "beats_baselines",
+      "passed": false,
+      "value": {
+       "hits_missed_by_baselines": 0,
+       "median_lead_advantage_days": null
+      },
+      "threshold": {
+       "min_beats_baseline_hits": 2,
+       "or_median_lead_advantage_days": 90,
+       "baseline_median_lead_days": 205.0
+      }
+     },
+     {
+      "name": "stable_two_folds",
+      "passed": false,
+      "value": {
+       "fold1": {
+        "hits": 0,
+        "precision": null
+       },
+       "fold2": {
+        "hits": 0,
+        "precision": null
+       }
+      },
+      "threshold": {
+       "min_hits_each_fold": 1,
+       "min_precision_each_fold": 0.1
+      }
+     },
+     {
+      "name": "max_cost_per_hit_usd",
+      "passed": false,
+      "value": null,
+      "threshold": 0.5
+     }
+    ],
+    "gate_passed": false,
+    "consecutive_fails": 2
+   },
+   "retired_reason": null
+  },
+  "note_md": "Watches cancellation notices for instruments, lab equipment and medical devices at universities, hospitals and institutes. A buyer that cancels a tender still needs the product. It usually tenders again after fixing specs or budget, often 4 to 12 months later.\n\nExample chain 1: no example chain yet.\nExample chain 2: no example chain yet.\n\nFailure modes: the need disappears with the cancellation. The re-tender can come in under 120 days, before the window opens. The same buyer may buy a different product in the same CPV group, which fails the title match. The keyword filter reads the title only, so some cancellations pass that are not about instruments.\n\nDoes not work for: services, construction, vehicles and consumables. Weak in countries with few cancellation notices.\n",
+  "yaml_text": "id: pb-cancelled-instrument-retender\nversion: 1\nstatus: candidate\norigin: proposed\nname: Cancelled instrument tender is re-run later\nfields:\n  cpv_prefixes:\n  - '38'\n  - '33'\n  buyer_types:\n  - university\n  - hospital\n  - research_institute\ncountries: all\ntrigger:\n  family: contract_clock\n  kinds:\n  - cancellation\n  sources:\n  - bkms\n  - boamp\n  - doffin\n  - euskadi\n  - hilma\n  - intercenter\n  - nen\n  - placsp\n  - pvl\n  - ted\n  - tenderarena\n  - tenderned\n  - usp_at\n  rules:\n    all:\n    - all: null\n      any:\n      - field: text\n        op: keyword_list\n        value: instruments\n      - field: text\n        op: keyword_list\n        value: lab_equipment\n      - field: text\n        op: keyword_list\n        value: medical_devices\n    any: null\nlink:\n  buyer_from: signal.buyer_id\n  unit_from: null\n  expected_purchase_from: signal.expected_purchase or signal.title\nllm_steps: []\nwindow:\n  min_days: 120\n  max_days: 540\n  typical_days: 240\nscore:\n  base: 0.3\n  add:\n  - when: buyer.has_prior_tender_same_cpv == True\n    value: 0.1\n  - when: buyer.buyer_type in ['university', 'hospital']\n    value: 0.1\nexpected_cpv_prefixes:\n- '38'\n- '33'\nsuppliers_served: []\nbacktest:\n  run_id: fac-20261129-015822\n  train:\n    hits: 0\n    false_alarms: 1\n    pending: 1\n    precision: 0.0\n    median_lead_days: null\n    share_over_365: null\n    share_under_180: null\n    buyers: 0\n    countries: 0\n    hits_missed_by_baselines: 0\n    cost_per_hit_usd: null\n  test:\n    hits: 0\n    false_alarms: 0\n    pending: 2\n    precision: null\n    median_lead_days: null\n    share_over_365: null\n    share_under_180: null\n    buyers: 0\n    countries: 0\n    hits_missed_by_baselines: 0\n    cost_per_hit_usd: null\n  fold2_test:\n    hits: 0\n    false_alarms: 0\n    pending: 2\n    precision: null\n    median_lead_days: null\n    share_over_365: null\n    share_under_180: null\n    buyers: 0\n    countries: 0\n    hits_missed_by_baselines: 0\n    cost_per_hit_usd: null\n  gate:\n  - name: min_hits\n    passed: false\n    value: 0\n    threshold: 5\n  - name: min_buyers\n    passed: false\n    value: 0\n    threshold: 3\n  - name: min_precision\n    passed: false\n    value: null\n    threshold: 0.1\n  - name: min_median_lead_days\n    passed: false\n    value: null\n    threshold: 180\n  - name: beats_baselines\n    passed: false\n    value:\n      hits_missed_by_baselines: 0\n      median_lead_advantage_days: null\n    threshold:\n      min_beats_baseline_hits: 2\n      or_median_lead_advantage_days: 90\n      baseline_median_lead_days: 205.0\n  - name: stable_two_folds\n    passed: false\n    value:\n      fold1:\n        hits: 0\n        precision: null\n      fold2:\n        hits: 0\n        precision: null\n    threshold:\n      min_hits_each_fold: 1\n      min_precision_each_fold: 0.1\n  - name: max_cost_per_hit_usd\n    passed: false\n    value: null\n    threshold: 0.5\n  gate_passed: false\n  consecutive_fails: 2\nretired_reason: null\n",
+  "example_chain_ids": []
+ },
+ {
+  "playbook": {
+   "id": "pb-construction-project-fitout-equipment",
+   "version": 1,
+   "status": "candidate",
+   "origin": "mined",
+   "name": "New lab or hospital building project is followed by equipment tenders",
+   "fields": {
+    "cpv_prefixes": [
+     "38",
+     "33",
+     "39"
+    ],
+    "buyer_types": [
+     "hospital",
+     "university",
+     "research_institute"
+    ]
+   },
+   "countries": "all",
+   "trigger": {
+    "family": "permits_construction",
+    "kinds": [
+     "construction_project"
+    ],
+    "sources": [],
+    "rules": {
+     "all": null,
+     "any": [
+      {
+       "field": "details.is_lab",
+       "op": "eq",
+       "value": true
+      },
+      {
+       "all": [
+        {
+         "field": "buyer.buyer_type",
+         "op": "in",
+         "value": [
+          "hospital",
+          "university",
+          "research_institute"
+         ]
+        },
+        {
+         "field": "details.is_new_build",
+         "op": "eq",
+         "value": true
+        }
+       ],
+       "any": null
+      }
+     ]
+    }
+   },
+   "link": {
+    "buyer_from": "signal.buyer_id",
+    "unit_from": null,
+    "expected_purchase_from": "\"biosafety cabinet, glove box, fume hood, lab furniture, lab bench, hospital beds, patient monitor, operating table, imaging equipment for the new building fit-out\""
+   },
+   "llm_steps": [],
+   "window": {
+    "min_days": 150,
+    "max_days": 760,
+    "typical_days": 390
+   },
+   "score": {
+    "base": 0.3,
+    "add": [
+     {
+      "when": "details.is_lab == True and details.is_new_build == True",
+      "value": 0.2
+     },
+     {
+      "when": "buyer.buyer_type == 'hospital'",
+      "value": 0.1
+     },
+     {
+      "when": "value_tier in ['1M-10M', '>10M']",
+      "value": 0.1
+     }
+    ]
+   },
+   "expected_cpv_prefixes": [
+    "38",
+    "33",
+    "39"
+   ],
+   "suppliers_served": [],
+   "backtest": {
+    "run_id": "fac-20261129-015822",
+    "train": {
+     "hits": 2,
+     "false_alarms": 16,
+     "pending": 44,
+     "precision": 0.1111,
+     "median_lead_days": 191.0,
+     "share_over_365": 0.0,
+     "share_under_180": 0.0,
+     "buyers": 2,
+     "countries": 1,
+     "hits_missed_by_baselines": 0,
+     "cost_per_hit_usd": 0.0
+    },
+    "test": {
+     "hits": 0,
+     "false_alarms": 15,
+     "pending": 77,
+     "precision": 0.0,
+     "median_lead_days": null,
+     "share_over_365": null,
+     "share_under_180": null,
+     "buyers": 0,
+     "countries": 0,
+     "hits_missed_by_baselines": 0,
+     "cost_per_hit_usd": null
+    },
+    "fold2_test": {
+     "hits": 0,
+     "false_alarms": 8,
+     "pending": 79,
+     "precision": 0.0,
+     "median_lead_days": null,
+     "share_over_365": null,
+     "share_under_180": null,
+     "buyers": 0,
+     "countries": 0,
+     "hits_missed_by_baselines": 0,
+     "cost_per_hit_usd": null
+    },
+    "gate": [
+     {
+      "name": "min_hits",
+      "passed": false,
+      "value": 0,
+      "threshold": 5
+     },
+     {
+      "name": "min_buyers",
+      "passed": false,
+      "value": 0,
+      "threshold": 3
+     },
+     {
+      "name": "min_precision",
+      "passed": false,
+      "value": 0.0,
+      "threshold": 0.1
+     },
+     {
+      "name": "min_median_lead_days",
+      "passed": false,
+      "value": null,
+      "threshold": 180
+     },
+     {
+      "name": "beats_baselines",
+      "passed": false,
+      "value": {
+       "hits_missed_by_baselines": 0,
+       "median_lead_advantage_days": null
+      },
+      "threshold": {
+       "min_beats_baseline_hits": 2,
+       "or_median_lead_advantage_days": 90,
+       "baseline_median_lead_days": 205.0
+      }
+     },
+     {
+      "name": "stable_two_folds",
+      "passed": false,
+      "value": {
+       "fold1": {
+        "hits": 0,
+        "precision": 0.0
+       },
+       "fold2": {
+        "hits": 0,
+        "precision": 0.0
+       }
+      },
+      "threshold": {
+       "min_hits_each_fold": 1,
+       "min_precision_each_fold": 0.1
+      }
+     },
+     {
+      "name": "max_cost_per_hit_usd",
+      "passed": false,
+      "value": null,
+      "threshold": 0.5
+     }
+    ],
+    "gate_passed": false,
+    "consecutive_fails": 2
+   },
+   "retired_reason": null
+  },
+  "note_md": "**What it watches.** Construction project notices or news for new lab or hospital buildings. The buyer must be a hospital, university or research institute. The building must be flagged as a lab, or as a new build.\n\n**Why it predicts a tender.** A new building needs equipment later: biosafety cabinets, glove boxes, fume hoods, lab furniture, hospital beds. Buyers tender the fit-out after the shell is built. The mined chains show a median lead of 387 days (29 to 759).\n\n**Example chains.**\n- Tampere University Noodi building news (https://www.tuni.fi/en/news/construction-noodi-within-sahkotalo-building-reaches-roof-level-one-finlands-largest), 2025-10-28. A TED tender for biosafety cabinets and glove boxes followed on 2026-05-19, after 203 days.\n- Sykehuset \u00d8stfold Kalnes bed building notice (https://doffin.no/en/Notice/Details/2025-112936), 2025-09-08. A related works tender followed after 29 days. This is too short for the window.\n\n**Failure modes.**\n- Works-only notices often have no later equipment tender from the same buyer.\n- Equipment may be bought by another entity, such as a hospital builder.\n- Fit-out may sit inside the works contract.\n- Titles may not share words with the expected products.\n\n**Does not work for.** Municipalities, schools, utilities and defence. It also fails for road, housing and office projects.\n",
+  "yaml_text": "id: pb-construction-project-fitout-equipment\nversion: 1\nstatus: candidate\norigin: mined\nname: New lab or hospital building project is followed by equipment tenders\nfields:\n  cpv_prefixes:\n  - '38'\n  - '33'\n  - '39'\n  buyer_types:\n  - hospital\n  - university\n  - research_institute\ncountries: all\ntrigger:\n  family: permits_construction\n  kinds:\n  - construction_project\n  sources: []\n  rules:\n    all: null\n    any:\n    - field: details.is_lab\n      op: eq\n      value: true\n    - all:\n      - field: buyer.buyer_type\n        op: in\n        value:\n        - hospital\n        - university\n        - research_institute\n      - field: details.is_new_build\n        op: eq\n        value: true\n      any: null\nlink:\n  buyer_from: signal.buyer_id\n  unit_from: null\n  expected_purchase_from: '\"biosafety cabinet, glove box, fume hood, lab furniture, lab bench, hospital beds, patient\n    monitor, operating table, imaging equipment for the new building fit-out\"'\nllm_steps: []\nwindow:\n  min_days: 150\n  max_days: 760\n  typical_days: 390\nscore:\n  base: 0.3\n  add:\n  - when: details.is_lab == True and details.is_new_build == True\n    value: 0.2\n  - when: buyer.buyer_type == 'hospital'\n    value: 0.1\n  - when: value_tier in ['1M-10M', '>10M']\n    value: 0.1\nexpected_cpv_prefixes:\n- '38'\n- '33'\n- '39'\nsuppliers_served: []\nbacktest:\n  run_id: fac-20261129-015822\n  train:\n    hits: 2\n    false_alarms: 16\n    pending: 44\n    precision: 0.1111\n    median_lead_days: 191.0\n    share_over_365: 0.0\n    share_under_180: 0.0\n    buyers: 2\n    countries: 1\n    hits_missed_by_baselines: 0\n    cost_per_hit_usd: 0.0\n  test:\n    hits: 0\n    false_alarms: 15\n    pending: 77\n    precision: 0.0\n    median_lead_days: null\n    share_over_365: null\n    share_under_180: null\n    buyers: 0\n    countries: 0\n    hits_missed_by_baselines: 0\n    cost_per_hit_usd: null\n  fold2_test:\n    hits: 0\n    false_alarms: 8\n    pending: 79\n    precision: 0.0\n    median_lead_days: null\n    share_over_365: null\n    share_under_180: null\n    buyers: 0\n    countries: 0\n    hits_missed_by_baselines: 0\n    cost_per_hit_usd: null\n  gate:\n  - name: min_hits\n    passed: false\n    value: 0\n    threshold: 5\n  - name: min_buyers\n    passed: false\n    value: 0\n    threshold: 3\n  - name: min_precision\n    passed: false\n    value: 0.0\n    threshold: 0.1\n  - name: min_median_lead_days\n    passed: false\n    value: null\n    threshold: 180\n  - name: beats_baselines\n    passed: false\n    value:\n      hits_missed_by_baselines: 0\n      median_lead_advantage_days: null\n    threshold:\n      min_beats_baseline_hits: 2\n      or_median_lead_advantage_days: 90\n      baseline_median_lead_days: 205.0\n  - name: stable_two_folds\n    passed: false\n    value:\n      fold1:\n        hits: 0\n        precision: 0.0\n      fold2:\n        hits: 0\n        precision: 0.0\n    threshold:\n      min_hits_each_fold: 1\n      min_precision_each_fold: 0.1\n  - name: max_cost_per_hit_usd\n    passed: false\n    value: null\n    threshold: 0.5\n  gate_passed: false\n  consecutive_fails: 2\nretired_reason: null\n",
+  "example_chain_ids": []
+ },
+ {
+  "playbook": {
+   "id": "pb-contract-end-single-bid-instrument",
+   "version": 1,
+   "status": "candidate",
+   "origin": "proposed",
+   "name": "Single-bid instrument contract nears its end",
+   "fields": {
+    "cpv_prefixes": [
+     "38",
+     "33"
+    ],
+    "buyer_types": []
+   },
+   "countries": "all",
+   "trigger": {
+    "family": "contract_clock",
+    "kinds": [
+     "contract_end"
+    ],
+    "sources": [
+     "ted",
+     "usp_at"
+    ],
+    "rules": {
+     "all": [
+      {
+       "field": "details.single_bid",
+       "op": "eq",
+       "value": true
+      },
+      {
+       "all": null,
+       "any": [
+        {
+         "field": "text",
+         "op": "keyword_list",
+         "value": "instruments"
+        },
+        {
+         "field": "text",
+         "op": "keyword_list",
+         "value": "medical_devices"
+        },
+        {
+         "field": "text",
+         "op": "keyword_list",
+         "value": "lab_equipment"
+        }
+       ]
+      }
+     ],
+     "any": null
+    }
+   },
+   "link": {
+    "buyer_from": "signal.buyer_id",
+    "unit_from": null,
+    "expected_purchase_from": "signal.title"
+   },
+   "llm_steps": [],
+   "window": {
+    "min_days": -365,
+    "max_days": -30,
+    "typical_days": -180
+   },
+   "score": {
+    "base": 0.3,
+    "add": [
+     {
+      "when": "details.bids == 1",
+      "value": 0.1
+     },
+     {
+      "when": "buyer.has_prior_tender_same_cpv == True",
+      "value": 0.1
+     }
+    ]
+   },
+   "expected_cpv_prefixes": [
+    "38",
+    "33"
+   ],
+   "suppliers_served": [],
+   "backtest": {
+    "run_id": "fac-20261129-015822",
+    "train": {
+     "hits": 0,
+     "false_alarms": 0,
+     "pending": 3,
+     "precision": null,
+     "median_lead_days": null,
+     "share_over_365": null,
+     "share_under_180": null,
+     "buyers": 0,
+     "countries": 0,
+     "hits_missed_by_baselines": 0,
+     "cost_per_hit_usd": null
+    },
+    "test": {
+     "hits": 0,
+     "false_alarms": 2,
+     "pending": 12,
+     "precision": 0.0,
+     "median_lead_days": null,
+     "share_over_365": null,
+     "share_under_180": null,
+     "buyers": 0,
+     "countries": 0,
+     "hits_missed_by_baselines": 0,
+     "cost_per_hit_usd": null
+    },
+    "fold2_test": {
+     "hits": 0,
+     "false_alarms": 1,
+     "pending": 12,
+     "precision": 0.0,
+     "median_lead_days": null,
+     "share_over_365": null,
+     "share_under_180": null,
+     "buyers": 0,
+     "countries": 0,
+     "hits_missed_by_baselines": 0,
+     "cost_per_hit_usd": null
+    },
+    "gate": [
+     {
+      "name": "min_hits",
+      "passed": false,
+      "value": 0,
+      "threshold": 5
+     },
+     {
+      "name": "min_buyers",
+      "passed": false,
+      "value": 0,
+      "threshold": 3
+     },
+     {
+      "name": "min_precision",
+      "passed": false,
+      "value": 0.0,
+      "threshold": 0.1
+     },
+     {
+      "name": "min_median_lead_days",
+      "passed": false,
+      "value": null,
+      "threshold": 180
+     },
+     {
+      "name": "beats_baselines",
+      "passed": false,
+      "value": {
+       "hits_missed_by_baselines": 0,
+       "median_lead_advantage_days": null
+      },
+      "threshold": {
+       "min_beats_baseline_hits": 2,
+       "or_median_lead_advantage_days": 90,
+       "baseline_median_lead_days": 205.0
+      }
+     },
+     {
+      "name": "stable_two_folds",
+      "passed": false,
+      "value": {
+       "fold1": {
+        "hits": 0,
+        "precision": 0.0
+       },
+       "fold2": {
+        "hits": 0,
+        "precision": 0.0
+       }
+      },
+      "threshold": {
+       "min_hits_each_fold": 1,
+       "min_precision_each_fold": 0.1
+      }
+     },
+     {
+      "name": "max_cost_per_hit_usd",
+      "passed": false,
+      "value": null,
+      "threshold": 0.5
+     }
+    ],
+    "gate_passed": false,
+    "consecutive_fails": 1
+   },
+   "retired_reason": null
+  },
+  "note_md": "**Watches:** Contract-end signals for awards that had a single bid and whose title names an instrument or medical device.\n\n**Why it predicts a tender:** A contract with one bidder points to a locked-in buyer. When it ends, the buyer must re-tender or replace the item. The window counts back from the end date.\n\n**Fix over pb-k11-contract-end:** That playbook covers every contract and had precision 0.14 and a 43-day lead. This one keeps only instrument and device titles with a single bid. It aims at a longer lead.\n\n**Example chains:** no example chain yet.\n\n**Failure modes:** The buyer extends the contract or buys through a framework. Service contracts that mention an instrument. Contract end dates that are only an estimate.\n\n**Does not work:** Buyers with no history of tenders in the same CPV area.\n",
+  "yaml_text": "id: pb-contract-end-single-bid-instrument\nversion: 1\nstatus: candidate\norigin: proposed\nname: Single-bid instrument contract nears its end\nfields:\n  cpv_prefixes:\n  - '38'\n  - '33'\n  buyer_types: []\ncountries: all\ntrigger:\n  family: contract_clock\n  kinds:\n  - contract_end\n  sources:\n  - ted\n  - usp_at\n  rules:\n    all:\n    - field: details.single_bid\n      op: eq\n      value: true\n    - all: null\n      any:\n      - field: text\n        op: keyword_list\n        value: instruments\n      - field: text\n        op: keyword_list\n        value: medical_devices\n      - field: text\n        op: keyword_list\n        value: lab_equipment\n    any: null\nlink:\n  buyer_from: signal.buyer_id\n  unit_from: null\n  expected_purchase_from: signal.title\nllm_steps: []\nwindow:\n  min_days: -365\n  max_days: -30\n  typical_days: -180\n  anchor_from: details.contract_end\nscore:\n  base: 0.3\n  add:\n  - when: details.bids == 1\n    value: 0.1\n  - when: buyer.has_prior_tender_same_cpv == True\n    value: 0.1\nexpected_cpv_prefixes:\n- '38'\n- '33'\nsuppliers_served: []\nbacktest:\n  run_id: fac-20261129-015822\n  train:\n    hits: 0\n    false_alarms: 0\n    pending: 3\n    precision: null\n    median_lead_days: null\n    share_over_365: null\n    share_under_180: null\n    buyers: 0\n    countries: 0\n    hits_missed_by_baselines: 0\n    cost_per_hit_usd: null\n  test:\n    hits: 0\n    false_alarms: 2\n    pending: 12\n    precision: 0.0\n    median_lead_days: null\n    share_over_365: null\n    share_under_180: null\n    buyers: 0\n    countries: 0\n    hits_missed_by_baselines: 0\n    cost_per_hit_usd: null\n  fold2_test:\n    hits: 0\n    false_alarms: 1\n    pending: 12\n    precision: 0.0\n    median_lead_days: null\n    share_over_365: null\n    share_under_180: null\n    buyers: 0\n    countries: 0\n    hits_missed_by_baselines: 0\n    cost_per_hit_usd: null\n  gate:\n  - name: min_hits\n    passed: false\n    value: 0\n    threshold: 5\n  - name: min_buyers\n    passed: false\n    value: 0\n    threshold: 3\n  - name: min_precision\n    passed: false\n    value: 0.0\n    threshold: 0.1\n  - name: min_median_lead_days\n    passed: false\n    value: null\n    threshold: 180\n  - name: beats_baselines\n    passed: false\n    value:\n      hits_missed_by_baselines: 0\n      median_lead_advantage_days: null\n    threshold:\n      min_beats_baseline_hits: 2\n      or_median_lead_advantage_days: 90\n      baseline_median_lead_days: 205.0\n  - name: stable_two_folds\n    passed: false\n    value:\n      fold1:\n        hits: 0\n        precision: 0.0\n      fold2:\n        hits: 0\n        precision: 0.0\n    threshold:\n      min_hits_each_fold: 1\n      min_precision_each_fold: 0.1\n  - name: max_cost_per_hit_usd\n    passed: false\n    value: null\n    threshold: 0.5\n  gate_passed: false\n  consecutive_fails: 1\nretired_reason: null\n",
+  "example_chain_ids": []
+ },
+ {
+  "playbook": {
+   "id": "pb-erc-project-names-instrument",
+   "version": 1,
+   "status": "candidate",
+   "origin": "proposed",
+   "name": "ERC project at a matched buyer names an instrument",
+   "fields": {
+    "cpv_prefixes": [
+     "38"
+    ],
+    "buyer_types": [
+     "university",
+     "research_institute"
+    ]
+   },
+   "countries": "all",
+   "trigger": {
+    "family": "papers_grants",
+    "kinds": [
+     "eu_project"
+    ],
+    "sources": [
+     "cordis"
+    ],
+    "rules": {
+     "all": [
+      {
+       "field": "details.instruments_named",
+       "op": "exists",
+       "value": null
+      },
+      {
+       "field": "details.scheme",
+       "op": "regex",
+       "value": "ERC"
+      },
+      {
+       "field": "details.n_matched_participants",
+       "op": "gte",
+       "value": 1
+      }
+     ],
+     "any": null
+    }
+   },
+   "link": {
+    "buyer_from": "signal.buyer_id",
+    "unit_from": null,
+    "expected_purchase_from": "signal.expected_purchase or details.instruments_named"
+   },
+   "llm_steps": [],
+   "window": {
+    "min_days": 270,
+    "max_days": 900,
+    "typical_days": 540
+   },
+   "score": {
+    "base": 0.25,
+    "add": [
+     {
+      "when": "details.participant_role == 'coordinator'",
+      "value": 0.15
+     },
+     {
+      "when": "buyer.has_prior_tender_same_cpv == True",
+      "value": 0.1
+     }
+    ]
+   },
+   "expected_cpv_prefixes": [
+    "38"
+   ],
+   "suppliers_served": [],
+   "backtest": {
+    "run_id": "fac-20261129-015822",
+    "train": {
+     "hits": 0,
+     "false_alarms": 1,
+     "pending": 8,
+     "precision": 0.0,
+     "median_lead_days": null,
+     "share_over_365": null,
+     "share_under_180": null,
+     "buyers": 0,
+     "countries": 0,
+     "hits_missed_by_baselines": 0,
+     "cost_per_hit_usd": null
+    },
+    "test": {
+     "hits": 0,
+     "false_alarms": 2,
+     "pending": 7,
+     "precision": 0.0,
+     "median_lead_days": null,
+     "share_over_365": null,
+     "share_under_180": null,
+     "buyers": 0,
+     "countries": 0,
+     "hits_missed_by_baselines": 0,
+     "cost_per_hit_usd": null
+    },
+    "fold2_test": {
+     "hits": 0,
+     "false_alarms": 0,
+     "pending": 7,
+     "precision": null,
+     "median_lead_days": null,
+     "share_over_365": null,
+     "share_under_180": null,
+     "buyers": 0,
+     "countries": 0,
+     "hits_missed_by_baselines": 0,
+     "cost_per_hit_usd": null
+    },
+    "gate": [
+     {
+      "name": "min_hits",
+      "passed": false,
+      "value": 0,
+      "threshold": 5
+     },
+     {
+      "name": "min_buyers",
+      "passed": false,
+      "value": 0,
+      "threshold": 3
+     },
+     {
+      "name": "min_precision",
+      "passed": false,
+      "value": 0.0,
+      "threshold": 0.1
+     },
+     {
+      "name": "min_median_lead_days",
+      "passed": false,
+      "value": null,
+      "threshold": 180
+     },
+     {
+      "name": "beats_baselines",
+      "passed": false,
+      "value": {
+       "hits_missed_by_baselines": 0,
+       "median_lead_advantage_days": null
+      },
+      "threshold": {
+       "min_beats_baseline_hits": 2,
+       "or_median_lead_advantage_days": 90,
+       "baseline_median_lead_days": 205.0
+      }
+     },
+     {
+      "name": "stable_two_folds",
+      "passed": false,
+      "value": {
+       "fold1": {
+        "hits": 0,
+        "precision": 0.0
+       },
+       "fold2": {
+        "hits": 0,
+        "precision": null
+       }
+      },
+      "threshold": {
+       "min_hits_each_fold": 1,
+       "min_precision_each_fold": 0.1
+      }
+     },
+     {
+      "name": "max_cost_per_hit_usd",
+      "passed": false,
+      "value": null,
+      "threshold": 0.5
+     }
+    ],
+    "gate_passed": false,
+    "consecutive_fails": 2
+   },
+   "retired_reason": null
+  },
+  "note_md": "Watches ERC grants where the project text names an instrument and the coordinating buyer matched. ERC grants fund one lab for years and often include a budget line for a specific instrument. This narrows the broad grant-names-instrument angle, which had many false alarms.\n\nExample chain 1: no example chain yet.\nExample chain 2: no example chain yet.\n\nFailure modes: the instrument may be bought below the tender threshold. The host may use an existing instrument. Purchase timing varies widely inside the grant period. Few signals pass the ERC filter, so hit counts may stay low.\n\nDoes not work for: non-ERC schemes, theory projects, and participants who are not the host buyer.\n",
+  "yaml_text": "id: pb-erc-project-names-instrument\nversion: 1\nstatus: candidate\norigin: proposed\nname: ERC project at a matched buyer names an instrument\nfields:\n  cpv_prefixes:\n  - '38'\n  buyer_types:\n  - university\n  - research_institute\ncountries: all\ntrigger:\n  family: papers_grants\n  kinds:\n  - eu_project\n  sources:\n  - cordis\n  rules:\n    all:\n    - field: details.instruments_named\n      op: exists\n      value: null\n    - field: details.scheme\n      op: regex\n      value: ERC\n    - field: details.n_matched_participants\n      op: gte\n      value: 1\n    any: null\nlink:\n  buyer_from: signal.buyer_id\n  unit_from: null\n  expected_purchase_from: signal.expected_purchase or details.instruments_named\nllm_steps: []\nwindow:\n  min_days: 270\n  max_days: 900\n  typical_days: 540\nscore:\n  base: 0.25\n  add:\n  - when: details.participant_role == 'coordinator'\n    value: 0.15\n  - when: buyer.has_prior_tender_same_cpv == True\n    value: 0.1\nexpected_cpv_prefixes:\n- '38'\nsuppliers_served: []\nbacktest:\n  run_id: fac-20261129-015822\n  train:\n    hits: 0\n    false_alarms: 1\n    pending: 8\n    precision: 0.0\n    median_lead_days: null\n    share_over_365: null\n    share_under_180: null\n    buyers: 0\n    countries: 0\n    hits_missed_by_baselines: 0\n    cost_per_hit_usd: null\n  test:\n    hits: 0\n    false_alarms: 2\n    pending: 7\n    precision: 0.0\n    median_lead_days: null\n    share_over_365: null\n    share_under_180: null\n    buyers: 0\n    countries: 0\n    hits_missed_by_baselines: 0\n    cost_per_hit_usd: null\n  fold2_test:\n    hits: 0\n    false_alarms: 0\n    pending: 7\n    precision: null\n    median_lead_days: null\n    share_over_365: null\n    share_under_180: null\n    buyers: 0\n    countries: 0\n    hits_missed_by_baselines: 0\n    cost_per_hit_usd: null\n  gate:\n  - name: min_hits\n    passed: false\n    value: 0\n    threshold: 5\n  - name: min_buyers\n    passed: false\n    value: 0\n    threshold: 3\n  - name: min_precision\n    passed: false\n    value: 0.0\n    threshold: 0.1\n  - name: min_median_lead_days\n    passed: false\n    value: null\n    threshold: 180\n  - name: beats_baselines\n    passed: false\n    value:\n      hits_missed_by_baselines: 0\n      median_lead_advantage_days: null\n    threshold:\n      min_beats_baseline_hits: 2\n      or_median_lead_advantage_days: 90\n      baseline_median_lead_days: 205.0\n  - name: stable_two_folds\n    passed: false\n    value:\n      fold1:\n        hits: 0\n        precision: 0.0\n      fold2:\n        hits: 0\n        precision: null\n    threshold:\n      min_hits_each_fold: 1\n      min_precision_each_fold: 0.1\n  - name: max_cost_per_hit_usd\n    passed: false\n    value: null\n    threshold: 0.5\n  gate_passed: false\n  consecutive_fails: 2\nretired_reason: null\n",
+  "example_chain_ids": []
+ },
+ {
+  "playbook": {
+   "id": "pb-facility-instrument-heavy-class",
+   "version": 1,
+   "status": "candidate",
+   "origin": "proposed",
+   "name": "Core facility runs a heavy instrument seen in papers",
+   "fields": {
+    "cpv_prefixes": [
+     "38"
+    ],
+    "buyer_types": [
+     "university",
+     "research_institute",
+     "hospital"
+    ]
+   },
+   "countries": "all",
+   "trigger": {
+    "family": "papers_grants",
+    "kinds": [
+     "instrument_seen"
+    ],
+    "sources": [
+     "openalex"
+    ],
+    "rules": {
+     "all": [
+      {
+       "field": "details.facility",
+       "op": "exists",
+       "value": null
+      },
+      {
+       "field": "details.instrument_class",
+       "op": "in",
+       "value": [
+        "mass_spectrometer",
+        "electron_microscope",
+        "confocal_microscope",
+        "nmr",
+        "micro_ct",
+        "flow_cytometer",
+        "sequencer"
+       ]
+      }
+     ],
+     "any": null
+    }
+   },
+   "link": {
+    "buyer_from": "signal.buyer_id",
+    "unit_from": "details.facility",
+    "expected_purchase_from": "signal.expected_purchase or details.instrument_class"
+   },
+   "llm_steps": [],
+   "window": {
+    "min_days": 365,
+    "max_days": 1095,
+    "typical_days": 730
+   },
+   "score": {
+    "base": 0.2,
+    "add": [
+     {
+      "when": "details.grant_ids != None",
+      "value": 0.05
+     },
+     {
+      "when": "buyer.has_prior_tender_same_cpv == True",
+      "value": 0.1
+     },
+     {
+      "when": "buyer.n_tenders_before >= 3",
+      "value": 0.1
+     }
+    ]
+   },
+   "expected_cpv_prefixes": [
+    "38"
+   ],
+   "suppliers_served": [
+    "sup-instruments"
+   ],
+   "backtest": {
+    "run_id": "fac-20261129-015822",
+    "train": {
+     "hits": 0,
+     "false_alarms": 16,
+     "pending": 36,
+     "precision": 0.0,
+     "median_lead_days": null,
+     "share_over_365": null,
+     "share_under_180": null,
+     "buyers": 0,
+     "countries": 0,
+     "hits_missed_by_baselines": 0,
+     "cost_per_hit_usd": null
+    },
+    "test": {
+     "hits": 2,
+     "false_alarms": 5,
+     "pending": 40,
+     "precision": 0.2857,
+     "median_lead_days": 603.0,
+     "share_over_365": 1.0,
+     "share_under_180": 0.0,
+     "buyers": 2,
+     "countries": 1,
+     "hits_missed_by_baselines": 1,
+     "cost_per_hit_usd": 0.374351
+    },
+    "fold2_test": {
+     "hits": 0,
+     "false_alarms": 2,
+     "pending": 44,
+     "precision": 0.0,
+     "median_lead_days": null,
+     "share_over_365": null,
+     "share_under_180": null,
+     "buyers": 0,
+     "countries": 0,
+     "hits_missed_by_baselines": 0,
+     "cost_per_hit_usd": null
+    },
+    "gate": [
+     {
+      "name": "min_hits",
+      "passed": false,
+      "value": 2,
+      "threshold": 5
+     },
+     {
+      "name": "min_buyers",
+      "passed": false,
+      "value": 2,
+      "threshold": 3
+     },
+     {
+      "name": "min_precision",
+      "passed": true,
+      "value": 0.2857,
+      "threshold": 0.1
+     },
+     {
+      "name": "min_median_lead_days",
+      "passed": true,
+      "value": 603.0,
+      "threshold": 180
+     },
+     {
+      "name": "beats_baselines",
+      "passed": true,
+      "value": {
+       "hits_missed_by_baselines": 1,
+       "median_lead_advantage_days": 398.0
+      },
+      "threshold": {
+       "min_beats_baseline_hits": 2,
+       "or_median_lead_advantage_days": 90,
+       "baseline_median_lead_days": 205.0
+      }
+     },
+     {
+      "name": "stable_two_folds",
+      "passed": false,
+      "value": {
+       "fold1": {
+        "hits": 2,
+        "precision": 0.4
+       },
+       "fold2": {
+        "hits": 0,
+        "precision": 0.0
+       }
+      },
+      "threshold": {
+       "min_hits_each_fold": 1,
+       "min_precision_each_fold": 0.1
+      }
+     },
+     {
+      "name": "max_cost_per_hit_usd",
+      "passed": true,
+      "value": 0.374351,
+      "threshold": 0.5
+     }
+    ],
+    "gate_passed": false,
+    "consecutive_fails": 2
+   },
+   "retired_reason": null
+  },
+  "note_md": "Watches papers that mention a named heavy instrument at a named core facility. Core facilities buy and renew shared instruments through tenders. A named facility gives a clear buyer unit, which plain instrument sightings lack.\n\nExample chain 1: no example chain yet.\nExample chain 2: no example chain yet.\n\nFailure modes: papers can be old, so the instrument may be renewed already. Many mentions mean a stable fleet, not a new purchase. The long window lets unrelated tenders count only if the title shares the class words.\n\nDoes not work for: small instruments, hospital labs without a facility name, and buyers that rarely tender publicly.\n",
+  "yaml_text": "id: pb-facility-instrument-heavy-class\nversion: 1\nstatus: candidate\norigin: proposed\nname: Core facility runs a heavy instrument seen in papers\nfields:\n  cpv_prefixes:\n  - '38'\n  buyer_types:\n  - university\n  - research_institute\n  - hospital\ncountries: all\ntrigger:\n  family: papers_grants\n  kinds:\n  - instrument_seen\n  sources:\n  - openalex\n  rules:\n    all:\n    - field: details.facility\n      op: exists\n      value: null\n    - field: details.instrument_class\n      op: in\n      value:\n      - mass_spectrometer\n      - electron_microscope\n      - confocal_microscope\n      - nmr\n      - micro_ct\n      - flow_cytometer\n      - sequencer\n    any: null\nlink:\n  buyer_from: signal.buyer_id\n  unit_from: details.facility\n  expected_purchase_from: signal.expected_purchase or details.instrument_class\nllm_steps: []\nwindow:\n  min_days: 365\n  max_days: 1095\n  typical_days: 730\nscore:\n  base: 0.2\n  add:\n  - when: details.grant_ids != None\n    value: 0.05\n  - when: buyer.has_prior_tender_same_cpv == True\n    value: 0.1\n  - when: buyer.n_tenders_before >= 3\n    value: 0.1\nexpected_cpv_prefixes:\n- '38'\nsuppliers_served:\n- sup-instruments\nbacktest:\n  run_id: fac-20261129-015822\n  train:\n    hits: 0\n    false_alarms: 16\n    pending: 36\n    precision: 0.0\n    median_lead_days: null\n    share_over_365: null\n    share_under_180: null\n    buyers: 0\n    countries: 0\n    hits_missed_by_baselines: 0\n    cost_per_hit_usd: null\n  test:\n    hits: 2\n    false_alarms: 5\n    pending: 40\n    precision: 0.2857\n    median_lead_days: 603.0\n    share_over_365: 1.0\n    share_under_180: 0.0\n    buyers: 2\n    countries: 1\n    hits_missed_by_baselines: 1\n    cost_per_hit_usd: 0.374351\n  fold2_test:\n    hits: 0\n    false_alarms: 2\n    pending: 44\n    precision: 0.0\n    median_lead_days: null\n    share_over_365: null\n    share_under_180: null\n    buyers: 0\n    countries: 0\n    hits_missed_by_baselines: 0\n    cost_per_hit_usd: null\n  gate:\n  - name: min_hits\n    passed: false\n    value: 2\n    threshold: 5\n  - name: min_buyers\n    passed: false\n    value: 2\n    threshold: 3\n  - name: min_precision\n    passed: true\n    value: 0.2857\n    threshold: 0.1\n  - name: min_median_lead_days\n    passed: true\n    value: 603.0\n    threshold: 180\n  - name: beats_baselines\n    passed: true\n    value:\n      hits_missed_by_baselines: 1\n      median_lead_advantage_days: 398.0\n    threshold:\n      min_beats_baseline_hits: 2\n      or_median_lead_advantage_days: 90\n      baseline_median_lead_days: 205.0\n  - name: stable_two_folds\n    passed: false\n    value:\n      fold1:\n        hits: 2\n        precision: 0.4\n      fold2:\n        hits: 0\n        precision: 0.0\n    threshold:\n      min_hits_each_fold: 1\n      min_precision_each_fold: 0.1\n  - name: max_cost_per_hit_usd\n    passed: true\n    value: 0.374351\n    threshold: 0.5\n  gate_passed: false\n  consecutive_fails: 2\nretired_reason: null\n",
+  "example_chain_ids": []
+ },
+ {
+  "playbook": {
+   "id": "pb-infra-grant-large-named-instrument",
+   "version": 1,
+   "status": "candidate",
+   "origin": "proposed",
+   "name": "Large infrastructure grant names an instrument",
+   "fields": {
+    "cpv_prefixes": [
+     "38"
+    ],
+    "buyer_types": [
+     "university",
+     "research_institute"
+    ]
+   },
+   "countries": "all",
+   "trigger": {
+    "family": "papers_grants",
+    "kinds": [
+     "infrastructure_grant"
+    ],
+    "sources": [
+     "research_fi"
+    ],
+    "rules": {
+     "all": [
+      {
+       "field": "details.instruments_named",
+       "op": "exists",
+       "value": null
+      },
+      {
+       "field": "details.amount_eur",
+       "op": "gte",
+       "value": 1000000
+      }
+     ],
+     "any": null
+    }
+   },
+   "link": {
+    "buyer_from": "signal.buyer_id",
+    "unit_from": null,
+    "expected_purchase_from": "details.instruments_named or signal.title"
+   },
+   "llm_steps": [],
+   "window": {
+    "min_days": 180,
+    "max_days": 730,
+    "typical_days": 400
+   },
+   "score": {
+    "base": 0.3,
+    "add": [
+     {
+      "when": "details.amount_eur >= 3000000",
+      "value": 0.15
+     },
+     {
+      "when": "buyer.buyer_type == 'university'",
+      "value": 0.05
+     }
+    ]
+   },
+   "expected_cpv_prefixes": [
+    "38"
+   ],
+   "suppliers_served": [],
+   "backtest": {
+    "run_id": "fac-20261129-015822",
+    "train": {
+     "hits": 1,
+     "false_alarms": 7,
+     "pending": 8,
+     "precision": 0.125,
+     "median_lead_days": 180.0,
+     "share_over_365": 0.0,
+     "share_under_180": 0.0,
+     "buyers": 1,
+     "countries": 1,
+     "hits_missed_by_baselines": 0,
+     "cost_per_hit_usd": 0.227559
+    },
+    "test": {
+     "hits": 0,
+     "false_alarms": 0,
+     "pending": 12,
+     "precision": null,
+     "median_lead_days": null,
+     "share_over_365": null,
+     "share_under_180": null,
+     "buyers": 0,
+     "countries": 0,
+     "hits_missed_by_baselines": 0,
+     "cost_per_hit_usd": null
+    },
+    "fold2_test": {
+     "hits": 0,
+     "false_alarms": 0,
+     "pending": 12,
+     "precision": null,
+     "median_lead_days": null,
+     "share_over_365": null,
+     "share_under_180": null,
+     "buyers": 0,
+     "countries": 0,
+     "hits_missed_by_baselines": 0,
+     "cost_per_hit_usd": null
+    },
+    "gate": [
+     {
+      "name": "min_hits",
+      "passed": false,
+      "value": 0,
+      "threshold": 5
+     },
+     {
+      "name": "min_buyers",
+      "passed": false,
+      "value": 0,
+      "threshold": 3
+     },
+     {
+      "name": "min_precision",
+      "passed": false,
+      "value": null,
+      "threshold": 0.1
+     },
+     {
+      "name": "min_median_lead_days",
+      "passed": false,
+      "value": null,
+      "threshold": 180
+     },
+     {
+      "name": "beats_baselines",
+      "passed": false,
+      "value": {
+       "hits_missed_by_baselines": 0,
+       "median_lead_advantage_days": null
+      },
+      "threshold": {
+       "min_beats_baseline_hits": 2,
+       "or_median_lead_advantage_days": 90,
+       "baseline_median_lead_days": 205.0
+      }
+     },
+     {
+      "name": "stable_two_folds",
+      "passed": false,
+      "value": {
+       "fold1": {
+        "hits": 0,
+        "precision": null
+       },
+       "fold2": {
+        "hits": 0,
+        "precision": null
+       }
+      },
+      "threshold": {
+       "min_hits_each_fold": 1,
+       "min_precision_each_fold": 0.1
+      }
+     },
+     {
+      "name": "max_cost_per_hit_usd",
+      "passed": false,
+      "value": null,
+      "threshold": 0.5
+     }
+    ],
+    "gate_passed": false,
+    "consecutive_fails": 1
+   },
+   "retired_reason": null
+  },
+  "note_md": "**Watches:** Research.fi infrastructure grants of 1 M EUR or more that name an instrument, at universities and research institutes.\n\n**Why it predicts a tender:** A big grant with a named instrument has a budget and a purpose. The buyer must run a public tender for the item, usually within 6 to 24 months.\n\n**Fix over the broad grant playbook:** pb-k7-grant-names-instrument had precision 0.06 on train. This one drops EU projects and small grants. It keeps only large grants with a named instrument.\n\n**Example chains:** no example chain yet.\n\n**Failure modes:** The grant pays staff, not equipment. The instrument is bought through a partner. The named item is too generic to match the tender title.\n\n**Does not work:** Buyers that are not universities or research institutes. Grants under 1 M EUR.\n",
+  "yaml_text": "id: pb-infra-grant-large-named-instrument\nversion: 1\nstatus: candidate\norigin: proposed\nname: Large infrastructure grant names an instrument\nfields:\n  cpv_prefixes:\n  - '38'\n  buyer_types:\n  - university\n  - research_institute\ncountries: all\ntrigger:\n  family: papers_grants\n  kinds:\n  - infrastructure_grant\n  sources:\n  - research_fi\n  rules:\n    all:\n    - field: details.instruments_named\n      op: exists\n      value: null\n    - field: details.amount_eur\n      op: gte\n      value: 1000000\n    any: null\nlink:\n  buyer_from: signal.buyer_id\n  unit_from: null\n  expected_purchase_from: details.instruments_named or signal.title\nllm_steps: []\nwindow:\n  min_days: 180\n  max_days: 730\n  typical_days: 400\nscore:\n  base: 0.3\n  add:\n  - when: details.amount_eur >= 3000000\n    value: 0.15\n  - when: buyer.buyer_type == 'university'\n    value: 0.05\nexpected_cpv_prefixes:\n- '38'\nsuppliers_served: []\nbacktest:\n  run_id: fac-20261129-015822\n  train:\n    hits: 1\n    false_alarms: 7\n    pending: 8\n    precision: 0.125\n    median_lead_days: 180.0\n    share_over_365: 0.0\n    share_under_180: 0.0\n    buyers: 1\n    countries: 1\n    hits_missed_by_baselines: 0\n    cost_per_hit_usd: 0.227559\n  test:\n    hits: 0\n    false_alarms: 0\n    pending: 12\n    precision: null\n    median_lead_days: null\n    share_over_365: null\n    share_under_180: null\n    buyers: 0\n    countries: 0\n    hits_missed_by_baselines: 0\n    cost_per_hit_usd: null\n  fold2_test:\n    hits: 0\n    false_alarms: 0\n    pending: 12\n    precision: null\n    median_lead_days: null\n    share_over_365: null\n    share_under_180: null\n    buyers: 0\n    countries: 0\n    hits_missed_by_baselines: 0\n    cost_per_hit_usd: null\n  gate:\n  - name: min_hits\n    passed: false\n    value: 0\n    threshold: 5\n  - name: min_buyers\n    passed: false\n    value: 0\n    threshold: 3\n  - name: min_precision\n    passed: false\n    value: null\n    threshold: 0.1\n  - name: min_median_lead_days\n    passed: false\n    value: null\n    threshold: 180\n  - name: beats_baselines\n    passed: false\n    value:\n      hits_missed_by_baselines: 0\n      median_lead_advantage_days: null\n    threshold:\n      min_beats_baseline_hits: 2\n      or_median_lead_advantage_days: 90\n      baseline_median_lead_days: 205.0\n  - name: stable_two_folds\n    passed: false\n    value:\n      fold1:\n        hits: 0\n        precision: null\n      fold2:\n        hits: 0\n        precision: null\n    threshold:\n      min_hits_each_fold: 1\n      min_precision_each_fold: 0.1\n  - name: max_cost_per_hit_usd\n    passed: false\n    value: null\n    threshold: 0.5\n  gate_passed: false\n  consecutive_fails: 1\nretired_reason: null\n",
+  "example_chain_ids": []
+ },
+ {
+  "playbook": {
+   "id": "pb-k11-contract-end",
+   "version": 1,
+   "status": "candidate",
+   "origin": "human",
+   "name": "An awarded contract ends, so the buyer tenders again 3 to 12 months before the end",
+   "fields": {
+    "cpv_prefixes": [],
+    "buyer_types": []
+   },
+   "countries": "all",
+   "trigger": {
+    "family": "contract_clock",
+    "kinds": [
+     "contract_end"
+    ],
+    "sources": [],
+    "rules": {
+     "all": [
+      {
+       "field": "details.contract_end",
+       "op": "exists",
+       "value": null
+      },
+      {
+       "field": "details.duration",
+       "op": "gte",
+       "value": 180
+      }
+     ],
+     "any": null
+    }
+   },
+   "link": {
+    "buyer_from": "signal.buyer_id",
+    "unit_from": null,
+    "expected_purchase_from": "signal.title"
+   },
+   "llm_steps": [],
+   "window": {
+    "min_days": -365,
+    "max_days": -91,
+    "typical_days": -180
+   },
+   "score": {
+    "base": 0.5,
+    "add": [
+     {
+      "when": "details.single_bid == True",
+      "value": 0.1
+     }
+    ]
+   },
+   "expected_cpv_prefixes": [],
+   "suppliers_served": [
+    "sup-medtech"
+   ],
+   "backtest": {
+    "run_id": "fac-20261129-015822",
+    "train": {
+     "hits": 7,
+     "false_alarms": 42,
+     "pending": 564,
+     "precision": 0.1429,
+     "median_lead_days": 43.0,
+     "share_over_365": 0.286,
+     "share_under_180": 0.714,
+     "buyers": 7,
+     "countries": 5,
+     "hits_missed_by_baselines": 5,
+     "cost_per_hit_usd": 0.0
+    },
+    "test": {
+     "hits": 38,
+     "false_alarms": 76,
+     "pending": 1187,
+     "precision": 0.3333,
+     "median_lead_days": 140.0,
+     "share_over_365": 0.105,
+     "share_under_180": 0.684,
+     "buyers": 28,
+     "countries": 14,
+     "hits_missed_by_baselines": 17,
+     "cost_per_hit_usd": 0.0
+    },
+    "fold2_test": {
+     "hits": 22,
+     "false_alarms": 64,
+     "pending": 1200,
+     "precision": 0.2558,
+     "median_lead_days": 169.5,
+     "share_over_365": 0.045,
+     "share_under_180": 0.591,
+     "buyers": 18,
+     "countries": 10,
+     "hits_missed_by_baselines": 9,
+     "cost_per_hit_usd": 0.0
+    },
+    "gate": [
+     {
+      "name": "min_hits",
+      "passed": true,
+      "value": 34,
+      "threshold": 5
+     },
+     {
+      "name": "min_buyers",
+      "passed": true,
+      "value": 28,
+      "threshold": 3
+     },
+     {
+      "name": "min_precision",
+      "passed": true,
+      "value": 0.3333,
+      "threshold": 0.1
+     },
+     {
+      "name": "min_median_lead_days",
+      "passed": false,
+      "value": 140.0,
+      "threshold": 180
+     },
+     {
+      "name": "beats_baselines",
+      "passed": true,
+      "value": {
+       "hits_missed_by_baselines": 17,
+       "median_lead_advantage_days": -65.0
+      },
+      "threshold": {
+       "min_beats_baseline_hits": 2,
+       "or_median_lead_advantage_days": 90,
+       "baseline_median_lead_days": 205.0
+      }
+     },
+     {
+      "name": "stable_two_folds",
+      "passed": true,
+      "value": {
+       "fold1": {
+        "hits": 19,
+        "precision": 0.5135
+       },
+       "fold2": {
+        "hits": 22,
+        "precision": 0.2558
+       }
+      },
+      "threshold": {
+       "min_hits_each_fold": 1,
+       "min_precision_each_fold": 0.1
+      }
+     },
+     {
+      "name": "max_cost_per_hit_usd",
+      "passed": true,
+      "value": 0.0,
+      "threshold": 0.5
+     }
+    ],
+    "gate_passed": false,
+    "consecutive_fails": 2
+   },
+   "retired_reason": null
+  },
+  "note_md": "# Contract end (K11)\n\n**Watches:** award notices with a contract end date.\n\n**Why it predicts a tender:** a recurring contract that ends must be tendered again. The tender usually comes 3 to 12 months before the end.\n\n**Example chains:**\n- [Ultrasound award, contract ends 2026-10-16](https://ted.europa.eu/en/notice/-/detail/210538-2025), 2025-04-02, then [ultrasound device](https://www.hankintailmoitukset.fi/fi/public/procedure/35269/enotice/53439/), 2026-07-10.\n- [Medical devices award, contract ends 2027-05-13](https://ted.europa.eu/en/notice/-/detail/356262-2025), 2025-06-03, then [rigid endoscopy](https://ted.europa.eu/en/notice/-/detail/443351-2026), 2026.\n\n**Failure modes:** options extend many contracts. The lead time is short, because the award notice comes late.\n\n**Does not work for:** one-off equipment buys. This playbook is the same idea as the B2 baseline, so it seldom beats it.\n",
+  "yaml_text": "id: pb-k11-contract-end\nversion: 1\nstatus: candidate\norigin: human\nname: An awarded contract ends, so the buyer tenders again 3 to 12 months before the end\nfields:\n  cpv_prefixes: []\n  buyer_types: []\ncountries: all\ntrigger:\n  family: contract_clock\n  kinds:\n  - contract_end\n  sources: []\n  rules:\n    all:\n    - field: details.contract_end\n      op: exists\n      value: null\n    - field: details.duration\n      op: gte\n      value: 180\n    any: null\nlink:\n  buyer_from: signal.buyer_id\n  unit_from: null\n  expected_purchase_from: signal.title\nllm_steps: []\nwindow:\n  min_days: -365\n  max_days: -91\n  typical_days: -180\n  anchor_from: details.contract_end\nscore:\n  base: 0.5\n  add:\n  - when: details.single_bid == True\n    value: 0.1\nexpected_cpv_prefixes: []\nsuppliers_served:\n- sup-medtech\nbacktest:\n  run_id: fac-20261129-015822\n  train:\n    hits: 7\n    false_alarms: 42\n    pending: 564\n    precision: 0.1429\n    median_lead_days: 43.0\n    share_over_365: 0.286\n    share_under_180: 0.714\n    buyers: 7\n    countries: 5\n    hits_missed_by_baselines: 5\n    cost_per_hit_usd: 0.0\n  test:\n    hits: 38\n    false_alarms: 76\n    pending: 1187\n    precision: 0.3333\n    median_lead_days: 140.0\n    share_over_365: 0.105\n    share_under_180: 0.684\n    buyers: 28\n    countries: 14\n    hits_missed_by_baselines: 17\n    cost_per_hit_usd: 0.0\n  fold2_test:\n    hits: 22\n    false_alarms: 64\n    pending: 1200\n    precision: 0.2558\n    median_lead_days: 169.5\n    share_over_365: 0.045\n    share_under_180: 0.591\n    buyers: 18\n    countries: 10\n    hits_missed_by_baselines: 9\n    cost_per_hit_usd: 0.0\n  gate:\n  - name: min_hits\n    passed: true\n    value: 34\n    threshold: 5\n  - name: min_buyers\n    passed: true\n    value: 28\n    threshold: 3\n  - name: min_precision\n    passed: true\n    value: 0.3333\n    threshold: 0.1\n  - name: min_median_lead_days\n    passed: false\n    value: 140.0\n    threshold: 180\n  - name: beats_baselines\n    passed: true\n    value:\n      hits_missed_by_baselines: 17\n      median_lead_advantage_days: -65.0\n    threshold:\n      min_beats_baseline_hits: 2\n      or_median_lead_advantage_days: 90\n      baseline_median_lead_days: 205.0\n  - name: stable_two_folds\n    passed: true\n    value:\n      fold1:\n        hits: 19\n        precision: 0.5135\n      fold2:\n        hits: 22\n        precision: 0.2558\n    threshold:\n      min_hits_each_fold: 1\n      min_precision_each_fold: 0.1\n  - name: max_cost_per_hit_usd\n    passed: true\n    value: 0.0\n    threshold: 0.5\n  gate_passed: false\n  consecutive_fails: 2\nretired_reason: null\n",
+  "example_chain_ids": []
+ },
+ {
+  "playbook": {
+   "id": "pb-k16-instrument-aging",
+   "version": 1,
+   "status": "candidate",
+   "origin": "human",
+   "name": "An instrument seen in papers reaches its replacement age",
+   "fields": {
+    "cpv_prefixes": [],
+    "buyer_types": [
+     "university",
+     "research_institute",
+     "hospital"
+    ]
+   },
+   "countries": "all",
+   "trigger": {
+    "family": "papers_grants",
+    "kinds": [
+     "instrument_aging"
+    ],
+    "sources": [
+     "openalex"
+    ],
+    "rules": {
+     "all": [
+      {
+       "field": "details.replacement_due_year",
+       "op": "exists",
+       "value": null
+      },
+      {
+       "field": "signal.buyer_id",
+       "op": "exists",
+       "value": null
+      }
+     ],
+     "any": null
+    }
+   },
+   "link": {
+    "buyer_from": "signal.buyer_id",
+    "unit_from": "details.last_author",
+    "expected_purchase_from": "details.instrument_class or signal.expected_purchase"
+   },
+   "llm_steps": [],
+   "window": {
+    "min_days": 30,
+    "max_days": 730,
+    "typical_days": 365
+   },
+   "score": {
+    "base": 0.5,
+    "add": [
+     {
+      "when": "details.fleet_advantage == True",
+      "value": 0.15
+     },
+     {
+      "when": "details.likely_age_years >= 8",
+      "value": 0.1
+     }
+    ]
+   },
+   "expected_cpv_prefixes": [],
+   "suppliers_served": [
+    "sup-instruments"
+   ],
+   "backtest": {
+    "run_id": "fac-20261129-015822",
+    "train": {
+     "hits": 2,
+     "false_alarms": 18,
+     "pending": 28,
+     "precision": 0.1,
+     "median_lead_days": 55.5,
+     "share_over_365": 0.0,
+     "share_under_180": 1.0,
+     "buyers": 2,
+     "countries": 1,
+     "hits_missed_by_baselines": 1,
+     "cost_per_hit_usd": 0.02206
+    },
+    "test": {
+     "hits": 4,
+     "false_alarms": 10,
+     "pending": 41,
+     "precision": 0.2857,
+     "median_lead_days": 386.0,
+     "share_over_365": 0.5,
+     "share_under_180": 0.0,
+     "buyers": 2,
+     "countries": 1,
+     "hits_missed_by_baselines": 0,
+     "cost_per_hit_usd": 0.013317
+    },
+    "fold2_test": {
+     "hits": 0,
+     "false_alarms": 2,
+     "pending": 45,
+     "precision": 0.0,
+     "median_lead_days": null,
+     "share_over_365": null,
+     "share_under_180": null,
+     "buyers": 0,
+     "countries": 0,
+     "hits_missed_by_baselines": 0,
+     "cost_per_hit_usd": null
+    },
+    "gate": [
+     {
+      "name": "min_hits",
+      "passed": false,
+      "value": 2,
+      "threshold": 5
+     },
+     {
+      "name": "min_buyers",
+      "passed": false,
+      "value": 2,
+      "threshold": 3
+     },
+     {
+      "name": "min_precision",
+      "passed": true,
+      "value": 0.2857,
+      "threshold": 0.1
+     },
+     {
+      "name": "min_median_lead_days",
+      "passed": true,
+      "value": 386.0,
+      "threshold": 180
+     },
+     {
+      "name": "beats_baselines",
+      "passed": true,
+      "value": {
+       "hits_missed_by_baselines": 0,
+       "median_lead_advantage_days": 181.0
+      },
+      "threshold": {
+       "min_beats_baseline_hits": 2,
+       "or_median_lead_advantage_days": 90,
+       "baseline_median_lead_days": 205.0
+      }
+     },
+     {
+      "name": "stable_two_folds",
+      "passed": false,
+      "value": {
+       "fold1": {
+        "hits": 4,
+        "precision": 0.3077
+       },
+       "fold2": {
+        "hits": 0,
+        "precision": 0.0
+       }
+      },
+      "threshold": {
+       "min_hits_each_fold": 1,
+       "min_precision_each_fold": 0.1
+      }
+     },
+     {
+      "name": "max_cost_per_hit_usd",
+      "passed": true,
+      "value": 0.013317,
+      "threshold": 0.5
+     }
+    ],
+    "gate_passed": false,
+    "consecutive_fails": 2
+   },
+   "retired_reason": null
+  },
+  "note_md": "# Instrument aging and fleet (K16)\n\n**Watches:** instruments that papers name at an organisation (OpenAlex methods sections), with a first year and an assumed lifetime.\n\n**Why it predicts a tender:** an old instrument gets a replacement. A lab with several units of one brand often buys the same brand again.\n\n**Example chains:**\n- [Zeiss LSM 780 at the University of Helsinki](https://pmc.ncbi.nlm.nih.gov/articles/PMC11615401/), 2024-12-03, then [spinning-disk confocal microscope](https://www.hankintailmoitukset.fi/fi/public/procedure/35257/enotice/53426/), 2026-07-12.\n- [Olympus IX51 at the University of Tampere](https://pmc.ncbi.nlm.nih.gov/articles/PMC12181861/), 2025-06-20, then [inverted fluorescence microscope](https://www.hankintailmoitukset.fi/fi/public/procedure/34271/enotice/51688/), 2026-06-16.\n\n**Failure modes:** the lifetime is an assumption. A paper can name an instrument of a partner lab.\n\n**Does not work for:** services, construction and furniture.\n",
+  "yaml_text": "id: pb-k16-instrument-aging\nversion: 1\nstatus: candidate\norigin: human\nname: An instrument seen in papers reaches its replacement age\nfields:\n  cpv_prefixes: []\n  buyer_types:\n  - university\n  - research_institute\n  - hospital\ncountries: all\ntrigger:\n  family: papers_grants\n  kinds:\n  - instrument_aging\n  sources:\n  - openalex\n  rules:\n    all:\n    - field: details.replacement_due_year\n      op: exists\n      value: null\n    - field: signal.buyer_id\n      op: exists\n      value: null\n    any: null\nlink:\n  buyer_from: signal.buyer_id\n  unit_from: details.last_author\n  expected_purchase_from: details.instrument_class or signal.expected_purchase\nllm_steps: []\nwindow:\n  min_days: 30\n  max_days: 730\n  typical_days: 365\nscore:\n  base: 0.5\n  add:\n  - when: details.fleet_advantage == True\n    value: 0.15\n  - when: details.likely_age_years >= 8\n    value: 0.1\nexpected_cpv_prefixes: []\nsuppliers_served:\n- sup-instruments\nbacktest:\n  run_id: fac-20261129-015822\n  train:\n    hits: 2\n    false_alarms: 18\n    pending: 28\n    precision: 0.1\n    median_lead_days: 55.5\n    share_over_365: 0.0\n    share_under_180: 1.0\n    buyers: 2\n    countries: 1\n    hits_missed_by_baselines: 1\n    cost_per_hit_usd: 0.02206\n  test:\n    hits: 4\n    false_alarms: 10\n    pending: 41\n    precision: 0.2857\n    median_lead_days: 386.0\n    share_over_365: 0.5\n    share_under_180: 0.0\n    buyers: 2\n    countries: 1\n    hits_missed_by_baselines: 0\n    cost_per_hit_usd: 0.013317\n  fold2_test:\n    hits: 0\n    false_alarms: 2\n    pending: 45\n    precision: 0.0\n    median_lead_days: null\n    share_over_365: null\n    share_under_180: null\n    buyers: 0\n    countries: 0\n    hits_missed_by_baselines: 0\n    cost_per_hit_usd: null\n  gate:\n  - name: min_hits\n    passed: false\n    value: 2\n    threshold: 5\n  - name: min_buyers\n    passed: false\n    value: 2\n    threshold: 3\n  - name: min_precision\n    passed: true\n    value: 0.2857\n    threshold: 0.1\n  - name: min_median_lead_days\n    passed: true\n    value: 386.0\n    threshold: 180\n  - name: beats_baselines\n    passed: true\n    value:\n      hits_missed_by_baselines: 0\n      median_lead_advantage_days: 181.0\n    threshold:\n      min_beats_baseline_hits: 2\n      or_median_lead_advantage_days: 90\n      baseline_median_lead_days: 205.0\n  - name: stable_two_folds\n    passed: false\n    value:\n      fold1:\n        hits: 4\n        precision: 0.3077\n      fold2:\n        hits: 0\n        precision: 0.0\n    threshold:\n      min_hits_each_fold: 1\n      min_precision_each_fold: 0.1\n  - name: max_cost_per_hit_usd\n    passed: true\n    value: 0.013317\n    threshold: 0.5\n  gate_passed: false\n  consecutive_fails: 2\nretired_reason: null\n",
+  "example_chain_ids": []
+ },
+ {
+  "playbook": {
+   "id": "pb-k2-contract-termination",
+   "version": 1,
+   "status": "candidate",
+   "origin": "human",
+   "name": "Minutes record a contract termination or a stopped procurement",
+   "fields": {
+    "cpv_prefixes": [],
+    "buyer_types": []
+   },
+   "countries": "all",
+   "trigger": {
+    "family": "minutes",
+    "kinds": [
+     "contract_termination"
+    ],
+    "sources": [
+     "minutes"
+    ],
+    "rules": {
+     "all": [
+      {
+       "field": "signal.buyer_id",
+       "op": "exists",
+       "value": null
+      }
+     ],
+     "any": null
+    }
+   },
+   "link": {
+    "buyer_from": "signal.buyer_id",
+    "unit_from": null,
+    "expected_purchase_from": "signal.expected_purchase"
+   },
+   "llm_steps": [],
+   "window": {
+    "min_days": 7,
+    "max_days": 540,
+    "typical_days": 180
+   },
+   "score": {
+    "base": 0.6,
+    "add": [
+     {
+      "when": "value_tier in ['1M-10M', '>10M']",
+      "value": 0.1
+     }
+    ]
+   },
+   "expected_cpv_prefixes": [],
+   "suppliers_served": [],
+   "backtest": {
+    "run_id": "fac-20261129-015822",
+    "train": {
+     "hits": 0,
+     "false_alarms": 2,
+     "pending": 0,
+     "precision": 0.0,
+     "median_lead_days": null,
+     "share_over_365": null,
+     "share_under_180": null,
+     "buyers": 0,
+     "countries": 0,
+     "hits_missed_by_baselines": 0,
+     "cost_per_hit_usd": null
+    },
+    "test": {
+     "hits": 0,
+     "false_alarms": 0,
+     "pending": 0,
+     "precision": null,
+     "median_lead_days": null,
+     "share_over_365": null,
+     "share_under_180": null,
+     "buyers": 0,
+     "countries": 0,
+     "hits_missed_by_baselines": 0,
+     "cost_per_hit_usd": null
+    },
+    "fold2_test": {
+     "hits": 0,
+     "false_alarms": 0,
+     "pending": 0,
+     "precision": null,
+     "median_lead_days": null,
+     "share_over_365": null,
+     "share_under_180": null,
+     "buyers": 0,
+     "countries": 0,
+     "hits_missed_by_baselines": 0,
+     "cost_per_hit_usd": null
+    },
+    "gate": [
+     {
+      "name": "min_hits",
+      "passed": false,
+      "value": 0,
+      "threshold": 5
+     },
+     {
+      "name": "min_buyers",
+      "passed": false,
+      "value": 0,
+      "threshold": 3
+     },
+     {
+      "name": "min_precision",
+      "passed": false,
+      "value": null,
+      "threshold": 0.1
+     },
+     {
+      "name": "min_median_lead_days",
+      "passed": false,
+      "value": null,
+      "threshold": 180
+     },
+     {
+      "name": "beats_baselines",
+      "passed": false,
+      "value": {
+       "hits_missed_by_baselines": 0,
+       "median_lead_advantage_days": null
+      },
+      "threshold": {
+       "min_beats_baseline_hits": 2,
+       "or_median_lead_advantage_days": 90,
+       "baseline_median_lead_days": 205.0
+      }
+     },
+     {
+      "name": "stable_two_folds",
+      "passed": false,
+      "value": {
+       "fold1": {
+        "hits": 0,
+        "precision": null
+       },
+       "fold2": {
+        "hits": 0,
+        "precision": null
+       }
+      },
+      "threshold": {
+       "min_hits_each_fold": 1,
+       "min_precision_each_fold": 0.1
+      }
+     },
+     {
+      "name": "max_cost_per_hit_usd",
+      "passed": false,
+      "value": null,
+      "threshold": 0.5
+     }
+    ],
+    "gate_passed": false,
+    "consecutive_fails": 2
+   },
+   "retired_reason": null
+  },
+  "note_md": "# Contract termination in minutes (K2)\n\n**Watches:** board minutes that stop a procurement or end a contract early.\n\n**Why it predicts a tender:** the buyer must tender the same need again.\n\n**Example chains:** no example chain yet. The minutes source covers one Finnish wellbeing services county, with 3 such decisions.\n\n**Failure modes:** a stopped procurement can be cancelled for good. The new tender can come under a different title.\n\n**Does not work for:** buyers whose minutes are not public as text.\n",
+  "yaml_text": "id: pb-k2-contract-termination\nversion: 1\nstatus: candidate\norigin: human\nname: Minutes record a contract termination or a stopped procurement\nfields:\n  cpv_prefixes: []\n  buyer_types: []\ncountries: all\ntrigger:\n  family: minutes\n  kinds:\n  - contract_termination\n  sources:\n  - minutes\n  rules:\n    all:\n    - field: signal.buyer_id\n      op: exists\n      value: null\n    any: null\nlink:\n  buyer_from: signal.buyer_id\n  unit_from: null\n  expected_purchase_from: signal.expected_purchase\nllm_steps: []\nwindow:\n  min_days: 7\n  max_days: 540\n  typical_days: 180\nscore:\n  base: 0.6\n  add:\n  - when: value_tier in ['1M-10M', '>10M']\n    value: 0.1\nexpected_cpv_prefixes: []\nsuppliers_served: []\nbacktest:\n  run_id: fac-20261129-015822\n  train:\n    hits: 0\n    false_alarms: 2\n    pending: 0\n    precision: 0.0\n    median_lead_days: null\n    share_over_365: null\n    share_under_180: null\n    buyers: 0\n    countries: 0\n    hits_missed_by_baselines: 0\n    cost_per_hit_usd: null\n  test:\n    hits: 0\n    false_alarms: 0\n    pending: 0\n    precision: null\n    median_lead_days: null\n    share_over_365: null\n    share_under_180: null\n    buyers: 0\n    countries: 0\n    hits_missed_by_baselines: 0\n    cost_per_hit_usd: null\n  fold2_test:\n    hits: 0\n    false_alarms: 0\n    pending: 0\n    precision: null\n    median_lead_days: null\n    share_over_365: null\n    share_under_180: null\n    buyers: 0\n    countries: 0\n    hits_missed_by_baselines: 0\n    cost_per_hit_usd: null\n  gate:\n  - name: min_hits\n    passed: false\n    value: 0\n    threshold: 5\n  - name: min_buyers\n    passed: false\n    value: 0\n    threshold: 3\n  - name: min_precision\n    passed: false\n    value: null\n    threshold: 0.1\n  - name: min_median_lead_days\n    passed: false\n    value: null\n    threshold: 180\n  - name: beats_baselines\n    passed: false\n    value:\n      hits_missed_by_baselines: 0\n      median_lead_advantage_days: null\n    threshold:\n      min_beats_baseline_hits: 2\n      or_median_lead_advantage_days: 90\n      baseline_median_lead_days: 205.0\n  - name: stable_two_folds\n    passed: false\n    value:\n      fold1:\n        hits: 0\n        precision: null\n      fold2:\n        hits: 0\n        precision: null\n    threshold:\n      min_hits_each_fold: 1\n      min_precision_each_fold: 0.1\n  - name: max_cost_per_hit_usd\n    passed: false\n    value: null\n    threshold: 0.5\n  gate_passed: false\n  consecutive_fails: 2\nretired_reason: null\n",
+  "example_chain_ids": []
+ },
+ {
+  "playbook": {
+   "id": "pb-k3-construction-fitout",
+   "version": 1,
+   "status": "candidate",
+   "origin": "human",
+   "name": "A lab or hospital building project is followed by fit-out tenders",
+   "fields": {
+    "cpv_prefixes": [
+     "391",
+     "384",
+     "385",
+     "389",
+     "331",
+     "323"
+    ],
+    "buyer_types": [
+     "university",
+     "research_institute",
+     "hospital"
+    ]
+   },
+   "countries": "all",
+   "trigger": {
+    "family": "permits_construction",
+    "kinds": [
+     "construction_project",
+     "zoning_plan",
+     "building_announcement"
+    ],
+    "sources": [],
+    "rules": {
+     "all": [
+      {
+       "field": "signal.buyer_id",
+       "op": "exists",
+       "value": null
+      }
+     ],
+     "any": [
+      {
+       "field": "details.is_lab",
+       "op": "eq",
+       "value": true
+      },
+      {
+       "field": "details.is_new_build",
+       "op": "eq",
+       "value": true
+      }
+     ]
+    }
+   },
+   "link": {
+    "buyer_from": "signal.buyer_id",
+    "unit_from": null,
+    "expected_purchase_from": "'fit-out of the new premises: laboratory furniture, fume hood, biosafety cabinet, incubator, centrifuge, office furniture, audiovisual system'"
+   },
+   "llm_steps": [],
+   "window": {
+    "min_days": 120,
+    "max_days": 1100,
+    "typical_days": 540
+   },
+   "score": {
+    "base": 0.5,
+    "add": [
+     {
+      "when": "details.is_lab == True",
+      "value": 0.15
+     },
+     {
+      "when": "details.is_new_build == True",
+      "value": 0.1
+     },
+     {
+      "when": "value_tier in ['1M-10M', '>10M']",
+      "value": 0.1
+     }
+    ]
+   },
+   "expected_cpv_prefixes": [
+    "391",
+    "384",
+    "385",
+    "389",
+    "331",
+    "323"
+   ],
+   "suppliers_served": [],
+   "backtest": {
+    "run_id": "fac-20261129-015822",
+    "train": {
+     "hits": 1,
+     "false_alarms": 8,
+     "pending": 51,
+     "precision": 0.1111,
+     "median_lead_days": 201.0,
+     "share_over_365": 0.0,
+     "share_under_180": 0.0,
+     "buyers": 1,
+     "countries": 1,
+     "hits_missed_by_baselines": 0,
+     "cost_per_hit_usd": 0.0
+    },
+    "test": {
+     "hits": 0,
+     "false_alarms": 11,
+     "pending": 80,
+     "precision": 0.0,
+     "median_lead_days": null,
+     "share_over_365": null,
+     "share_under_180": null,
+     "buyers": 0,
+     "countries": 0,
+     "hits_missed_by_baselines": 0,
+     "cost_per_hit_usd": null
+    },
+    "fold2_test": {
+     "hits": 0,
+     "false_alarms": 8,
+     "pending": 80,
+     "precision": 0.0,
+     "median_lead_days": null,
+     "share_over_365": null,
+     "share_under_180": null,
+     "buyers": 0,
+     "countries": 0,
+     "hits_missed_by_baselines": 0,
+     "cost_per_hit_usd": null
+    },
+    "gate": [
+     {
+      "name": "min_hits",
+      "passed": false,
+      "value": 0,
+      "threshold": 5
+     },
+     {
+      "name": "min_buyers",
+      "passed": false,
+      "value": 0,
+      "threshold": 3
+     },
+     {
+      "name": "min_precision",
+      "passed": false,
+      "value": 0.0,
+      "threshold": 0.1
+     },
+     {
+      "name": "min_median_lead_days",
+      "passed": false,
+      "value": null,
+      "threshold": 180
+     },
+     {
+      "name": "beats_baselines",
+      "passed": false,
+      "value": {
+       "hits_missed_by_baselines": 0,
+       "median_lead_advantage_days": null
+      },
+      "threshold": {
+       "min_beats_baseline_hits": 2,
+       "or_median_lead_advantage_days": 90,
+       "baseline_median_lead_days": 205.0
+      }
+     },
+     {
+      "name": "stable_two_folds",
+      "passed": false,
+      "value": {
+       "fold1": {
+        "hits": 0,
+        "precision": 0.0
+       },
+       "fold2": {
+        "hits": 0,
+        "precision": 0.0
+       }
+      },
+      "threshold": {
+       "min_hits_each_fold": 1,
+       "min_precision_each_fold": 0.1
+      }
+     },
+     {
+      "name": "max_cost_per_hit_usd",
+      "passed": false,
+      "value": null,
+      "threshold": 0.5
+     }
+    ],
+    "gate_passed": false,
+    "consecutive_fails": 2
+   },
+   "retired_reason": null
+  },
+  "note_md": "# Construction project, then fit-out (K3)\n\n**Watches:** construction notices, zoning plans and building news for laboratories and new buildings of universities, research institutes and hospitals.\n\n**Why it predicts a tender:** a new lab or a new wing must be furnished and equipped. The user tenders furniture, fume hoods, cabinets and devices later.\n\n**Example chains:** the Noodi case (Tampere University). See `cases/noodi.yaml`.\n\n**Failure modes:** the main contractor often buys the fixed furniture. Fit-out tenders can come years later, after the data ends.\n\n**Does not work for:** offices without labs, roads and other civil works.\n",
+  "yaml_text": "id: pb-k3-construction-fitout\nversion: 1\nstatus: candidate\norigin: human\nname: A lab or hospital building project is followed by fit-out tenders\nfields:\n  cpv_prefixes:\n  - '391'\n  - '384'\n  - '385'\n  - '389'\n  - '331'\n  - '323'\n  buyer_types:\n  - university\n  - research_institute\n  - hospital\ncountries: all\ntrigger:\n  family: permits_construction\n  kinds:\n  - construction_project\n  - zoning_plan\n  - building_announcement\n  sources: []\n  rules:\n    all:\n    - field: signal.buyer_id\n      op: exists\n      value: null\n    any:\n    - field: details.is_lab\n      op: eq\n      value: true\n    - field: details.is_new_build\n      op: eq\n      value: true\nlink:\n  buyer_from: signal.buyer_id\n  unit_from: null\n  expected_purchase_from: '''fit-out of the new premises: laboratory furniture, fume hood, biosafety cabinet, incubator,\n    centrifuge, office furniture, audiovisual system'''\nllm_steps: []\nwindow:\n  min_days: 120\n  max_days: 1100\n  typical_days: 540\nscore:\n  base: 0.5\n  add:\n  - when: details.is_lab == True\n    value: 0.15\n  - when: details.is_new_build == True\n    value: 0.1\n  - when: value_tier in ['1M-10M', '>10M']\n    value: 0.1\nexpected_cpv_prefixes:\n- '391'\n- '384'\n- '385'\n- '389'\n- '331'\n- '323'\nsuppliers_served: []\nbacktest:\n  run_id: fac-20261129-015822\n  train:\n    hits: 1\n    false_alarms: 8\n    pending: 51\n    precision: 0.1111\n    median_lead_days: 201.0\n    share_over_365: 0.0\n    share_under_180: 0.0\n    buyers: 1\n    countries: 1\n    hits_missed_by_baselines: 0\n    cost_per_hit_usd: 0.0\n  test:\n    hits: 0\n    false_alarms: 11\n    pending: 80\n    precision: 0.0\n    median_lead_days: null\n    share_over_365: null\n    share_under_180: null\n    buyers: 0\n    countries: 0\n    hits_missed_by_baselines: 0\n    cost_per_hit_usd: null\n  fold2_test:\n    hits: 0\n    false_alarms: 8\n    pending: 80\n    precision: 0.0\n    median_lead_days: null\n    share_over_365: null\n    share_under_180: null\n    buyers: 0\n    countries: 0\n    hits_missed_by_baselines: 0\n    cost_per_hit_usd: null\n  gate:\n  - name: min_hits\n    passed: false\n    value: 0\n    threshold: 5\n  - name: min_buyers\n    passed: false\n    value: 0\n    threshold: 3\n  - name: min_precision\n    passed: false\n    value: 0.0\n    threshold: 0.1\n  - name: min_median_lead_days\n    passed: false\n    value: null\n    threshold: 180\n  - name: beats_baselines\n    passed: false\n    value:\n      hits_missed_by_baselines: 0\n      median_lead_advantage_days: null\n    threshold:\n      min_beats_baseline_hits: 2\n      or_median_lead_advantage_days: 90\n      baseline_median_lead_days: 205.0\n  - name: stable_two_folds\n    passed: false\n    value:\n      fold1:\n        hits: 0\n        precision: 0.0\n      fold2:\n        hits: 0\n        precision: 0.0\n    threshold:\n      min_hits_each_fold: 1\n      min_precision_each_fold: 0.1\n  - name: max_cost_per_hit_usd\n    passed: false\n    value: null\n    threshold: 0.5\n  gate_passed: false\n  consecutive_fails: 2\nretired_reason: null\n",
+  "example_chain_ids": []
+ },
+ {
+  "playbook": {
+   "id": "pb-k3-fitout-left-to-user",
+   "version": 1,
+   "status": "candidate",
+   "origin": "human",
+   "name": "Construction documents leave equipment to the user, so the user tenders it later",
+   "fields": {
+    "cpv_prefixes": [],
+    "buyer_types": []
+   },
+   "countries": "all",
+   "trigger": {
+    "family": "permits_construction",
+    "kinds": [
+     "fitout_left_to_user"
+    ],
+    "sources": [
+     "hf_documents"
+    ],
+    "rules": {
+     "all": [
+      {
+       "field": "details.items",
+       "op": "exists",
+       "value": null
+      }
+     ],
+     "any": null
+    }
+   },
+   "link": {
+    "buyer_from": "signal.buyer_id",
+    "unit_from": null,
+    "expected_purchase_from": "signal.expected_purchase or details.items"
+   },
+   "llm_steps": [],
+   "window": {
+    "min_days": 60,
+    "max_days": 900,
+    "typical_days": 365
+   },
+   "score": {
+    "base": 0.6,
+    "add": []
+   },
+   "expected_cpv_prefixes": [],
+   "suppliers_served": [],
+   "backtest": {
+    "run_id": "fac-20261129-015822",
+    "train": {
+     "hits": 0,
+     "false_alarms": 0,
+     "pending": 6,
+     "precision": null,
+     "median_lead_days": null,
+     "share_over_365": null,
+     "share_under_180": null,
+     "buyers": 0,
+     "countries": 0,
+     "hits_missed_by_baselines": 0,
+     "cost_per_hit_usd": null
+    },
+    "test": {
+     "hits": 0,
+     "false_alarms": 0,
+     "pending": 14,
+     "precision": null,
+     "median_lead_days": null,
+     "share_over_365": null,
+     "share_under_180": null,
+     "buyers": 0,
+     "countries": 0,
+     "hits_missed_by_baselines": 0,
+     "cost_per_hit_usd": null
+    },
+    "fold2_test": {
+     "hits": 0,
+     "false_alarms": 0,
+     "pending": 14,
+     "precision": null,
+     "median_lead_days": null,
+     "share_over_365": null,
+     "share_under_180": null,
+     "buyers": 0,
+     "countries": 0,
+     "hits_missed_by_baselines": 0,
+     "cost_per_hit_usd": null
+    },
+    "gate": [
+     {
+      "name": "min_hits",
+      "passed": false,
+      "value": 0,
+      "threshold": 5
+     },
+     {
+      "name": "min_buyers",
+      "passed": false,
+      "value": 0,
+      "threshold": 3
+     },
+     {
+      "name": "min_precision",
+      "passed": false,
+      "value": null,
+      "threshold": 0.1
+     },
+     {
+      "name": "min_median_lead_days",
+      "passed": false,
+      "value": null,
+      "threshold": 180
+     },
+     {
+      "name": "beats_baselines",
+      "passed": false,
+      "value": {
+       "hits_missed_by_baselines": 0,
+       "median_lead_advantage_days": null
+      },
+      "threshold": {
+       "min_beats_baseline_hits": 2,
+       "or_median_lead_advantage_days": 90,
+       "baseline_median_lead_days": 205.0
+      }
+     },
+     {
+      "name": "stable_two_folds",
+      "passed": false,
+      "value": {
+       "fold1": {
+        "hits": 0,
+        "precision": null
+       },
+       "fold2": {
+        "hits": 0,
+        "precision": null
+       }
+      },
+      "threshold": {
+       "min_hits_each_fold": 1,
+       "min_precision_each_fold": 0.1
+      }
+     },
+     {
+      "name": "max_cost_per_hit_usd",
+      "passed": false,
+      "value": null,
+      "threshold": 0.5
+     }
+    ],
+    "gate_passed": false,
+    "consecutive_fails": 2
+   },
+   "retired_reason": null
+  },
+  "note_md": "# Equipment left to the user (K3)\n\n**Watches:** construction documents that list items that the user buys (for example \"k\u00e4ytt\u00e4j\u00e4n hankinta\").\n\n**Why it predicts a tender:** these items are not in the construction contract, so the user must tender them.\n\n**Example chains:** no example chain yet.\n\n**Failure modes:** small items go to framework agreements and never get their own tender.\n\n**Does not work for:** projects whose documents are not public.\n",
+  "yaml_text": "id: pb-k3-fitout-left-to-user\nversion: 1\nstatus: candidate\norigin: human\nname: Construction documents leave equipment to the user, so the user tenders it later\nfields:\n  cpv_prefixes: []\n  buyer_types: []\ncountries: all\ntrigger:\n  family: permits_construction\n  kinds:\n  - fitout_left_to_user\n  sources:\n  - hf_documents\n  rules:\n    all:\n    - field: details.items\n      op: exists\n      value: null\n    any: null\nlink:\n  buyer_from: signal.buyer_id\n  unit_from: null\n  expected_purchase_from: signal.expected_purchase or details.items\nllm_steps: []\nwindow:\n  min_days: 60\n  max_days: 900\n  typical_days: 365\nscore:\n  base: 0.6\n  add: []\nexpected_cpv_prefixes: []\nsuppliers_served: []\nbacktest:\n  run_id: fac-20261129-015822\n  train:\n    hits: 0\n    false_alarms: 0\n    pending: 6\n    precision: null\n    median_lead_days: null\n    share_over_365: null\n    share_under_180: null\n    buyers: 0\n    countries: 0\n    hits_missed_by_baselines: 0\n    cost_per_hit_usd: null\n  test:\n    hits: 0\n    false_alarms: 0\n    pending: 14\n    precision: null\n    median_lead_days: null\n    share_over_365: null\n    share_under_180: null\n    buyers: 0\n    countries: 0\n    hits_missed_by_baselines: 0\n    cost_per_hit_usd: null\n  fold2_test:\n    hits: 0\n    false_alarms: 0\n    pending: 14\n    precision: null\n    median_lead_days: null\n    share_over_365: null\n    share_under_180: null\n    buyers: 0\n    countries: 0\n    hits_missed_by_baselines: 0\n    cost_per_hit_usd: null\n  gate:\n  - name: min_hits\n    passed: false\n    value: 0\n    threshold: 5\n  - name: min_buyers\n    passed: false\n    value: 0\n    threshold: 3\n  - name: min_precision\n    passed: false\n    value: null\n    threshold: 0.1\n  - name: min_median_lead_days\n    passed: false\n    value: null\n    threshold: 180\n  - name: beats_baselines\n    passed: false\n    value:\n      hits_missed_by_baselines: 0\n      median_lead_advantage_days: null\n    threshold:\n      min_beats_baseline_hits: 2\n      or_median_lead_advantage_days: 90\n      baseline_median_lead_days: 205.0\n  - name: stable_two_folds\n    passed: false\n    value:\n      fold1:\n        hits: 0\n        precision: null\n      fold2:\n        hits: 0\n        precision: null\n    threshold:\n      min_hits_each_fold: 1\n      min_precision_each_fold: 0.1\n  - name: max_cost_per_hit_usd\n    passed: false\n    value: null\n    threshold: 0.5\n  gate_passed: false\n  consecutive_fails: 2\nretired_reason: null\n",
+  "example_chain_ids": []
+ },
+ {
+  "playbook": {
+   "id": "pb-k7-grant-names-instrument",
+   "version": 1,
+   "status": "candidate",
+   "origin": "human",
+   "name": "An infrastructure grant or EU project names an instrument",
+   "fields": {
+    "cpv_prefixes": [
+     "384",
+     "385",
+     "331"
+    ],
+    "buyer_types": [
+     "university",
+     "research_institute",
+     "hospital"
+    ]
+   },
+   "countries": "all",
+   "trigger": {
+    "family": "papers_grants",
+    "kinds": [
+     "infrastructure_grant",
+     "eu_project"
+    ],
+    "sources": [
+     "research_fi",
+     "cordis"
+    ],
+    "rules": {
+     "all": [
+      {
+       "field": "details.instruments_named",
+       "op": "exists",
+       "value": null
+      }
+     ],
+     "any": [
+      {
+       "field": "details.funding_type",
+       "op": "in",
+       "value": [
+        "research_infrastructure",
+        "equipment"
+       ]
+      },
+      {
+       "field": "details.keyword_hits.instruments",
+       "op": "exists",
+       "value": null
+      },
+      {
+       "field": "details.keyword_hits.research_infrastructure",
+       "op": "exists",
+       "value": null
+      }
+     ]
+    }
+   },
+   "link": {
+    "buyer_from": "signal.buyer_id",
+    "unit_from": null,
+    "expected_purchase_from": "details.instruments_named or signal.expected_purchase"
+   },
+   "llm_steps": [],
+   "window": {
+    "min_days": 60,
+    "max_days": 900,
+    "typical_days": 400
+   },
+   "score": {
+    "base": 0.5,
+    "add": [
+     {
+      "when": "details.funding_type in ['research_infrastructure', 'equipment']",
+      "value": 0.15
+     },
+     {
+      "when": "value_tier in ['1M-10M', '>10M']",
+      "value": 0.1
+     },
+     {
+      "when": "buyer.has_prior_tender_same_cpv",
+      "value": 0.1
+     }
+    ]
+   },
+   "expected_cpv_prefixes": [],
+   "suppliers_served": [
+    "sup-instruments"
+   ],
+   "backtest": {
+    "run_id": "fac-20261129-015822",
+    "train": {
+     "hits": 3,
+     "false_alarms": 46,
+     "pending": 94,
+     "precision": 0.0612,
+     "median_lead_days": 844.0,
+     "share_over_365": 1.0,
+     "share_under_180": 0.0,
+     "buyers": 3,
+     "countries": 1,
+     "hits_missed_by_baselines": 1,
+     "cost_per_hit_usd": 0.135758
+    },
+    "test": {
+     "hits": 4,
+     "false_alarms": 13,
+     "pending": 91,
+     "precision": 0.2353,
+     "median_lead_days": 569.5,
+     "share_over_365": 1.0,
+     "share_under_180": 0.0,
+     "buyers": 3,
+     "countries": 2,
+     "hits_missed_by_baselines": 3,
+     "cost_per_hit_usd": 0.107763
+    },
+    "fold2_test": {
+     "hits": 1,
+     "false_alarms": 4,
+     "pending": 92,
+     "precision": 0.2,
+     "median_lead_days": 438.0,
+     "share_over_365": 1.0,
+     "share_under_180": 0.0,
+     "buyers": 1,
+     "countries": 1,
+     "hits_missed_by_baselines": 1,
+     "cost_per_hit_usd": 0.431053
+    },
+    "gate": [
+     {
+      "name": "min_hits",
+      "passed": false,
+      "value": 4,
+      "threshold": 5
+     },
+     {
+      "name": "min_buyers",
+      "passed": true,
+      "value": 3,
+      "threshold": 3
+     },
+     {
+      "name": "min_precision",
+      "passed": true,
+      "value": 0.2353,
+      "threshold": 0.1
+     },
+     {
+      "name": "min_median_lead_days",
+      "passed": true,
+      "value": 569.5,
+      "threshold": 180
+     },
+     {
+      "name": "beats_baselines",
+      "passed": true,
+      "value": {
+       "hits_missed_by_baselines": 3,
+       "median_lead_advantage_days": 364.5
+      },
+      "threshold": {
+       "min_beats_baseline_hits": 2,
+       "or_median_lead_advantage_days": 90,
+       "baseline_median_lead_days": 205.0
+      }
+     },
+     {
+      "name": "stable_two_folds",
+      "passed": true,
+      "value": {
+       "fold1": {
+        "hits": 3,
+        "precision": 0.2308
+       },
+       "fold2": {
+        "hits": 1,
+        "precision": 0.2
+       }
+      },
+      "threshold": {
+       "min_hits_each_fold": 1,
+       "min_precision_each_fold": 0.1
+      }
+     },
+     {
+      "name": "max_cost_per_hit_usd",
+      "passed": true,
+      "value": 0.107763,
+      "threshold": 0.5
+     }
+    ],
+    "gate_passed": false,
+    "consecutive_fails": 2
+   },
+   "retired_reason": null
+  },
+  "note_md": "# Infrastructure grant names an instrument (K7, K9)\n\n**Watches:** Research Council of Finland infrastructure grants (research.fi) and EU projects (CORDIS) that name an instrument.\n\n**Why it predicts a tender:** a university buys equipment because it got money. The tender often comes one to two years after the grant.\n\n**Example chains:**\n- [NARCOSIS project, CORDIS](https://cordis.europa.eu/project/id/101168195), 2024-08-01, then [STA-GC-MS system](https://www.hankintailmoitukset.fi/fi/public/procedure/35012/enotice/53017/), 2026-07-03.\n\n**Failure modes:** a grant names many instruments, so the hit matcher can accept a tender for a different instrument. Grants that pay for staff or for access give false alarms.\n\n**Does not work for:** medical devices, furniture and services.\n",
+  "yaml_text": "id: pb-k7-grant-names-instrument\nversion: 1\nstatus: candidate\norigin: human\nname: An infrastructure grant or EU project names an instrument\nfields:\n  cpv_prefixes:\n  - '384'\n  - '385'\n  - '331'\n  buyer_types:\n  - university\n  - research_institute\n  - hospital\ncountries: all\ntrigger:\n  family: papers_grants\n  kinds:\n  - infrastructure_grant\n  - eu_project\n  sources:\n  - research_fi\n  - cordis\n  rules:\n    all:\n    - field: details.instruments_named\n      op: exists\n      value: null\n    any:\n    - field: details.funding_type\n      op: in\n      value:\n      - research_infrastructure\n      - equipment\n    - field: details.keyword_hits.instruments\n      op: exists\n      value: null\n    - field: details.keyword_hits.research_infrastructure\n      op: exists\n      value: null\nlink:\n  buyer_from: signal.buyer_id\n  unit_from: null\n  expected_purchase_from: details.instruments_named or signal.expected_purchase\nllm_steps: []\nwindow:\n  min_days: 60\n  max_days: 900\n  typical_days: 400\nscore:\n  base: 0.5\n  add:\n  - when: details.funding_type in ['research_infrastructure', 'equipment']\n    value: 0.15\n  - when: value_tier in ['1M-10M', '>10M']\n    value: 0.1\n  - when: buyer.has_prior_tender_same_cpv\n    value: 0.1\nexpected_cpv_prefixes: []\nsuppliers_served:\n- sup-instruments\nbacktest:\n  run_id: fac-20261129-015822\n  train:\n    hits: 3\n    false_alarms: 46\n    pending: 94\n    precision: 0.0612\n    median_lead_days: 844.0\n    share_over_365: 1.0\n    share_under_180: 0.0\n    buyers: 3\n    countries: 1\n    hits_missed_by_baselines: 1\n    cost_per_hit_usd: 0.135758\n  test:\n    hits: 4\n    false_alarms: 13\n    pending: 91\n    precision: 0.2353\n    median_lead_days: 569.5\n    share_over_365: 1.0\n    share_under_180: 0.0\n    buyers: 3\n    countries: 2\n    hits_missed_by_baselines: 3\n    cost_per_hit_usd: 0.107763\n  fold2_test:\n    hits: 1\n    false_alarms: 4\n    pending: 92\n    precision: 0.2\n    median_lead_days: 438.0\n    share_over_365: 1.0\n    share_under_180: 0.0\n    buyers: 1\n    countries: 1\n    hits_missed_by_baselines: 1\n    cost_per_hit_usd: 0.431053\n  gate:\n  - name: min_hits\n    passed: false\n    value: 4\n    threshold: 5\n  - name: min_buyers\n    passed: true\n    value: 3\n    threshold: 3\n  - name: min_precision\n    passed: true\n    value: 0.2353\n    threshold: 0.1\n  - name: min_median_lead_days\n    passed: true\n    value: 569.5\n    threshold: 180\n  - name: beats_baselines\n    passed: true\n    value:\n      hits_missed_by_baselines: 3\n      median_lead_advantage_days: 364.5\n    threshold:\n      min_beats_baseline_hits: 2\n      or_median_lead_advantage_days: 90\n      baseline_median_lead_days: 205.0\n  - name: stable_two_folds\n    passed: true\n    value:\n      fold1:\n        hits: 3\n        precision: 0.2308\n      fold2:\n        hits: 1\n        precision: 0.2\n    threshold:\n      min_hits_each_fold: 1\n      min_precision_each_fold: 0.1\n  - name: max_cost_per_hit_usd\n    passed: true\n    value: 0.107763\n    threshold: 0.5\n  gate_passed: false\n  consecutive_fails: 2\nretired_reason: null\n",
+  "example_chain_ids": []
+ },
+ {
+  "playbook": {
+   "id": "pb-m-hospital-pin-medical-device",
+   "version": 1,
+   "status": "candidate",
+   "origin": "mined",
+   "name": "Hospital prior information notice for a medical device leads to a tender",
+   "fields": {
+    "cpv_prefixes": [
+     "33"
+    ],
+    "buyer_types": [
+     "hospital"
+    ]
+   },
+   "countries": "all",
+   "trigger": {
+    "family": "contract_clock",
+    "kinds": [
+     "prior_info_notice"
+    ],
+    "sources": [],
+    "rules": {
+     "all": [
+      {
+       "field": "buyer.buyer_type",
+       "op": "eq",
+       "value": "hospital"
+      },
+      {
+       "all": null,
+       "any": [
+        {
+         "field": "text",
+         "op": "keyword_list",
+         "value": "medical_devices"
+        },
+        {
+         "field": "text",
+         "op": "keyword_list",
+         "value": "instruments"
+        },
+        {
+         "field": "text",
+         "op": "keyword_list",
+         "value": "lab_equipment"
+        },
+        {
+         "field": "text",
+         "op": "regex",
+         "value": "pumpe|pump|scanner|ger[\u00e4a]t|utstyr|apparat|analy[sz]er|imaging|device|system"
+        }
+       ]
+      }
+     ],
+     "any": null
+    }
+   },
+   "link": {
+    "buyer_from": "signal.buyer_id",
+    "unit_from": null,
+    "expected_purchase_from": "signal.title"
+   },
+   "llm_steps": [],
+   "window": {
+    "min_days": 100,
+    "max_days": 400,
+    "typical_days": 228
+   },
+   "score": {
+    "base": 0.3,
+    "add": [
+     {
+      "when": "text in ['market dialogue', 'Markterkundung', 'Markedsdialog']",
+      "value": 0.1
+     },
+     {
+      "when": "value_tier in ['1M-10M', '>10M']",
+      "value": 0.1
+     }
+    ]
+   },
+   "expected_cpv_prefixes": [
+    "33"
+   ],
+   "suppliers_served": [
+    "sup-medtech"
+   ],
+   "backtest": {
+    "run_id": "fac-20261129-015822",
+    "train": {
+     "hits": 3,
+     "false_alarms": 9,
+     "pending": 12,
+     "precision": 0.25,
+     "median_lead_days": 189.0,
+     "share_over_365": 0.0,
+     "share_under_180": 0.333,
+     "buyers": 2,
+     "countries": 2,
+     "hits_missed_by_baselines": 0,
+     "cost_per_hit_usd": 0.0
+    },
+    "test": {
+     "hits": 3,
+     "false_alarms": 5,
+     "pending": 48,
+     "precision": 0.375,
+     "median_lead_days": 228.0,
+     "share_over_365": 0.0,
+     "share_under_180": 0.333,
+     "buyers": 2,
+     "countries": 2,
+     "hits_missed_by_baselines": 0,
+     "cost_per_hit_usd": 0.0
+    },
+    "fold2_test": {
+     "hits": 2,
+     "false_alarms": 3,
+     "pending": 49,
+     "precision": 0.4,
+     "median_lead_days": 221.5,
+     "share_over_365": 0.0,
+     "share_under_180": 0.5,
+     "buyers": 2,
+     "countries": 2,
+     "hits_missed_by_baselines": 0,
+     "cost_per_hit_usd": 0.0
+    },
+    "gate": [
+     {
+      "name": "min_hits",
+      "passed": false,
+      "value": 3,
+      "threshold": 5
+     },
+     {
+      "name": "min_buyers",
+      "passed": false,
+      "value": 2,
+      "threshold": 3
+     },
+     {
+      "name": "min_precision",
+      "passed": true,
+      "value": 0.375,
+      "threshold": 0.1
+     },
+     {
+      "name": "min_median_lead_days",
+      "passed": true,
+      "value": 228.0,
+      "threshold": 180
+     },
+     {
+      "name": "beats_baselines",
+      "passed": false,
+      "value": {
+       "hits_missed_by_baselines": 0,
+       "median_lead_advantage_days": 23.0
+      },
+      "threshold": {
+       "min_beats_baseline_hits": 2,
+       "or_median_lead_advantage_days": 90,
+       "baseline_median_lead_days": 205.0
+      }
+     },
+     {
+      "name": "stable_two_folds",
+      "passed": true,
+      "value": {
+       "fold1": {
+        "hits": 2,
+        "precision": 0.4
+       },
+       "fold2": {
+        "hits": 2,
+        "precision": 0.4
+       }
+      },
+      "threshold": {
+       "min_hits_each_fold": 1,
+       "min_precision_each_fold": 0.1
+      }
+     },
+     {
+      "name": "max_cost_per_hit_usd",
+      "passed": true,
+      "value": 0.0,
+      "threshold": 0.5
+     }
+    ],
+    "gate_passed": false,
+    "consecutive_fails": 2
+   },
+   "retired_reason": null
+  },
+  "note_md": "**What it watches.** A hospital publishes a prior information notice or market consultation for a medical device. Hospitals usually run the real tender 3 to 12 months later, once the market dialogue ends. The notice names the product, so the match is concrete.\n\n**Mined basis.** 4 train chains from 4 buyers, lead 96 to 363 days, median 228.\n\n**Example chains.**\n- Pain pumps, Helse S\u00f8r-\u00d8st and Helse Nord. Notice 2025-06-02, tender 2026-01-16, 228 days. Notice: https://doffin.no/en/Notice/Details/2025-108680\n- Mobile robotic CT, SALK. Notice 2020-11-20, tender 2021-09-30, 314 days. Notice: https://ausschreibungen.usp.gv.at/at.gv.bmdw.eproc-p/public/tender-detail?object=fde58043-87ff-44b0-b6b0-3d089adfba4c-FN_240832s_BVergG-VIII-1-Z1_866810\n\n**Failure modes.**\n- Market consultations that never become a tender.\n- Framework agreements that are called off with no new tender.\n- Tenders published by a central purchasing body, not the hospital.\n- The keyword filter may miss some product names.\n\n**Does not work for.** Non-hospital buyers, services, and non-medical CPV (not 33).\n",
+  "yaml_text": "id: pb-m-hospital-pin-medical-device\nversion: 1\nstatus: candidate\norigin: mined\nname: Hospital prior information notice for a medical device leads to a tender\nfields:\n  cpv_prefixes:\n  - '33'\n  buyer_types:\n  - hospital\ncountries: all\ntrigger:\n  family: contract_clock\n  kinds:\n  - prior_info_notice\n  sources: []\n  rules:\n    all:\n    - field: buyer.buyer_type\n      op: eq\n      value: hospital\n    - all: null\n      any:\n      - field: text\n        op: keyword_list\n        value: medical_devices\n      - field: text\n        op: keyword_list\n        value: instruments\n      - field: text\n        op: keyword_list\n        value: lab_equipment\n      - field: text\n        op: regex\n        value: pumpe|pump|scanner|ger[\u00e4a]t|utstyr|apparat|analy[sz]er|imaging|device|system\n    any: null\nlink:\n  buyer_from: signal.buyer_id\n  unit_from: null\n  expected_purchase_from: signal.title\nllm_steps: []\nwindow:\n  min_days: 100\n  max_days: 400\n  typical_days: 228\nscore:\n  base: 0.3\n  add:\n  - when: text in ['market dialogue', 'Markterkundung', 'Markedsdialog']\n    value: 0.1\n  - when: value_tier in ['1M-10M', '>10M']\n    value: 0.1\nexpected_cpv_prefixes:\n- '33'\nsuppliers_served:\n- sup-medtech\nbacktest:\n  run_id: fac-20261129-015822\n  train:\n    hits: 3\n    false_alarms: 9\n    pending: 12\n    precision: 0.25\n    median_lead_days: 189.0\n    share_over_365: 0.0\n    share_under_180: 0.333\n    buyers: 2\n    countries: 2\n    hits_missed_by_baselines: 0\n    cost_per_hit_usd: 0.0\n  test:\n    hits: 3\n    false_alarms: 5\n    pending: 48\n    precision: 0.375\n    median_lead_days: 228.0\n    share_over_365: 0.0\n    share_under_180: 0.333\n    buyers: 2\n    countries: 2\n    hits_missed_by_baselines: 0\n    cost_per_hit_usd: 0.0\n  fold2_test:\n    hits: 2\n    false_alarms: 3\n    pending: 49\n    precision: 0.4\n    median_lead_days: 221.5\n    share_over_365: 0.0\n    share_under_180: 0.5\n    buyers: 2\n    countries: 2\n    hits_missed_by_baselines: 0\n    cost_per_hit_usd: 0.0\n  gate:\n  - name: min_hits\n    passed: false\n    value: 3\n    threshold: 5\n  - name: min_buyers\n    passed: false\n    value: 2\n    threshold: 3\n  - name: min_precision\n    passed: true\n    value: 0.375\n    threshold: 0.1\n  - name: min_median_lead_days\n    passed: true\n    value: 228.0\n    threshold: 180\n  - name: beats_baselines\n    passed: false\n    value:\n      hits_missed_by_baselines: 0\n      median_lead_advantage_days: 23.0\n    threshold:\n      min_beats_baseline_hits: 2\n      or_median_lead_advantage_days: 90\n      baseline_median_lead_days: 205.0\n  - name: stable_two_folds\n    passed: true\n    value:\n      fold1:\n        hits: 2\n        precision: 0.4\n      fold2:\n        hits: 2\n        precision: 0.4\n    threshold:\n      min_hits_each_fold: 1\n      min_precision_each_fold: 0.1\n  - name: max_cost_per_hit_usd\n    passed: true\n    value: 0.0\n    threshold: 0.5\n  gate_passed: false\n  consecutive_fails: 2\nretired_reason: null\n",
+  "example_chain_ids": []
+ },
+ {
+  "playbook": {
+   "id": "pb-minutes-investment-medical-equipment",
+   "version": 1,
+   "status": "candidate",
+   "origin": "proposed",
+   "name": "Board investment decision names medical or lab equipment",
+   "fields": {
+    "cpv_prefixes": [
+     "33",
+     "38"
+    ],
+    "buyer_types": [
+     "region",
+     "hospital",
+     "municipality"
+    ]
+   },
+   "countries": "all",
+   "trigger": {
+    "family": "minutes",
+    "kinds": [
+     "investment_decision"
+    ],
+    "sources": [
+     "minutes"
+    ],
+    "rules": {
+     "all": [
+      {
+       "all": null,
+       "any": [
+        {
+         "field": "text",
+         "op": "keyword_list",
+         "value": "medical_devices"
+        },
+        {
+         "field": "text",
+         "op": "keyword_list",
+         "value": "instruments"
+        },
+        {
+         "field": "text",
+         "op": "keyword_list",
+         "value": "lab_equipment"
+        },
+        {
+         "field": "text",
+         "op": "keyword_list",
+         "value": "research_infrastructure"
+        }
+       ]
+      },
+      {
+       "field": "details.value_eur",
+       "op": "gte",
+       "value": 300000
+      }
+     ],
+     "any": null
+    }
+   },
+   "link": {
+    "buyer_from": "signal.buyer_id",
+    "unit_from": null,
+    "expected_purchase_from": "signal.expected_purchase or signal.title"
+   },
+   "llm_steps": [],
+   "window": {
+    "min_days": 180,
+    "max_days": 730,
+    "typical_days": 365
+   },
+   "score": {
+    "base": 0.35,
+    "add": [
+     {
+      "when": "details.value_eur >= 1000000",
+      "value": 0.15
+     },
+     {
+      "when": "buyer.has_prior_tender_same_cpv == True",
+      "value": 0.1
+     }
+    ]
+   },
+   "expected_cpv_prefixes": [
+    "33",
+    "38"
+   ],
+   "suppliers_served": [],
+   "backtest": {
+    "run_id": "fac-20261129-015822",
+    "train": {
+     "hits": 0,
+     "false_alarms": 0,
+     "pending": 0,
+     "precision": null,
+     "median_lead_days": null,
+     "share_over_365": null,
+     "share_under_180": null,
+     "buyers": 0,
+     "countries": 0,
+     "hits_missed_by_baselines": 0,
+     "cost_per_hit_usd": null
+    },
+    "test": {
+     "hits": 0,
+     "false_alarms": 0,
+     "pending": 0,
+     "precision": null,
+     "median_lead_days": null,
+     "share_over_365": null,
+     "share_under_180": null,
+     "buyers": 0,
+     "countries": 0,
+     "hits_missed_by_baselines": 0,
+     "cost_per_hit_usd": null
+    },
+    "fold2_test": {
+     "hits": 0,
+     "false_alarms": 0,
+     "pending": 0,
+     "precision": null,
+     "median_lead_days": null,
+     "share_over_365": null,
+     "share_under_180": null,
+     "buyers": 0,
+     "countries": 0,
+     "hits_missed_by_baselines": 0,
+     "cost_per_hit_usd": null
+    },
+    "gate": [
+     {
+      "name": "min_hits",
+      "passed": false,
+      "value": 0,
+      "threshold": 5
+     },
+     {
+      "name": "min_buyers",
+      "passed": false,
+      "value": 0,
+      "threshold": 3
+     },
+     {
+      "name": "min_precision",
+      "passed": false,
+      "value": null,
+      "threshold": 0.1
+     },
+     {
+      "name": "min_median_lead_days",
+      "passed": false,
+      "value": null,
+      "threshold": 180
+     },
+     {
+      "name": "beats_baselines",
+      "passed": false,
+      "value": {
+       "hits_missed_by_baselines": 0,
+       "median_lead_advantage_days": null
+      },
+      "threshold": {
+       "min_beats_baseline_hits": 2,
+       "or_median_lead_advantage_days": 90,
+       "baseline_median_lead_days": 205.0
+      }
+     },
+     {
+      "name": "stable_two_folds",
+      "passed": false,
+      "value": {
+       "fold1": {
+        "hits": 0,
+        "precision": null
+       },
+       "fold2": {
+        "hits": 0,
+        "precision": null
+       }
+      },
+      "threshold": {
+       "min_hits_each_fold": 1,
+       "min_precision_each_fold": 0.1
+      }
+     },
+     {
+      "name": "max_cost_per_hit_usd",
+      "passed": false,
+      "value": null,
+      "threshold": 0.5
+     }
+    ],
+    "gate_passed": false,
+    "consecutive_fails": 2
+   },
+   "retired_reason": null
+  },
+  "note_md": "Watches board minutes that approve an investment and name medical, lab or research equipment. The value floor of 300k EUR removes small items. Approved money turns into a tender, usually within one to two years.\n\nExample chain 1: no example chain yet.\nExample chain 2: no example chain yet.\n\nFailure modes: the plan may only list an envelope, not a product. Land and building investments pass the keywords by accident. The decision may be postponed. Only a few minutes signals exist, so the gate on 5 hits may be hard to reach.\n\nDoes not work for: buyers without minutes in the catalog, and for private buyers. Current minutes cover Finnish wellbeing areas only.\n",
+  "yaml_text": "id: pb-minutes-investment-medical-equipment\nversion: 1\nstatus: candidate\norigin: proposed\nname: Board investment decision names medical or lab equipment\nfields:\n  cpv_prefixes:\n  - '33'\n  - '38'\n  buyer_types:\n  - region\n  - hospital\n  - municipality\ncountries: all\ntrigger:\n  family: minutes\n  kinds:\n  - investment_decision\n  sources:\n  - minutes\n  rules:\n    all:\n    - all: null\n      any:\n      - field: text\n        op: keyword_list\n        value: medical_devices\n      - field: text\n        op: keyword_list\n        value: instruments\n      - field: text\n        op: keyword_list\n        value: lab_equipment\n      - field: text\n        op: keyword_list\n        value: research_infrastructure\n    - field: details.value_eur\n      op: gte\n      value: 300000\n    any: null\nlink:\n  buyer_from: signal.buyer_id\n  unit_from: null\n  expected_purchase_from: signal.expected_purchase or signal.title\nllm_steps: []\nwindow:\n  min_days: 180\n  max_days: 730\n  typical_days: 365\nscore:\n  base: 0.35\n  add:\n  - when: details.value_eur >= 1000000\n    value: 0.15\n  - when: buyer.has_prior_tender_same_cpv == True\n    value: 0.1\nexpected_cpv_prefixes:\n- '33'\n- '38'\nsuppliers_served: []\nbacktest:\n  run_id: fac-20261129-015822\n  train:\n    hits: 0\n    false_alarms: 0\n    pending: 0\n    precision: null\n    median_lead_days: null\n    share_over_365: null\n    share_under_180: null\n    buyers: 0\n    countries: 0\n    hits_missed_by_baselines: 0\n    cost_per_hit_usd: null\n  test:\n    hits: 0\n    false_alarms: 0\n    pending: 0\n    precision: null\n    median_lead_days: null\n    share_over_365: null\n    share_under_180: null\n    buyers: 0\n    countries: 0\n    hits_missed_by_baselines: 0\n    cost_per_hit_usd: null\n  fold2_test:\n    hits: 0\n    false_alarms: 0\n    pending: 0\n    precision: null\n    median_lead_days: null\n    share_over_365: null\n    share_under_180: null\n    buyers: 0\n    countries: 0\n    hits_missed_by_baselines: 0\n    cost_per_hit_usd: null\n  gate:\n  - name: min_hits\n    passed: false\n    value: 0\n    threshold: 5\n  - name: min_buyers\n    passed: false\n    value: 0\n    threshold: 3\n  - name: min_precision\n    passed: false\n    value: null\n    threshold: 0.1\n  - name: min_median_lead_days\n    passed: false\n    value: null\n    threshold: 180\n  - name: beats_baselines\n    passed: false\n    value:\n      hits_missed_by_baselines: 0\n      median_lead_advantage_days: null\n    threshold:\n      min_beats_baseline_hits: 2\n      or_median_lead_advantage_days: 90\n      baseline_median_lead_days: 205.0\n  - name: stable_two_folds\n    passed: false\n    value:\n      fold1:\n        hits: 0\n        precision: null\n      fold2:\n        hits: 0\n        precision: null\n    threshold:\n      min_hits_each_fold: 1\n      min_precision_each_fold: 0.1\n  - name: max_cost_per_hit_usd\n    passed: false\n    value: null\n    threshold: 0.5\n  gate_passed: false\n  consecutive_fails: 2\nretired_reason: null\n",
+  "example_chain_ids": []
+ },
+ {
+  "playbook": {
+   "id": "pb-minutes-purchase-decision-equipment",
+   "version": 1,
+   "status": "candidate",
+   "origin": "proposed",
+   "name": "Board minutes decide to buy medical or lab equipment",
+   "fields": {
+    "cpv_prefixes": [
+     "33",
+     "38"
+    ],
+    "buyer_types": [
+     "region",
+     "hospital",
+     "university"
+    ]
+   },
+   "countries": "all",
+   "trigger": {
+    "family": "minutes",
+    "kinds": [
+     "purchase_decision"
+    ],
+    "sources": [
+     "minutes"
+    ],
+    "rules": {
+     "all": [
+      {
+       "field": "text",
+       "op": "keyword_list",
+       "value": "purchase_decision"
+      },
+      {
+       "all": null,
+       "any": [
+        {
+         "field": "text",
+         "op": "keyword_list",
+         "value": "medical_devices"
+        },
+        {
+         "field": "text",
+         "op": "keyword_list",
+         "value": "instruments"
+        },
+        {
+         "field": "text",
+         "op": "keyword_list",
+         "value": "lab_equipment"
+        }
+       ]
+      }
+     ],
+     "any": null
+    }
+   },
+   "link": {
+    "buyer_from": "signal.buyer_id",
+    "unit_from": null,
+    "expected_purchase_from": "signal.title"
+   },
+   "llm_steps": [],
+   "window": {
+    "min_days": 90,
+    "max_days": 540,
+    "typical_days": 240
+   },
+   "score": {
+    "base": 0.3,
+    "add": [
+     {
+      "when": "value_tier in ['1M-10M', '>10M']",
+      "value": 0.15
+     },
+     {
+      "when": "buyer.has_prior_tender_same_cpv == True",
+      "value": 0.1
+     }
+    ]
+   },
+   "expected_cpv_prefixes": [
+    "33",
+    "38"
+   ],
+   "suppliers_served": [],
+   "backtest": {
+    "run_id": "fac-20261129-015822",
+    "train": {
+     "hits": 0,
+     "false_alarms": 0,
+     "pending": 0,
+     "precision": null,
+     "median_lead_days": null,
+     "share_over_365": null,
+     "share_under_180": null,
+     "buyers": 0,
+     "countries": 0,
+     "hits_missed_by_baselines": 0,
+     "cost_per_hit_usd": null
+    },
+    "test": {
+     "hits": 0,
+     "false_alarms": 0,
+     "pending": 0,
+     "precision": null,
+     "median_lead_days": null,
+     "share_over_365": null,
+     "share_under_180": null,
+     "buyers": 0,
+     "countries": 0,
+     "hits_missed_by_baselines": 0,
+     "cost_per_hit_usd": null
+    },
+    "fold2_test": {
+     "hits": 0,
+     "false_alarms": 0,
+     "pending": 0,
+     "precision": null,
+     "median_lead_days": null,
+     "share_over_365": null,
+     "share_under_180": null,
+     "buyers": 0,
+     "countries": 0,
+     "hits_missed_by_baselines": 0,
+     "cost_per_hit_usd": null
+    },
+    "gate": [
+     {
+      "name": "min_hits",
+      "passed": false,
+      "value": 0,
+      "threshold": 5
+     },
+     {
+      "name": "min_buyers",
+      "passed": false,
+      "value": 0,
+      "threshold": 3
+     },
+     {
+      "name": "min_precision",
+      "passed": false,
+      "value": null,
+      "threshold": 0.1
+     },
+     {
+      "name": "min_median_lead_days",
+      "passed": false,
+      "value": null,
+      "threshold": 180
+     },
+     {
+      "name": "beats_baselines",
+      "passed": false,
+      "value": {
+       "hits_missed_by_baselines": 0,
+       "median_lead_advantage_days": null
+      },
+      "threshold": {
+       "min_beats_baseline_hits": 2,
+       "or_median_lead_advantage_days": 90,
+       "baseline_median_lead_days": 205.0
+      }
+     },
+     {
+      "name": "stable_two_folds",
+      "passed": false,
+      "value": {
+       "fold1": {
+        "hits": 0,
+        "precision": null
+       },
+       "fold2": {
+        "hits": 0,
+        "precision": null
+       }
+      },
+      "threshold": {
+       "min_hits_each_fold": 1,
+       "min_precision_each_fold": 0.1
+      }
+     },
+     {
+      "name": "max_cost_per_hit_usd",
+      "passed": false,
+      "value": null,
+      "threshold": 0.5
+     }
+    ],
+    "gate_passed": false,
+    "consecutive_fails": 1
+   },
+   "retired_reason": null
+  },
+  "note_md": "**Watches:** Board minutes with a purchase decision where the text also names a medical device, an instrument or lab equipment.\n\n**Why it predicts a tender:** The board has approved the buy. A public tender must follow for any item over the EU thresholds.\n\n**Why new:** The existing minutes playbooks cover investment plans and terminations. Purchase decisions are not covered.\n\n**Example chains:** no example chain yet.\n\n**Failure modes:** Many purchase decisions are for services, such as rehabilitation. The tender may come sooner than 90 days. The item may be bought under a framework contract, so no new tender appears.\n\n**Does not work:** Countries without minutes in the catalog. Only a few dozen signals exist, so results may be thin.\n",
+  "yaml_text": "id: pb-minutes-purchase-decision-equipment\nversion: 1\nstatus: candidate\norigin: proposed\nname: Board minutes decide to buy medical or lab equipment\nfields:\n  cpv_prefixes:\n  - '33'\n  - '38'\n  buyer_types:\n  - region\n  - hospital\n  - university\ncountries: all\ntrigger:\n  family: minutes\n  kinds:\n  - purchase_decision\n  sources:\n  - minutes\n  rules:\n    all:\n    - field: text\n      op: keyword_list\n      value: purchase_decision\n    - all: null\n      any:\n      - field: text\n        op: keyword_list\n        value: medical_devices\n      - field: text\n        op: keyword_list\n        value: instruments\n      - field: text\n        op: keyword_list\n        value: lab_equipment\n    any: null\nlink:\n  buyer_from: signal.buyer_id\n  unit_from: null\n  expected_purchase_from: signal.title\nllm_steps: []\nwindow:\n  min_days: 90\n  max_days: 540\n  typical_days: 240\nscore:\n  base: 0.3\n  add:\n  - when: value_tier in ['1M-10M', '>10M']\n    value: 0.15\n  - when: buyer.has_prior_tender_same_cpv == True\n    value: 0.1\nexpected_cpv_prefixes:\n- '33'\n- '38'\nsuppliers_served: []\nbacktest:\n  run_id: fac-20261129-015822\n  train:\n    hits: 0\n    false_alarms: 0\n    pending: 0\n    precision: null\n    median_lead_days: null\n    share_over_365: null\n    share_under_180: null\n    buyers: 0\n    countries: 0\n    hits_missed_by_baselines: 0\n    cost_per_hit_usd: null\n  test:\n    hits: 0\n    false_alarms: 0\n    pending: 0\n    precision: null\n    median_lead_days: null\n    share_over_365: null\n    share_under_180: null\n    buyers: 0\n    countries: 0\n    hits_missed_by_baselines: 0\n    cost_per_hit_usd: null\n  fold2_test:\n    hits: 0\n    false_alarms: 0\n    pending: 0\n    precision: null\n    median_lead_days: null\n    share_over_365: null\n    share_under_180: null\n    buyers: 0\n    countries: 0\n    hits_missed_by_baselines: 0\n    cost_per_hit_usd: null\n  gate:\n  - name: min_hits\n    passed: false\n    value: 0\n    threshold: 5\n  - name: min_buyers\n    passed: false\n    value: 0\n    threshold: 3\n  - name: min_precision\n    passed: false\n    value: null\n    threshold: 0.1\n  - name: min_median_lead_days\n    passed: false\n    value: null\n    threshold: 180\n  - name: beats_baselines\n    passed: false\n    value:\n      hits_missed_by_baselines: 0\n      median_lead_advantage_days: null\n    threshold:\n      min_beats_baseline_hits: 2\n      or_median_lead_advantage_days: 90\n      baseline_median_lead_days: 205.0\n  - name: stable_two_folds\n    passed: false\n    value:\n      fold1:\n        hits: 0\n        precision: null\n      fold2:\n        hits: 0\n        precision: null\n    threshold:\n      min_hits_each_fold: 1\n      min_precision_each_fold: 0.1\n  - name: max_cost_per_hit_usd\n    passed: false\n    value: null\n    threshold: 0.5\n  gate_passed: false\n  consecutive_fails: 1\nretired_reason: null\n",
+  "example_chain_ids": []
+ },
+ {
+  "playbook": {
+   "id": "pb-new-method-heavy-instrument-class",
+   "version": 1,
+   "status": "candidate",
+   "origin": "proposed",
+   "name": "Paper adopts a method that needs a named heavy instrument class",
+   "fields": {
+    "cpv_prefixes": [
+     "38"
+    ],
+    "buyer_types": [
+     "university",
+     "hospital",
+     "research_institute"
+    ]
+   },
+   "countries": "all",
+   "trigger": {
+    "family": "papers_grants",
+    "kinds": [
+     "new_method"
+    ],
+    "sources": [
+     "openalex"
+    ],
+    "rules": {
+     "all": [
+      {
+       "field": "details.needs_class",
+       "op": "in",
+       "value": [
+        "sequencer",
+        "mass_spectrometer",
+        "nmr",
+        "electron_microscope",
+        "confocal_microscope",
+        "flow_cytometer",
+        "micro_ct"
+       ]
+      },
+      {
+       "field": "details.lab_head",
+       "op": "exists",
+       "value": null
+      }
+     ],
+     "any": null
+    }
+   },
+   "link": {
+    "buyer_from": "signal.buyer_id",
+    "unit_from": null,
+    "expected_purchase_from": "details.needs_class or signal.title"
+   },
+   "llm_steps": [],
+   "window": {
+    "min_days": 180,
+    "max_days": 540,
+    "typical_days": 300
+   },
+   "score": {
+    "base": 0.25,
+    "add": [
+     {
+      "when": "details.funders != None",
+      "value": 0.1
+     },
+     {
+      "when": "buyer.buyer_type == 'university'",
+      "value": 0.05
+     }
+    ]
+   },
+   "expected_cpv_prefixes": [
+    "38"
+   ],
+   "suppliers_served": [],
+   "backtest": {
+    "run_id": "fac-20261129-015822",
+    "train": {
+     "hits": 0,
+     "false_alarms": 0,
+     "pending": 0,
+     "precision": null,
+     "median_lead_days": null,
+     "share_over_365": null,
+     "share_under_180": null,
+     "buyers": 0,
+     "countries": 0,
+     "hits_missed_by_baselines": 0,
+     "cost_per_hit_usd": null
+    },
+    "test": {
+     "hits": 0,
+     "false_alarms": 0,
+     "pending": 1,
+     "precision": null,
+     "median_lead_days": null,
+     "share_over_365": null,
+     "share_under_180": null,
+     "buyers": 0,
+     "countries": 0,
+     "hits_missed_by_baselines": 0,
+     "cost_per_hit_usd": null
+    },
+    "fold2_test": {
+     "hits": 0,
+     "false_alarms": 0,
+     "pending": 1,
+     "precision": null,
+     "median_lead_days": null,
+     "share_over_365": null,
+     "share_under_180": null,
+     "buyers": 0,
+     "countries": 0,
+     "hits_missed_by_baselines": 0,
+     "cost_per_hit_usd": null
+    },
+    "gate": [
+     {
+      "name": "min_hits",
+      "passed": false,
+      "value": 0,
+      "threshold": 5
+     },
+     {
+      "name": "min_buyers",
+      "passed": false,
+      "value": 0,
+      "threshold": 3
+     },
+     {
+      "name": "min_precision",
+      "passed": false,
+      "value": null,
+      "threshold": 0.1
+     },
+     {
+      "name": "min_median_lead_days",
+      "passed": false,
+      "value": null,
+      "threshold": 180
+     },
+     {
+      "name": "beats_baselines",
+      "passed": false,
+      "value": {
+       "hits_missed_by_baselines": 0,
+       "median_lead_advantage_days": null
+      },
+      "threshold": {
+       "min_beats_baseline_hits": 2,
+       "or_median_lead_advantage_days": 90,
+       "baseline_median_lead_days": 205.0
+      }
+     },
+     {
+      "name": "stable_two_folds",
+      "passed": false,
+      "value": {
+       "fold1": {
+        "hits": 0,
+        "precision": null
+       },
+       "fold2": {
+        "hits": 0,
+        "precision": null
+       }
+      },
+      "threshold": {
+       "min_hits_each_fold": 1,
+       "min_precision_each_fold": 0.1
+      }
+     },
+     {
+      "name": "max_cost_per_hit_usd",
+      "passed": false,
+      "value": null,
+      "threshold": 0.5
+     }
+    ],
+    "gate_passed": false,
+    "consecutive_fails": 1
+   },
+   "retired_reason": null
+  },
+  "note_md": "**Watches:** New-method signals from papers where the needed instrument class is one of seven heavy classes and a lab head is named.\n\n**Why it predicts a tender:** A lab that adopts a method needs the machine for it. The class is named, so the tender title can be matched.\n\n**Fix over pb-new-method-needs-instrument-class:** That playbook had 13 false alarms for 1 hit. This one limits the classes and needs a named lab head. The 180-day minimum window removes early misses.\n\n**Example chains:** no example chain yet.\n\n**Failure modes:** The lab buys the item with grant money below the tender limit. The lab uses a partner's machine. The method is only tested once.\n\n**Does not work:** Light instruments and furniture. Buyers outside universities, hospitals and research institutes.\n",
+  "yaml_text": "id: pb-new-method-heavy-instrument-class\nversion: 1\nstatus: candidate\norigin: proposed\nname: Paper adopts a method that needs a named heavy instrument class\nfields:\n  cpv_prefixes:\n  - '38'\n  buyer_types:\n  - university\n  - hospital\n  - research_institute\ncountries: all\ntrigger:\n  family: papers_grants\n  kinds:\n  - new_method\n  sources:\n  - openalex\n  rules:\n    all:\n    - field: details.needs_class\n      op: in\n      value:\n      - sequencer\n      - mass_spectrometer\n      - nmr\n      - electron_microscope\n      - confocal_microscope\n      - flow_cytometer\n      - micro_ct\n    - field: details.lab_head\n      op: exists\n      value: null\n    any: null\nlink:\n  buyer_from: signal.buyer_id\n  unit_from: null\n  expected_purchase_from: details.needs_class or signal.title\nllm_steps: []\nwindow:\n  min_days: 180\n  max_days: 540\n  typical_days: 300\nscore:\n  base: 0.25\n  add:\n  - when: details.funders != None\n    value: 0.1\n  - when: buyer.buyer_type == 'university'\n    value: 0.05\nexpected_cpv_prefixes:\n- '38'\nsuppliers_served: []\nbacktest:\n  run_id: fac-20261129-015822\n  train:\n    hits: 0\n    false_alarms: 0\n    pending: 0\n    precision: null\n    median_lead_days: null\n    share_over_365: null\n    share_under_180: null\n    buyers: 0\n    countries: 0\n    hits_missed_by_baselines: 0\n    cost_per_hit_usd: null\n  test:\n    hits: 0\n    false_alarms: 0\n    pending: 1\n    precision: null\n    median_lead_days: null\n    share_over_365: null\n    share_under_180: null\n    buyers: 0\n    countries: 0\n    hits_missed_by_baselines: 0\n    cost_per_hit_usd: null\n  fold2_test:\n    hits: 0\n    false_alarms: 0\n    pending: 1\n    precision: null\n    median_lead_days: null\n    share_over_365: null\n    share_under_180: null\n    buyers: 0\n    countries: 0\n    hits_missed_by_baselines: 0\n    cost_per_hit_usd: null\n  gate:\n  - name: min_hits\n    passed: false\n    value: 0\n    threshold: 5\n  - name: min_buyers\n    passed: false\n    value: 0\n    threshold: 3\n  - name: min_precision\n    passed: false\n    value: null\n    threshold: 0.1\n  - name: min_median_lead_days\n    passed: false\n    value: null\n    threshold: 180\n  - name: beats_baselines\n    passed: false\n    value:\n      hits_missed_by_baselines: 0\n      median_lead_advantage_days: null\n    threshold:\n      min_beats_baseline_hits: 2\n      or_median_lead_advantage_days: 90\n      baseline_median_lead_days: 205.0\n  - name: stable_two_folds\n    passed: false\n    value:\n      fold1:\n        hits: 0\n        precision: null\n      fold2:\n        hits: 0\n        precision: null\n    threshold:\n      min_hits_each_fold: 1\n      min_precision_each_fold: 0.1\n  - name: max_cost_per_hit_usd\n    passed: false\n    value: null\n    threshold: 0.5\n  gate_passed: false\n  consecutive_fails: 1\nretired_reason: null\n",
+  "example_chain_ids": []
+ },
+ {
+  "playbook": {
+   "id": "pb-new-method-needs-instrument-class",
+   "version": 1,
+   "status": "candidate",
+   "origin": "proposed",
+   "name": "Paper adopts a new method that needs a heavy instrument",
+   "fields": {
+    "cpv_prefixes": [
+     "38"
+    ],
+    "buyer_types": [
+     "university",
+     "hospital",
+     "research_institute"
+    ]
+   },
+   "countries": "all",
+   "trigger": {
+    "family": "papers_grants",
+    "kinds": [
+     "new_method"
+    ],
+    "sources": [
+     "openalex"
+    ],
+    "rules": {
+     "all": [
+      {
+       "field": "details.needs_class",
+       "op": "in",
+       "value": [
+        "sequencer",
+        "mass_spectrometer",
+        "flow_cytometer",
+        "confocal_microscope",
+        "electron_microscope",
+        "nmr",
+        "micro_ct",
+        "spectrometer"
+       ]
+      }
+     ],
+     "any": null
+    }
+   },
+   "link": {
+    "buyer_from": "signal.buyer_id",
+    "unit_from": "details.lab_head",
+    "expected_purchase_from": "signal.expected_purchase or details.needs_class"
+   },
+   "llm_steps": [],
+   "window": {
+    "min_days": 180,
+    "max_days": 730,
+    "typical_days": 400
+   },
+   "score": {
+    "base": 0.2,
+    "add": [
+     {
+      "when": "details.funders != None",
+      "value": 0.05
+     },
+     {
+      "when": "details.needs_class in ['sequencer', 'mass_spectrometer']",
+      "value": 0.1
+     },
+     {
+      "when": "buyer.has_prior_tender_same_cpv == True",
+      "value": 0.1
+     }
+    ]
+   },
+   "expected_cpv_prefixes": [
+    "38"
+   ],
+   "suppliers_served": [],
+   "backtest": {
+    "run_id": "fac-20261129-015822",
+    "train": {
+     "hits": 1,
+     "false_alarms": 13,
+     "pending": 20,
+     "precision": 0.0714,
+     "median_lead_days": 269.0,
+     "share_over_365": 0.0,
+     "share_under_180": 0.0,
+     "buyers": 1,
+     "countries": 1,
+     "hits_missed_by_baselines": 0,
+     "cost_per_hit_usd": 0.059993
+    },
+    "test": {
+     "hits": 2,
+     "false_alarms": 5,
+     "pending": 22,
+     "precision": 0.2857,
+     "median_lead_days": 680.0,
+     "share_over_365": 1.0,
+     "share_under_180": 0.0,
+     "buyers": 2,
+     "countries": 2,
+     "hits_missed_by_baselines": 2,
+     "cost_per_hit_usd": 0.032552
+    },
+    "fold2_test": {
+     "hits": 1,
+     "false_alarms": 4,
+     "pending": 23,
+     "precision": 0.2,
+     "median_lead_days": 723.0,
+     "share_over_365": 1.0,
+     "share_under_180": 0.0,
+     "buyers": 1,
+     "countries": 1,
+     "hits_missed_by_baselines": 1,
+     "cost_per_hit_usd": 0.065105
+    },
+    "gate": [
+     {
+      "name": "min_hits",
+      "passed": false,
+      "value": 2,
+      "threshold": 5
+     },
+     {
+      "name": "min_buyers",
+      "passed": false,
+      "value": 2,
+      "threshold": 3
+     },
+     {
+      "name": "min_precision",
+      "passed": true,
+      "value": 0.2857,
+      "threshold": 0.1
+     },
+     {
+      "name": "min_median_lead_days",
+      "passed": true,
+      "value": 680.0,
+      "threshold": 180
+     },
+     {
+      "name": "beats_baselines",
+      "passed": true,
+      "value": {
+       "hits_missed_by_baselines": 2,
+       "median_lead_advantage_days": 475.0
+      },
+      "threshold": {
+       "min_beats_baseline_hits": 2,
+       "or_median_lead_advantage_days": 90,
+       "baseline_median_lead_days": 205.0
+      }
+     },
+     {
+      "name": "stable_two_folds",
+      "passed": true,
+      "value": {
+       "fold1": {
+        "hits": 1,
+        "precision": 0.25
+       },
+       "fold2": {
+        "hits": 1,
+        "precision": 0.2
+       }
+      },
+      "threshold": {
+       "min_hits_each_fold": 1,
+       "min_precision_each_fold": 0.1
+      }
+     },
+     {
+      "name": "max_cost_per_hit_usd",
+      "passed": true,
+      "value": 0.032552,
+      "threshold": 0.5
+     }
+    ],
+    "gate_passed": false,
+    "consecutive_fails": 2
+   },
+   "retired_reason": null
+  },
+  "note_md": "Watches papers where a lab reports a new method and the extracted need is a heavy instrument class, such as a sequencer or mass spectrometer. A lab that adopts a method often has to buy the instrument within two years.\n\nExample chain 1: no example chain yet.\nExample chain 2: no example chain yet.\n\nFailure modes: the lab may borrow time on a core facility instead of buying. The method may run on an instrument the buyer already owns. The buyer link goes through the author affiliation and can point to the wrong unit. Precision is likely low.\n\nDoes not work for: classes outside the list, clinical routine purchases, and buyers with no prior tenders in the CPV group.\n",
+  "yaml_text": "id: pb-new-method-needs-instrument-class\nversion: 1\nstatus: candidate\norigin: proposed\nname: Paper adopts a new method that needs a heavy instrument\nfields:\n  cpv_prefixes:\n  - '38'\n  buyer_types:\n  - university\n  - hospital\n  - research_institute\ncountries: all\ntrigger:\n  family: papers_grants\n  kinds:\n  - new_method\n  sources:\n  - openalex\n  rules:\n    all:\n    - field: details.needs_class\n      op: in\n      value:\n      - sequencer\n      - mass_spectrometer\n      - flow_cytometer\n      - confocal_microscope\n      - electron_microscope\n      - nmr\n      - micro_ct\n      - spectrometer\n    any: null\nlink:\n  buyer_from: signal.buyer_id\n  unit_from: details.lab_head\n  expected_purchase_from: signal.expected_purchase or details.needs_class\nllm_steps: []\nwindow:\n  min_days: 180\n  max_days: 730\n  typical_days: 400\nscore:\n  base: 0.2\n  add:\n  - when: details.funders != None\n    value: 0.05\n  - when: details.needs_class in ['sequencer', 'mass_spectrometer']\n    value: 0.1\n  - when: buyer.has_prior_tender_same_cpv == True\n    value: 0.1\nexpected_cpv_prefixes:\n- '38'\nsuppliers_served: []\nbacktest:\n  run_id: fac-20261129-015822\n  train:\n    hits: 1\n    false_alarms: 13\n    pending: 20\n    precision: 0.0714\n    median_lead_days: 269.0\n    share_over_365: 0.0\n    share_under_180: 0.0\n    buyers: 1\n    countries: 1\n    hits_missed_by_baselines: 0\n    cost_per_hit_usd: 0.059993\n  test:\n    hits: 2\n    false_alarms: 5\n    pending: 22\n    precision: 0.2857\n    median_lead_days: 680.0\n    share_over_365: 1.0\n    share_under_180: 0.0\n    buyers: 2\n    countries: 2\n    hits_missed_by_baselines: 2\n    cost_per_hit_usd: 0.032552\n  fold2_test:\n    hits: 1\n    false_alarms: 4\n    pending: 23\n    precision: 0.2\n    median_lead_days: 723.0\n    share_over_365: 1.0\n    share_under_180: 0.0\n    buyers: 1\n    countries: 1\n    hits_missed_by_baselines: 1\n    cost_per_hit_usd: 0.065105\n  gate:\n  - name: min_hits\n    passed: false\n    value: 2\n    threshold: 5\n  - name: min_buyers\n    passed: false\n    value: 2\n    threshold: 3\n  - name: min_precision\n    passed: true\n    value: 0.2857\n    threshold: 0.1\n  - name: min_median_lead_days\n    passed: true\n    value: 680.0\n    threshold: 180\n  - name: beats_baselines\n    passed: true\n    value:\n      hits_missed_by_baselines: 2\n      median_lead_advantage_days: 475.0\n    threshold:\n      min_beats_baseline_hits: 2\n      or_median_lead_advantage_days: 90\n      baseline_median_lead_days: 205.0\n  - name: stable_two_folds\n    passed: true\n    value:\n      fold1:\n        hits: 1\n        precision: 0.25\n      fold2:\n        hits: 1\n        precision: 0.2\n    threshold:\n      min_hits_each_fold: 1\n      min_precision_each_fold: 0.1\n  - name: max_cost_per_hit_usd\n    passed: true\n    value: 0.032552\n    threshold: 0.5\n  gate_passed: false\n  consecutive_fails: 2\nretired_reason: null\n",
+  "example_chain_ids": []
+ },
+ {
+  "playbook": {
+   "id": "pb-pin-imaging-radiotherapy-hospital",
+   "version": 1,
+   "status": "candidate",
+   "origin": "proposed",
+   "name": "Hospital prior information notice for MRI, CT, PET or linac",
+   "fields": {
+    "cpv_prefixes": [
+     "331"
+    ],
+    "buyer_types": [
+     "hospital",
+     "region"
+    ]
+   },
+   "countries": "all",
+   "trigger": {
+    "family": "contract_clock",
+    "kinds": [
+     "prior_info_notice"
+    ],
+    "sources": [
+     "ted",
+     "doffin",
+     "hilma",
+     "boamp",
+     "placsp",
+     "tenderned",
+     "mercell",
+     "simap",
+     "etenders_ie",
+     "udbud",
+     "eu_supply",
+     "ezak_cz",
+     "uvo",
+     "enarocanje"
+    ],
+    "rules": {
+     "all": [
+      {
+       "field": "text",
+       "op": "regex",
+       "value": "magnetic resonance|MRI|computed tomography|CT scanner|PET/CT|PET-CT|positron|linear accelerator|radiotherapy"
+      }
+     ],
+     "any": null
+    }
+   },
+   "link": {
+    "buyer_from": "signal.buyer_id",
+    "unit_from": null,
+    "expected_purchase_from": "signal.title"
+   },
+   "llm_steps": [],
+   "window": {
+    "min_days": 180,
+    "max_days": 720,
+    "typical_days": 400
+   },
+   "score": {
+    "base": 0.4,
+    "add": [
+     {
+      "when": "value_tier in ['1M-10M', '>10M']",
+      "value": 0.15
+     },
+     {
+      "when": "buyer.has_prior_tender_same_cpv == True",
+      "value": 0.05
+     }
+    ]
+   },
+   "expected_cpv_prefixes": [
+    "331"
+   ],
+   "suppliers_served": [],
+   "backtest": {
+    "run_id": "fac-20261129-015822",
+    "train": {
+     "hits": 0,
+     "false_alarms": 0,
+     "pending": 0,
+     "precision": null,
+     "median_lead_days": null,
+     "share_over_365": null,
+     "share_under_180": null,
+     "buyers": 0,
+     "countries": 0,
+     "hits_missed_by_baselines": 0,
+     "cost_per_hit_usd": null
+    },
+    "test": {
+     "hits": 0,
+     "false_alarms": 0,
+     "pending": 0,
+     "precision": null,
+     "median_lead_days": null,
+     "share_over_365": null,
+     "share_under_180": null,
+     "buyers": 0,
+     "countries": 0,
+     "hits_missed_by_baselines": 0,
+     "cost_per_hit_usd": null
+    },
+    "fold2_test": {
+     "hits": 0,
+     "false_alarms": 0,
+     "pending": 0,
+     "precision": null,
+     "median_lead_days": null,
+     "share_over_365": null,
+     "share_under_180": null,
+     "buyers": 0,
+     "countries": 0,
+     "hits_missed_by_baselines": 0,
+     "cost_per_hit_usd": null
+    },
+    "gate": [
+     {
+      "name": "min_hits",
+      "passed": false,
+      "value": 0,
+      "threshold": 5
+     },
+     {
+      "name": "min_buyers",
+      "passed": false,
+      "value": 0,
+      "threshold": 3
+     },
+     {
+      "name": "min_precision",
+      "passed": false,
+      "value": null,
+      "threshold": 0.1
+     },
+     {
+      "name": "min_median_lead_days",
+      "passed": false,
+      "value": null,
+      "threshold": 180
+     },
+     {
+      "name": "beats_baselines",
+      "passed": false,
+      "value": {
+       "hits_missed_by_baselines": 0,
+       "median_lead_advantage_days": null
+      },
+      "threshold": {
+       "min_beats_baseline_hits": 2,
+       "or_median_lead_advantage_days": 90,
+       "baseline_median_lead_days": 205.0
+      }
+     },
+     {
+      "name": "stable_two_folds",
+      "passed": false,
+      "value": {
+       "fold1": {
+        "hits": 0,
+        "precision": null
+       },
+       "fold2": {
+        "hits": 0,
+        "precision": null
+       }
+      },
+      "threshold": {
+       "min_hits_each_fold": 1,
+       "min_precision_each_fold": 0.1
+      }
+     },
+     {
+      "name": "max_cost_per_hit_usd",
+      "passed": false,
+      "value": null,
+      "threshold": 0.5
+     }
+    ],
+    "gate_passed": false,
+    "consecutive_fails": 1
+   },
+   "retired_reason": null
+  },
+  "note_md": "**Watches:** Prior information notices that name MRI, CT, PET or radiotherapy equipment, at hospitals and health regions.\n\n**Why it predicts a tender:** Big imaging systems have long lead times. A notice is a clear sign that a formal tender follows. The product is concrete.\n\n**Why new:** The live PIN playbook is broad across all instruments and devices. This one targets only the large imaging and radiotherapy class. It aims at a high-ticket purchase with a long lead.\n\n**Example chains:** no example chain yet.\n\n**Failure modes:** The notice is for service or maintenance of existing scanners. The buyer waits more than 24 months. The word MRI may match unrelated text.\n\n**Does not work:** Non-hospital buyers. Small devices like ultrasound or monitors.\n",
+  "yaml_text": "id: pb-pin-imaging-radiotherapy-hospital\nversion: 1\nstatus: candidate\norigin: proposed\nname: Hospital prior information notice for MRI, CT, PET or linac\nfields:\n  cpv_prefixes:\n  - '331'\n  buyer_types:\n  - hospital\n  - region\ncountries: all\ntrigger:\n  family: contract_clock\n  kinds:\n  - prior_info_notice\n  sources:\n  - ted\n  - doffin\n  - hilma\n  - boamp\n  - placsp\n  - tenderned\n  - mercell\n  - simap\n  - etenders_ie\n  - udbud\n  - eu_supply\n  - ezak_cz\n  - uvo\n  - enarocanje\n  rules:\n    all:\n    - field: text\n      op: regex\n      value: magnetic resonance|MRI|computed tomography|CT scanner|PET/CT|PET-CT|positron|linear accelerator|radiotherapy\n    any: null\nlink:\n  buyer_from: signal.buyer_id\n  unit_from: null\n  expected_purchase_from: signal.title\nllm_steps: []\nwindow:\n  min_days: 180\n  max_days: 720\n  typical_days: 400\nscore:\n  base: 0.4\n  add:\n  - when: value_tier in ['1M-10M', '>10M']\n    value: 0.15\n  - when: buyer.has_prior_tender_same_cpv == True\n    value: 0.05\nexpected_cpv_prefixes:\n- '331'\nsuppliers_served: []\nbacktest:\n  run_id: fac-20261129-015822\n  train:\n    hits: 0\n    false_alarms: 0\n    pending: 0\n    precision: null\n    median_lead_days: null\n    share_over_365: null\n    share_under_180: null\n    buyers: 0\n    countries: 0\n    hits_missed_by_baselines: 0\n    cost_per_hit_usd: null\n  test:\n    hits: 0\n    false_alarms: 0\n    pending: 0\n    precision: null\n    median_lead_days: null\n    share_over_365: null\n    share_under_180: null\n    buyers: 0\n    countries: 0\n    hits_missed_by_baselines: 0\n    cost_per_hit_usd: null\n  fold2_test:\n    hits: 0\n    false_alarms: 0\n    pending: 0\n    precision: null\n    median_lead_days: null\n    share_over_365: null\n    share_under_180: null\n    buyers: 0\n    countries: 0\n    hits_missed_by_baselines: 0\n    cost_per_hit_usd: null\n  gate:\n  - name: min_hits\n    passed: false\n    value: 0\n    threshold: 5\n  - name: min_buyers\n    passed: false\n    value: 0\n    threshold: 3\n  - name: min_precision\n    passed: false\n    value: null\n    threshold: 0.1\n  - name: min_median_lead_days\n    passed: false\n    value: null\n    threshold: 180\n  - name: beats_baselines\n    passed: false\n    value:\n      hits_missed_by_baselines: 0\n      median_lead_advantage_days: null\n    threshold:\n      min_beats_baseline_hits: 2\n      or_median_lead_advantage_days: 90\n      baseline_median_lead_days: 205.0\n  - name: stable_two_folds\n    passed: false\n    value:\n      fold1:\n        hits: 0\n        precision: null\n      fold2:\n        hits: 0\n        precision: null\n    threshold:\n      min_hits_each_fold: 1\n      min_precision_each_fold: 0.1\n  - name: max_cost_per_hit_usd\n    passed: false\n    value: null\n    threshold: 0.5\n  gate_passed: false\n  consecutive_fails: 1\nretired_reason: null\n",
+  "example_chain_ids": []
+ },
+ {
+  "playbook": {
+   "id": "pb-single-bid-instrument-followon",
+   "version": 1,
+   "status": "candidate",
+   "origin": "proposed",
+   "name": "Single-bid instrument award leads to follow-on purchase",
+   "fields": {
+    "cpv_prefixes": [
+     "38",
+     "33"
+    ],
+    "buyer_types": [
+     "university",
+     "hospital",
+     "research_institute"
+    ]
+   },
+   "countries": "all",
+   "trigger": {
+    "family": "contract_clock",
+    "kinds": [
+     "single_bid_award"
+    ],
+    "sources": [
+     "hilma",
+     "ted",
+     "usp_at"
+    ],
+    "rules": {
+     "all": [
+      {
+       "field": "details.single_bid",
+       "op": "eq",
+       "value": true
+      },
+      {
+       "all": null,
+       "any": [
+        {
+         "field": "text",
+         "op": "keyword_list",
+         "value": "instruments"
+        },
+        {
+         "field": "text",
+         "op": "keyword_list",
+         "value": "lab_equipment"
+        },
+        {
+         "field": "text",
+         "op": "keyword_list",
+         "value": "medical_devices"
+        }
+       ]
+      }
+     ],
+     "any": null
+    }
+   },
+   "link": {
+    "buyer_from": "signal.buyer_id",
+    "unit_from": null,
+    "expected_purchase_from": "signal.expected_purchase or signal.title"
+   },
+   "llm_steps": [],
+   "window": {
+    "min_days": 365,
+    "max_days": 1095,
+    "typical_days": 730
+   },
+   "score": {
+    "base": 0.25,
+    "add": [
+     {
+      "when": "buyer.has_prior_tender_same_cpv == True",
+      "value": 0.1
+     },
+     {
+      "when": "value_tier in ['1M-10M', '>10M']",
+      "value": 0.1
+     }
+    ]
+   },
+   "expected_cpv_prefixes": [
+    "38",
+    "33"
+   ],
+   "suppliers_served": [],
+   "backtest": {
+    "run_id": "fac-20261129-015822",
+    "train": {
+     "hits": 0,
+     "false_alarms": 1,
+     "pending": 16,
+     "precision": 0.0,
+     "median_lead_days": null,
+     "share_over_365": null,
+     "share_under_180": null,
+     "buyers": 0,
+     "countries": 0,
+     "hits_missed_by_baselines": 0,
+     "cost_per_hit_usd": null
+    },
+    "test": {
+     "hits": 0,
+     "false_alarms": 3,
+     "pending": 59,
+     "precision": 0.0,
+     "median_lead_days": null,
+     "share_over_365": null,
+     "share_under_180": null,
+     "buyers": 0,
+     "countries": 0,
+     "hits_missed_by_baselines": 0,
+     "cost_per_hit_usd": null
+    },
+    "fold2_test": {
+     "hits": 0,
+     "false_alarms": 1,
+     "pending": 60,
+     "precision": 0.0,
+     "median_lead_days": null,
+     "share_over_365": null,
+     "share_under_180": null,
+     "buyers": 0,
+     "countries": 0,
+     "hits_missed_by_baselines": 0,
+     "cost_per_hit_usd": null
+    },
+    "gate": [
+     {
+      "name": "min_hits",
+      "passed": false,
+      "value": 0,
+      "threshold": 5
+     },
+     {
+      "name": "min_buyers",
+      "passed": false,
+      "value": 0,
+      "threshold": 3
+     },
+     {
+      "name": "min_precision",
+      "passed": false,
+      "value": 0.0,
+      "threshold": 0.1
+     },
+     {
+      "name": "min_median_lead_days",
+      "passed": false,
+      "value": null,
+      "threshold": 180
+     },
+     {
+      "name": "beats_baselines",
+      "passed": false,
+      "value": {
+       "hits_missed_by_baselines": 0,
+       "median_lead_advantage_days": null
+      },
+      "threshold": {
+       "min_beats_baseline_hits": 2,
+       "or_median_lead_advantage_days": 90,
+       "baseline_median_lead_days": 205.0
+      }
+     },
+     {
+      "name": "stable_two_folds",
+      "passed": false,
+      "value": {
+       "fold1": {
+        "hits": 0,
+        "precision": 0.0
+       },
+       "fold2": {
+        "hits": 0,
+        "precision": 0.0
+       }
+      },
+      "threshold": {
+       "min_hits_each_fold": 1,
+       "min_precision_each_fold": 0.1
+      }
+     },
+     {
+      "name": "max_cost_per_hit_usd",
+      "passed": false,
+      "value": null,
+      "threshold": 0.5
+     }
+    ],
+    "gate_passed": false,
+    "consecutive_fails": 2
+   },
+   "retired_reason": null
+  },
+  "note_md": "Watches awards with one bid for instruments, lab equipment or medical devices. One bidder means the buyer is tied to that product line. The buyer then comes back for add-ons, upgrades or a matching unit within one to three years.\n\nExample chain 1: no example chain yet.\nExample chain 2: no example chain yet.\n\nFailure modes: the follow-on may be bought without a public tender, as a direct award. The title match fails if the next tender uses a different product name. A single bid can come from a niche market, so no repeat is needed.\n\nDoes not work for: services, software and construction. Weak where single-bid awards are routine, such as small buyers with few suppliers.\n",
+  "yaml_text": "id: pb-single-bid-instrument-followon\nversion: 1\nstatus: candidate\norigin: proposed\nname: Single-bid instrument award leads to follow-on purchase\nfields:\n  cpv_prefixes:\n  - '38'\n  - '33'\n  buyer_types:\n  - university\n  - hospital\n  - research_institute\ncountries: all\ntrigger:\n  family: contract_clock\n  kinds:\n  - single_bid_award\n  sources:\n  - hilma\n  - ted\n  - usp_at\n  rules:\n    all:\n    - field: details.single_bid\n      op: eq\n      value: true\n    - all: null\n      any:\n      - field: text\n        op: keyword_list\n        value: instruments\n      - field: text\n        op: keyword_list\n        value: lab_equipment\n      - field: text\n        op: keyword_list\n        value: medical_devices\n    any: null\nlink:\n  buyer_from: signal.buyer_id\n  unit_from: null\n  expected_purchase_from: signal.expected_purchase or signal.title\nllm_steps: []\nwindow:\n  min_days: 365\n  max_days: 1095\n  typical_days: 730\nscore:\n  base: 0.25\n  add:\n  - when: buyer.has_prior_tender_same_cpv == True\n    value: 0.1\n  - when: value_tier in ['1M-10M', '>10M']\n    value: 0.1\nexpected_cpv_prefixes:\n- '38'\n- '33'\nsuppliers_served: []\nbacktest:\n  run_id: fac-20261129-015822\n  train:\n    hits: 0\n    false_alarms: 1\n    pending: 16\n    precision: 0.0\n    median_lead_days: null\n    share_over_365: null\n    share_under_180: null\n    buyers: 0\n    countries: 0\n    hits_missed_by_baselines: 0\n    cost_per_hit_usd: null\n  test:\n    hits: 0\n    false_alarms: 3\n    pending: 59\n    precision: 0.0\n    median_lead_days: null\n    share_over_365: null\n    share_under_180: null\n    buyers: 0\n    countries: 0\n    hits_missed_by_baselines: 0\n    cost_per_hit_usd: null\n  fold2_test:\n    hits: 0\n    false_alarms: 1\n    pending: 60\n    precision: 0.0\n    median_lead_days: null\n    share_over_365: null\n    share_under_180: null\n    buyers: 0\n    countries: 0\n    hits_missed_by_baselines: 0\n    cost_per_hit_usd: null\n  gate:\n  - name: min_hits\n    passed: false\n    value: 0\n    threshold: 5\n  - name: min_buyers\n    passed: false\n    value: 0\n    threshold: 3\n  - name: min_precision\n    passed: false\n    value: 0.0\n    threshold: 0.1\n  - name: min_median_lead_days\n    passed: false\n    value: null\n    threshold: 180\n  - name: beats_baselines\n    passed: false\n    value:\n      hits_missed_by_baselines: 0\n      median_lead_advantage_days: null\n    threshold:\n      min_beats_baseline_hits: 2\n      or_median_lead_advantage_days: 90\n      baseline_median_lead_days: 205.0\n  - name: stable_two_folds\n    passed: false\n    value:\n      fold1:\n        hits: 0\n        precision: 0.0\n      fold2:\n        hits: 0\n        precision: 0.0\n    threshold:\n      min_hits_each_fold: 1\n      min_precision_each_fold: 0.1\n  - name: max_cost_per_hit_usd\n    passed: false\n    value: null\n    threshold: 0.5\n  gate_passed: false\n  consecutive_fails: 2\nretired_reason: null\n",
+  "example_chain_ids": []
+ },
+ {
+  "playbook": {
+   "id": "pb-m-pin-names-equipment",
+   "version": 1,
+   "status": "live",
+   "origin": "mined",
+   "name": "Prior information notice names an instrument or medical device, tender follows",
+   "fields": {
+    "cpv_prefixes": [],
+    "buyer_types": []
+   },
+   "countries": "all",
+   "trigger": {
+    "family": "contract_clock",
+    "kinds": [
+     "prior_info_notice"
+    ],
+    "sources": [],
+    "rules": {
+     "all": [
+      {
+       "field": "text",
+       "op": "exists",
+       "value": null
+      },
+      {
+       "all": null,
+       "any": [
+        {
+         "field": "text",
+         "op": "keyword_list",
+         "value": "instruments"
+        },
+        {
+         "field": "text",
+         "op": "keyword_list",
+         "value": "lab_equipment"
+        },
+        {
+         "field": "text",
+         "op": "keyword_list",
+         "value": "medical_devices"
+        }
+       ]
+      }
+     ],
+     "any": null
+    }
+   },
+   "link": {
+    "buyer_from": "signal.buyer_id",
+    "unit_from": null,
+    "expected_purchase_from": "text"
+   },
+   "llm_steps": [],
+   "window": {
+    "min_days": 120,
+    "max_days": 1100,
+    "typical_days": 350
+   },
+   "score": {
+    "base": 0.3,
+    "add": [
+     {
+      "when": "buyer.buyer_type in ['university', 'research_institute', 'hospital']",
+      "value": 0.15
+     },
+     {
+      "when": "buyer.has_prior_tender_same_cpv == True",
+      "value": 0.1
+     }
+    ]
+   },
+   "expected_cpv_prefixes": [],
+   "suppliers_served": [
+    "sup-instruments"
+   ],
+   "backtest": {
+    "run_id": "fac-20261129-015822",
+    "train": {
+     "hits": 10,
+     "false_alarms": 7,
+     "pending": 27,
+     "precision": 0.5882,
+     "median_lead_days": 471.0,
+     "share_over_365": 0.6,
+     "share_under_180": 0.2,
+     "buyers": 7,
+     "countries": 2,
+     "hits_missed_by_baselines": 0,
+     "cost_per_hit_usd": 0.0
+    },
+    "test": {
+     "hits": 10,
+     "false_alarms": 4,
+     "pending": 60,
+     "precision": 0.7143,
+     "median_lead_days": 541.0,
+     "share_over_365": 0.6,
+     "share_under_180": 0.0,
+     "buyers": 4,
+     "countries": 1,
+     "hits_missed_by_baselines": 0,
+     "cost_per_hit_usd": 0.0
+    },
+    "fold2_test": {
+     "hits": 3,
+     "false_alarms": 4,
+     "pending": 69,
+     "precision": 0.4286,
+     "median_lead_days": 449.0,
+     "share_over_365": 0.667,
+     "share_under_180": 0.0,
+     "buyers": 2,
+     "countries": 1,
+     "hits_missed_by_baselines": 1,
+     "cost_per_hit_usd": 0.0
+    },
+    "gate": [
+     {
+      "name": "min_hits",
+      "passed": true,
+      "value": 6,
+      "threshold": 5
+     },
+     {
+      "name": "min_buyers",
+      "passed": true,
+      "value": 4,
+      "threshold": 3
+     },
+     {
+      "name": "min_precision",
+      "passed": true,
+      "value": 0.7143,
+      "threshold": 0.1
+     },
+     {
+      "name": "min_median_lead_days",
+      "passed": true,
+      "value": 541.0,
+      "threshold": 180
+     },
+     {
+      "name": "beats_baselines",
+      "passed": true,
+      "value": {
+       "hits_missed_by_baselines": 0,
+       "median_lead_advantage_days": 336.0
+      },
+      "threshold": {
+       "min_beats_baseline_hits": 2,
+       "or_median_lead_advantage_days": 90,
+       "baseline_median_lead_days": 205.0
+      }
+     },
+     {
+      "name": "stable_two_folds",
+      "passed": true,
+      "value": {
+       "fold1": {
+        "hits": 10,
+        "precision": 0.8333
+       },
+       "fold2": {
+        "hits": 3,
+        "precision": 0.4286
+       }
+      },
+      "threshold": {
+       "min_hits_each_fold": 1,
+       "min_precision_each_fold": 0.1
+      }
+     },
+     {
+      "name": "max_cost_per_hit_usd",
+      "passed": true,
+      "value": 0.0,
+      "threshold": 0.5
+     }
+    ],
+    "gate_passed": true,
+    "consecutive_fails": 0
+   },
+   "retired_reason": null
+  },
+  "note_md": "**Watches:** prior information notices (PINs) whose title or quote names an instrument, lab equipment or medical device. A PIN means the buyer has planned a purchase. The real tender often comes many months later, from the same buyer, for the same product.\n\n**Example chains:**\n- University of Turku wide-field light microscope PIN (2023-05-19, https://ted.europa.eu/en/notice/-/detail/301477-2023). Tender \"Upgrade to an existing widefield microscope\" followed on 2026-05-08, 1085 days later.\n- Helse S\u00f8r-\u00d8st and Helse Nord pain pump market dialogue (2025-06-02, https://doffin.no/en/Notice/Details/2025-108680). Tender for pain pumps followed on 2026-01-16, 228 days later.\n\n**Mined lead time:** 96 to 1085 days, median 348. Seven chains from seven buyers.\n\n**Failure modes:**\n- Market dialogues that never become a tender.\n- Tenders that are split or renamed, so the product words do not match.\n- Tenders that come sooner than 120 days or later than 1100 days.\n- Framework renewals, where the PIN is a routine notice.\n\n**Weak fields:** services, works and software PINs. Equipment keywords in a services PIN give false alarms. Also weak for buyers outside the university, research and hospital groups, which get a lower score.\n",
+  "yaml_text": "id: pb-m-pin-names-equipment\nversion: 1\nstatus: live\norigin: mined\nname: Prior information notice names an instrument or medical device, tender follows\nfields:\n  cpv_prefixes: []\n  buyer_types: []\ncountries: all\ntrigger:\n  family: contract_clock\n  kinds:\n  - prior_info_notice\n  sources: []\n  rules:\n    all:\n    - field: text\n      op: exists\n      value: null\n    - all: null\n      any:\n      - field: text\n        op: keyword_list\n        value: instruments\n      - field: text\n        op: keyword_list\n        value: lab_equipment\n      - field: text\n        op: keyword_list\n        value: medical_devices\n    any: null\nlink:\n  buyer_from: signal.buyer_id\n  unit_from: null\n  expected_purchase_from: text\nllm_steps: []\nwindow:\n  min_days: 120\n  max_days: 1100\n  typical_days: 350\nscore:\n  base: 0.3\n  add:\n  - when: buyer.buyer_type in ['university', 'research_institute', 'hospital']\n    value: 0.15\n  - when: buyer.has_prior_tender_same_cpv == True\n    value: 0.1\nexpected_cpv_prefixes: []\nsuppliers_served:\n- sup-instruments\nbacktest:\n  run_id: fac-20261129-015822\n  train:\n    hits: 10\n    false_alarms: 7\n    pending: 27\n    precision: 0.5882\n    median_lead_days: 471.0\n    share_over_365: 0.6\n    share_under_180: 0.2\n    buyers: 7\n    countries: 2\n    hits_missed_by_baselines: 0\n    cost_per_hit_usd: 0.0\n  test:\n    hits: 10\n    false_alarms: 4\n    pending: 60\n    precision: 0.7143\n    median_lead_days: 541.0\n    share_over_365: 0.6\n    share_under_180: 0.0\n    buyers: 4\n    countries: 1\n    hits_missed_by_baselines: 0\n    cost_per_hit_usd: 0.0\n  fold2_test:\n    hits: 3\n    false_alarms: 4\n    pending: 69\n    precision: 0.4286\n    median_lead_days: 449.0\n    share_over_365: 0.667\n    share_under_180: 0.0\n    buyers: 2\n    countries: 1\n    hits_missed_by_baselines: 1\n    cost_per_hit_usd: 0.0\n  gate:\n  - name: min_hits\n    passed: true\n    value: 6\n    threshold: 5\n  - name: min_buyers\n    passed: true\n    value: 4\n    threshold: 3\n  - name: min_precision\n    passed: true\n    value: 0.7143\n    threshold: 0.1\n  - name: min_median_lead_days\n    passed: true\n    value: 541.0\n    threshold: 180\n  - name: beats_baselines\n    passed: true\n    value:\n      hits_missed_by_baselines: 0\n      median_lead_advantage_days: 336.0\n    threshold:\n      min_beats_baseline_hits: 2\n      or_median_lead_advantage_days: 90\n      baseline_median_lead_days: 205.0\n  - name: stable_two_folds\n    passed: true\n    value:\n      fold1:\n        hits: 10\n        precision: 0.8333\n      fold2:\n        hits: 3\n        precision: 0.4286\n    threshold:\n      min_hits_each_fold: 1\n      min_precision_each_fold: 0.1\n  - name: max_cost_per_hit_usd\n    passed: true\n    value: 0.0\n    threshold: 0.5\n  gate_passed: true\n  consecutive_fails: 0\nretired_reason: null\n",
+  "example_chain_ids": []
+ }
+]

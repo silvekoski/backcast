@@ -1,0 +1,295 @@
+{
+ "lines": [
+  {
+   "calls": 1285,
+   "cost_usd": 0.867074,
+   "model": "anthropic/claude-haiku-5.5",
+   "step": "paper_extract",
+   "workstream": "ws3"
+  },
+  {
+   "calls": 71,
+   "cost_usd": 0.759274,
+   "model": "anthropic/claude-sonnet-5.5",
+   "step": "judge",
+   "workstream": "detective"
+  },
+  {
+   "calls": 1176,
+   "cost_usd": 0.256174,
+   "model": "anthropic/claude-haiku-5.5",
+   "step": "grant_extract",
+   "workstream": "ws2"
+  },
+  {
+   "calls": 705,
+   "cost_usd": 0.183055,
+   "model": "anthropic/claude-haiku-5.5",
+   "step": "cordis_extract",
+   "workstream": "ws2"
+  },
+  {
+   "calls": 234,
+   "cost_usd": 0.072251,
+   "model": "anthropic/claude-haiku-5.5",
+   "step": "minutes_extract",
+   "workstream": "ws2"
+  },
+  {
+   "calls": 308,
+   "cost_usd": 0.028475,
+   "model": "anthropic/claude-haiku-5.5",
+   "step": "fitout_extract",
+   "workstream": "ws5"
+  },
+  {
+   "calls": 6,
+   "cost_usd": 0.0193,
+   "model": "anthropic/claude-sonnet-5.5",
+   "step": "adjudicate_hit",
+   "workstream": "ws1"
+  },
+  {
+   "calls": 10,
+   "cost_usd": 0.012778,
+   "model": "anthropic/claude-haiku-5.5",
+   "step": "roomtype_suggest",
+   "workstream": "ws5"
+  },
+  {
+   "calls": 3,
+   "cost_usd": 0.00835,
+   "model": "anthropic/claude-haiku-5.5",
+   "step": "supplier_draft:sup-labfurniture",
+   "workstream": "ws6"
+  },
+  {
+   "calls": 24,
+   "cost_usd": 0.008349,
+   "model": "anthropic/claude-haiku-5.5",
+   "step": "plan_rooms",
+   "workstream": "ws5"
+  },
+  {
+   "calls": 3,
+   "cost_usd": 0.008198,
+   "model": "anthropic/claude-haiku-5.5",
+   "step": "keywords:el",
+   "workstream": "ws2"
+  },
+  {
+   "calls": 3,
+   "cost_usd": 0.00692,
+   "model": "anthropic/claude-haiku-5.5",
+   "step": "supplier_draft:sup-instruments",
+   "workstream": "ws6"
+  },
+  {
+   "calls": 5,
+   "cost_usd": 0.006812,
+   "model": "anthropic/claude-haiku-5.5",
+   "step": "paper_extract_smoke",
+   "workstream": "ws3"
+  },
+  {
+   "calls": 43,
+   "cost_usd": 0.006717,
+   "model": "anthropic/claude-haiku-5.5",
+   "step": "desk_review",
+   "workstream": "desk"
+  },
+  {
+   "calls": 4,
+   "cost_usd": 0.003991,
+   "model": "anthropic/claude-haiku-5.5",
+   "step": "debug_direct",
+   "workstream": "ws3"
+  },
+  {
+   "calls": 2,
+   "cost_usd": 0.003865,
+   "model": "anthropic/claude-haiku-5.5",
+   "step": "keywords:fi",
+   "workstream": "ws2"
+  },
+  {
+   "calls": 53,
+   "cost_usd": 0.003813,
+   "model": "anthropic/claude-haiku-5.5",
+   "step": "terms",
+   "workstream": "detective"
+  },
+  {
+   "calls": 2,
+   "cost_usd": 0.003693,
+   "model": "anthropic/claude-haiku-5.5",
+   "step": "keywords:sk",
+   "workstream": "ws2"
+  },
+  {
+   "calls": 2,
+   "cost_usd": 0.003678,
+   "model": "anthropic/claude-haiku-5.5",
+   "step": "keywords:it",
+   "workstream": "ws2"
+  },
+  {
+   "calls": 1,
+   "cost_usd": 0.002161,
+   "model": "anthropic/claude-haiku-5.5",
+   "step": "keywords:lt",
+   "workstream": "ws2"
+  },
+  {
+   "calls": 1,
+   "cost_usd": 0.002132,
+   "model": "anthropic/claude-haiku-5.5",
+   "step": "keywords:lv",
+   "workstream": "ws2"
+  },
+  {
+   "calls": 1,
+   "cost_usd": 0.002089,
+   "model": "anthropic/claude-haiku-5.5",
+   "step": "keywords:sl",
+   "workstream": "ws2"
+  },
+  {
+   "calls": 1,
+   "cost_usd": 0.00191,
+   "model": "anthropic/claude-haiku-5.5",
+   "step": "keywords:da",
+   "workstream": "ws2"
+  },
+  {
+   "calls": 1,
+   "cost_usd": 0.001909,
+   "model": "anthropic/claude-haiku-5.5",
+   "step": "keywords:et",
+   "workstream": "ws2"
+  },
+  {
+   "calls": 1,
+   "cost_usd": 0.001907,
+   "model": "anthropic/claude-haiku-5.5",
+   "step": "supplier_draft:sup-medtech",
+   "workstream": "ws6"
+  },
+  {
+   "calls": 1,
+   "cost_usd": 0.001842,
+   "model": "anthropic/claude-haiku-5.5",
+   "step": "keywords:is",
+   "workstream": "ws2"
+  },
+  {
+   "calls": 1,
+   "cost_usd": 0.001797,
+   "model": "anthropic/claude-haiku-5.5",
+   "step": "keywords:bg",
+   "workstream": "ws2"
+  },
+  {
+   "calls": 1,
+   "cost_usd": 0.001728,
+   "model": "anthropic/claude-haiku-5.5",
+   "step": "keywords:pt",
+   "workstream": "ws2"
+  },
+  {
+   "calls": 1,
+   "cost_usd": 0.001691,
+   "model": "anthropic/claude-haiku-5.5",
+   "step": "keywords:fr",
+   "workstream": "ws2"
+  },
+  {
+   "calls": 1,
+   "cost_usd": 0.001617,
+   "model": "anthropic/claude-haiku-5.5",
+   "step": "keywords:nl",
+   "workstream": "ws2"
+  },
+  {
+   "calls": 1,
+   "cost_usd": 0.001615,
+   "model": "anthropic/claude-haiku-5.5",
+   "step": "keywords:no",
+   "workstream": "ws2"
+  },
+  {
+   "calls": 1,
+   "cost_usd": 0.001588,
+   "model": "anthropic/claude-haiku-5.5",
+   "step": "keywords:de",
+   "workstream": "ws2"
+  },
+  {
+   "calls": 1,
+   "cost_usd": 0.001546,
+   "model": "anthropic/claude-haiku-5.5",
+   "step": "keywords:hr",
+   "workstream": "ws2"
+  },
+  {
+   "calls": 1,
+   "cost_usd": 0.001516,
+   "model": "anthropic/claude-haiku-5.5",
+   "step": "keywords:pl",
+   "workstream": "ws2"
+  },
+  {
+   "calls": 1,
+   "cost_usd": 0.001506,
+   "model": "anthropic/claude-haiku-5.5",
+   "step": "keywords:sv",
+   "workstream": "ws2"
+  },
+  {
+   "calls": 1,
+   "cost_usd": 0.001474,
+   "model": "anthropic/claude-haiku-5.5",
+   "step": "keywords:es",
+   "workstream": "ws2"
+  },
+  {
+   "calls": 1,
+   "cost_usd": 0.001379,
+   "model": "anthropic/claude-haiku-5.5",
+   "step": "keywords:hu",
+   "workstream": "ws2"
+  },
+  {
+   "calls": 1,
+   "cost_usd": 0.001282,
+   "model": "anthropic/claude-haiku-5.5",
+   "step": "keywords:cs",
+   "workstream": "ws2"
+  },
+  {
+   "calls": 1,
+   "cost_usd": 0.001106,
+   "model": "anthropic/claude-haiku-5.5",
+   "step": "keywords:ro",
+   "workstream": "ws2"
+  },
+  {
+   "calls": 1,
+   "cost_usd": 0.001098,
+   "model": "anthropic/claude-haiku-5.5",
+   "step": "keywords:en",
+   "workstream": "ws2"
+  },
+  {
+   "calls": 2,
+   "cost_usd": 9.8e-05,
+   "model": "anthropic/claude-haiku-5.5",
+   "step": "smoke",
+   "workstream": "dev"
+  }
+ ],
+ "remaining_usd": 27.702242,
+ "spent_usd": 2.297758,
+ "stop_usd": 27.0,
+ "total_usd": 30.0
+}
