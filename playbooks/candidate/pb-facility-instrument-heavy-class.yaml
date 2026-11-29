@@ -1,0 +1,140 @@
+id: pb-facility-instrument-heavy-class
+version: 1
+status: candidate
+origin: proposed
+name: Core facility runs a heavy instrument seen in papers
+fields:
+  cpv_prefixes:
+  - '38'
+  buyer_types:
+  - university
+  - research_institute
+  - hospital
+countries: all
+trigger:
+  family: papers_grants
+  kinds:
+  - instrument_seen
+  sources:
+  - openalex
+  rules:
+    all:
+    - field: details.facility
+      op: exists
+      value: null
+    - field: details.instrument_class
+      op: in
+      value:
+      - mass_spectrometer
+      - electron_microscope
+      - confocal_microscope
+      - nmr
+      - micro_ct
+      - flow_cytometer
+      - sequencer
+    any: null
+link:
+  buyer_from: signal.buyer_id
+  unit_from: details.facility
+  expected_purchase_from: signal.expected_purchase or details.instrument_class
+llm_steps: []
+window:
+  min_days: 365
+  max_days: 1095
+  typical_days: 730
+score:
+  base: 0.2
+  add:
+  - when: details.grant_ids != None
+    value: 0.05
+  - when: buyer.has_prior_tender_same_cpv == True
+    value: 0.1
+  - when: buyer.n_tenders_before >= 3
+    value: 0.1
+expected_cpv_prefixes:
+- '38'
+suppliers_served:
+- sup-instruments
+backtest:
+  run_id: fac-20261129-015822
+  train:
+    hits: 0
+    false_alarms: 16
+    pending: 36
+    precision: 0.0
+    median_lead_days: null
+    share_over_365: null
+    share_under_180: null
+    buyers: 0
+    countries: 0
+    hits_missed_by_baselines: 0
+    cost_per_hit_usd: null
+  test:
+    hits: 2
+    false_alarms: 5
+    pending: 40
+    precision: 0.2857
+    median_lead_days: 603.0
+    share_over_365: 1.0
+    share_under_180: 0.0
+    buyers: 2
+    countries: 1
+    hits_missed_by_baselines: 1
+    cost_per_hit_usd: 0.374351
+  fold2_test:
+    hits: 0
+    false_alarms: 2
+    pending: 44
+    precision: 0.0
+    median_lead_days: null
+    share_over_365: null
+    share_under_180: null
+    buyers: 0
+    countries: 0
+    hits_missed_by_baselines: 0
+    cost_per_hit_usd: null
+  gate:
+  - name: min_hits
+    passed: false
+    value: 2
+    threshold: 5
+  - name: min_buyers
+    passed: false
+    value: 2
+    threshold: 3
+  - name: min_precision
+    passed: true
+    value: 0.2857
+    threshold: 0.1
+  - name: min_median_lead_days
+    passed: true
+    value: 603.0
+    threshold: 180
+  - name: beats_baselines
+    passed: true
+    value:
+      hits_missed_by_baselines: 1
+      median_lead_advantage_days: 398.0
+    threshold:
+      min_beats_baseline_hits: 2
+      or_median_lead_advantage_days: 90
+      baseline_median_lead_days: 205.0
+  - name: stable_two_folds
+    passed: false
+    value:
+      fold1:
+        hits: 2
+        precision: 0.4
+      fold2:
+        hits: 0
+        precision: 0.0
+    threshold:
+      min_hits_each_fold: 1
+      min_precision_each_fold: 0.1
+  - name: max_cost_per_hit_usd
+    passed: true
+    value: 0.374351
+    threshold: 0.5
+  gate_passed: false
+  consecutive_fails: 2
+retired_reason: null

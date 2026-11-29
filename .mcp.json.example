@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "backcast": {
+      "command": "uv",
+      "args": ["run", "--directory", "/absolute/path/to/backcast", "python", "-m", "backcast.mcp_server"]
+    }
+  }
+}

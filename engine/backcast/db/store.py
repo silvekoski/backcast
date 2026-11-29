@@ -131,7 +131,7 @@ def build_duckdb() -> Path:
     con = duckdb.connect(tmp.as_posix())
     src = connect()
     for name in TABLES:
-        con.register("t", src.execute(f"SELECT * FROM {name}").arrow())
+        con.register("t", src.execute(f"SELECT * FROM {name}").to_arrow_table())
         con.execute(f"CREATE TABLE {name} AS SELECT * FROM t")
         con.unregister("t")
     con.close()

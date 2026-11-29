@@ -71,7 +71,7 @@ def _cpv_depth(signal_cpvs: list[str], line_cpvs: list[str]) -> tuple[int, str]:
     for s in filter(None, map(_cpv, signal_cpvs)):
         for c in filter(None, map(_cpv, line_cpvs)):
             if s.startswith(c) or c.startswith(s):
-                d = min(len(s), len(c))
+                d = len(c) if s.startswith(c) else min(len(s), 3)  # a broader signal code is a category match only
                 if d > best:
                     best, why = d, f"{s} ~ {c}"
     return best, why
@@ -98,9 +98,9 @@ def score_line(line: ProductLine, text: str, cpv_prefixes: list[str], classes: l
     if kw:
         score += W_KEYWORD
         reasons.append("keyword " + ", ".join(kw[:3]))
-    models = _hits(text, line.models)
+    models = _hits(text, line.models) if score > 0 else []
     words = {w for p in line.key_specs + line.use_cases for w in re.findall(r"[a-z0-9-]{4,}", p.casefold())} - _STOP
-    spec = sorted(w for w in words if re.search(rf"\b{re.escape(w)}", text))
+    spec = sorted(w for w in words if re.search(rf"\b{re.escape(w)}", text)) if score > 0 and not models else []
     if score > 0 and (models or len(spec) >= 2):  # specs refine a match, they never start one
         score += W_SPEC
         reasons.append("model " + ", ".join(models[:2]) if models else "spec or use case " + ", ".join(spec[:3]))

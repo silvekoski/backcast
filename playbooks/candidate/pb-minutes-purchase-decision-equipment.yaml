@@ -1,0 +1,140 @@
+id: pb-minutes-purchase-decision-equipment
+version: 1
+status: candidate
+origin: proposed
+name: Board minutes decide to buy medical or lab equipment
+fields:
+  cpv_prefixes:
+  - '33'
+  - '38'
+  buyer_types:
+  - region
+  - hospital
+  - university
+countries: all
+trigger:
+  family: minutes
+  kinds:
+  - purchase_decision
+  sources:
+  - minutes
+  rules:
+    all:
+    - field: text
+      op: keyword_list
+      value: purchase_decision
+    - all: null
+      any:
+      - field: text
+        op: keyword_list
+        value: medical_devices
+      - field: text
+        op: keyword_list
+        value: instruments
+      - field: text
+        op: keyword_list
+        value: lab_equipment
+    any: null
+link:
+  buyer_from: signal.buyer_id
+  unit_from: null
+  expected_purchase_from: signal.title
+llm_steps: []
+window:
+  min_days: 90
+  max_days: 540
+  typical_days: 240
+score:
+  base: 0.3
+  add:
+  - when: value_tier in ['1M-10M', '>10M']
+    value: 0.15
+  - when: buyer.has_prior_tender_same_cpv == True
+    value: 0.1
+expected_cpv_prefixes:
+- '33'
+- '38'
+suppliers_served: []
+backtest:
+  run_id: fac-20261129-015822
+  train:
+    hits: 0
+    false_alarms: 0
+    pending: 0
+    precision: null
+    median_lead_days: null
+    share_over_365: null
+    share_under_180: null
+    buyers: 0
+    countries: 0
+    hits_missed_by_baselines: 0
+    cost_per_hit_usd: null
+  test:
+    hits: 0
+    false_alarms: 0
+    pending: 0
+    precision: null
+    median_lead_days: null
+    share_over_365: null
+    share_under_180: null
+    buyers: 0
+    countries: 0
+    hits_missed_by_baselines: 0
+    cost_per_hit_usd: null
+  fold2_test:
+    hits: 0
+    false_alarms: 0
+    pending: 0
+    precision: null
+    median_lead_days: null
+    share_over_365: null
+    share_under_180: null
+    buyers: 0
+    countries: 0
+    hits_missed_by_baselines: 0
+    cost_per_hit_usd: null
+  gate:
+  - name: min_hits
+    passed: false
+    value: 0
+    threshold: 5
+  - name: min_buyers
+    passed: false
+    value: 0
+    threshold: 3
+  - name: min_precision
+    passed: false
+    value: null
+    threshold: 0.1
+  - name: min_median_lead_days
+    passed: false
+    value: null
+    threshold: 180
+  - name: beats_baselines
+    passed: false
+    value:
+      hits_missed_by_baselines: 0
+      median_lead_advantage_days: null
+    threshold:
+      min_beats_baseline_hits: 2
+      or_median_lead_advantage_days: 90
+      baseline_median_lead_days: 205.0
+  - name: stable_two_folds
+    passed: false
+    value:
+      fold1:
+        hits: 0
+        precision: null
+      fold2:
+        hits: 0
+        precision: null
+    threshold:
+      min_hits_each_fold: 1
+      min_precision_each_fold: 0.1
+  - name: max_cost_per_hit_usd
+    passed: false
+    value: null
+    threshold: 0.5
+  gate_passed: false
+  consecutive_fails: 1
+retired_reason: null

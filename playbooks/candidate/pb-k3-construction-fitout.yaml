@@ -1,0 +1,147 @@
+id: pb-k3-construction-fitout
+version: 1
+status: candidate
+origin: human
+name: A lab or hospital building project is followed by fit-out tenders
+fields:
+  cpv_prefixes:
+  - '391'
+  - '384'
+  - '385'
+  - '389'
+  - '331'
+  - '323'
+  buyer_types:
+  - university
+  - research_institute
+  - hospital
+countries: all
+trigger:
+  family: permits_construction
+  kinds:
+  - construction_project
+  - zoning_plan
+  - building_announcement
+  sources: []
+  rules:
+    all:
+    - field: signal.buyer_id
+      op: exists
+      value: null
+    any:
+    - field: details.is_lab
+      op: eq
+      value: true
+    - field: details.is_new_build
+      op: eq
+      value: true
+link:
+  buyer_from: signal.buyer_id
+  unit_from: null
+  expected_purchase_from: '''fit-out of the new premises: laboratory furniture, fume hood, biosafety cabinet, incubator,
+    centrifuge, office furniture, audiovisual system'''
+llm_steps: []
+window:
+  min_days: 120
+  max_days: 1100
+  typical_days: 540
+score:
+  base: 0.5
+  add:
+  - when: details.is_lab == True
+    value: 0.15
+  - when: details.is_new_build == True
+    value: 0.1
+  - when: value_tier in ['1M-10M', '>10M']
+    value: 0.1
+expected_cpv_prefixes:
+- '391'
+- '384'
+- '385'
+- '389'
+- '331'
+- '323'
+suppliers_served: []
+backtest:
+  run_id: fac-20261129-015822
+  train:
+    hits: 1
+    false_alarms: 8
+    pending: 51
+    precision: 0.1111
+    median_lead_days: 201.0
+    share_over_365: 0.0
+    share_under_180: 0.0
+    buyers: 1
+    countries: 1
+    hits_missed_by_baselines: 0
+    cost_per_hit_usd: 0.0
+  test:
+    hits: 0
+    false_alarms: 11
+    pending: 80
+    precision: 0.0
+    median_lead_days: null
+    share_over_365: null
+    share_under_180: null
+    buyers: 0
+    countries: 0
+    hits_missed_by_baselines: 0
+    cost_per_hit_usd: null
+  fold2_test:
+    hits: 0
+    false_alarms: 8
+    pending: 80
+    precision: 0.0
+    median_lead_days: null
+    share_over_365: null
+    share_under_180: null
+    buyers: 0
+    countries: 0
+    hits_missed_by_baselines: 0
+    cost_per_hit_usd: null
+  gate:
+  - name: min_hits
+    passed: false
+    value: 0
+    threshold: 5
+  - name: min_buyers
+    passed: false
+    value: 0
+    threshold: 3
+  - name: min_precision
+    passed: false
+    value: 0.0
+    threshold: 0.1
+  - name: min_median_lead_days
+    passed: false
+    value: null
+    threshold: 180
+  - name: beats_baselines
+    passed: false
+    value:
+      hits_missed_by_baselines: 0
+      median_lead_advantage_days: null
+    threshold:
+      min_beats_baseline_hits: 2
+      or_median_lead_advantage_days: 90
+      baseline_median_lead_days: 205.0
+  - name: stable_two_folds
+    passed: false
+    value:
+      fold1:
+        hits: 0
+        precision: 0.0
+      fold2:
+        hits: 0
+        precision: 0.0
+    threshold:
+      min_hits_each_fold: 1
+      min_precision_each_fold: 0.1
+  - name: max_cost_per_hit_usd
+    passed: false
+    value: null
+    threshold: 0.5
+  gate_passed: false
+  consecutive_fails: 2
+retired_reason: null

@@ -134,7 +134,8 @@ _STOP = set("with from that this will have been their about other into also tend
             "purchase supply supplies delivery equipment system systems service services contract hankinta "
             "hankinnat toimitus laitteet laitteisto palvelut upphandling leverans anskaffelse levering beschaffung "
             "lieferung fourniture acquisition laboratory laboratorio laboratoire laboratorie laboratoriet facility "
-            "building rakennus rakennukseen uuteen".split())
+            "building rakennus rakennukseen uuteen instrument instruments instrumentation infrastructure "
+            "infrastructures research platform device devices".split())  # ws4: generic words gave one-word text hits
 _STOP |= PIN_WORDS
 # Words that say the notice buys parts, service or an upgrade for the item, not the item itself.
 _ACCESSORY = re.compile(r"\b(?:sample prep|preparation|accessor|spare part|maintenance|service agreement|service contract"

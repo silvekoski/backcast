@@ -1,0 +1,144 @@
+id: pb-k7-grant-names-instrument
+version: 1
+status: candidate
+origin: human
+name: An infrastructure grant or EU project names an instrument
+fields:
+  cpv_prefixes:
+  - '384'
+  - '385'
+  - '331'
+  buyer_types:
+  - university
+  - research_institute
+  - hospital
+countries: all
+trigger:
+  family: papers_grants
+  kinds:
+  - infrastructure_grant
+  - eu_project
+  sources:
+  - research_fi
+  - cordis
+  rules:
+    all:
+    - field: details.instruments_named
+      op: exists
+      value: null
+    any:
+    - field: details.funding_type
+      op: in
+      value:
+      - research_infrastructure
+      - equipment
+    - field: details.keyword_hits.instruments
+      op: exists
+      value: null
+    - field: details.keyword_hits.research_infrastructure
+      op: exists
+      value: null
+link:
+  buyer_from: signal.buyer_id
+  unit_from: null
+  expected_purchase_from: details.instruments_named or signal.expected_purchase
+llm_steps: []
+window:
+  min_days: 60
+  max_days: 900
+  typical_days: 400
+score:
+  base: 0.5
+  add:
+  - when: details.funding_type in ['research_infrastructure', 'equipment']
+    value: 0.15
+  - when: value_tier in ['1M-10M', '>10M']
+    value: 0.1
+  - when: buyer.has_prior_tender_same_cpv
+    value: 0.1
+expected_cpv_prefixes: []
+suppliers_served:
+- sup-instruments
+backtest:
+  run_id: fac-20261129-015822
+  train:
+    hits: 3
+    false_alarms: 46
+    pending: 94
+    precision: 0.0612
+    median_lead_days: 844.0
+    share_over_365: 1.0
+    share_under_180: 0.0
+    buyers: 3
+    countries: 1
+    hits_missed_by_baselines: 1
+    cost_per_hit_usd: 0.135758
+  test:
+    hits: 4
+    false_alarms: 13
+    pending: 91
+    precision: 0.2353
+    median_lead_days: 569.5
+    share_over_365: 1.0
+    share_under_180: 0.0
+    buyers: 3
+    countries: 2
+    hits_missed_by_baselines: 3
+    cost_per_hit_usd: 0.107763
+  fold2_test:
+    hits: 1
+    false_alarms: 4
+    pending: 92
+    precision: 0.2
+    median_lead_days: 438.0
+    share_over_365: 1.0
+    share_under_180: 0.0
+    buyers: 1
+    countries: 1
+    hits_missed_by_baselines: 1
+    cost_per_hit_usd: 0.431053
+  gate:
+  - name: min_hits
+    passed: false
+    value: 4
+    threshold: 5
+  - name: min_buyers
+    passed: true
+    value: 3
+    threshold: 3
+  - name: min_precision
+    passed: true
+    value: 0.2353
+    threshold: 0.1
+  - name: min_median_lead_days
+    passed: true
+    value: 569.5
+    threshold: 180
+  - name: beats_baselines
+    passed: true
+    value:
+      hits_missed_by_baselines: 3
+      median_lead_advantage_days: 364.5
+    threshold:
+      min_beats_baseline_hits: 2
+      or_median_lead_advantage_days: 90
+      baseline_median_lead_days: 205.0
+  - name: stable_two_folds
+    passed: true
+    value:
+      fold1:
+        hits: 3
+        precision: 0.2308
+      fold2:
+        hits: 1
+        precision: 0.2
+    threshold:
+      min_hits_each_fold: 1
+      min_precision_each_fold: 0.1
+  - name: max_cost_per_hit_usd
+    passed: true
+    value: 0.107763
+    threshold: 0.5
+  gate_passed: false
+  consecutive_fails: 2
+retired_reason: null

@@ -1,6 +1,6 @@
 # Backtest report
 
-Run `bt-20261129-015115`, generated 2026-11-29 01:56:12. Every number below comes from this run. The same numbers are in `ui/public/data/backtest.json` and in the backtest block of each playbook YAML.
+Run `bt-20261129-020416`, generated 2026-11-29T02:08:26. Every number below comes from this run. The same numbers are in `ui/public/data/backtest.json` and in the backtest block of each playbook YAML.
 
 ## How the backtest works
 
@@ -41,10 +41,13 @@ B1 and B2 also run through the same harness as predictions:
 | Playbook | Origin | Status | Hits | Distinct tenders | Strict hits | False alarms | Pending | Precision | Median lead | 365+ | <180 | Buyers | Countries | Missed by B1/B2 | Cost per hit (USD) | Base rate | Lift | Gate |
 |---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
 | pb-m-pin-names-equipment v1 | mined | live | 10 | 6 | 4 | 4 | 60 | 0.7143 | 541 | 60% | 0% | 4 | 1 | 0 | 0 | 0.2124 | 3.36 | pass |
+| pb-aging-heavy-instrument-repeated-use v1 | proposed | candidate | 0 | 0 | 0 | 0 | 2 | n/a | n/a | n/a | n/a | 0 | 0 | 0 | n/a | n/a | n/a | fail: min_hits, min_buyers, min_precision, min_median_lead_days, beats_baselines, stable_two_folds, max_cost_per_hit_usd |
 | pb-cancelled-instrument-retender v1 | proposed | candidate | 0 | 0 | 0 | 0 | 2 | n/a | n/a | n/a | n/a | 0 | 0 | 0 | n/a | n/a | n/a | fail: min_hits, min_buyers, min_precision, min_median_lead_days, beats_baselines, stable_two_folds, max_cost_per_hit_usd |
 | pb-construction-project-fitout-equipment v1 | mined | candidate | 0 | 0 | 0 | 15 | 77 | 0 | n/a | n/a | n/a | 0 | 0 | 0 | n/a | 0.234 | 0 | fail: min_hits, min_buyers, min_precision, min_median_lead_days, beats_baselines, stable_two_folds, max_cost_per_hit_usd |
+| pb-contract-end-single-bid-instrument v1 | proposed | candidate | 0 | 0 | 0 | 2 | 12 | 0 | n/a | n/a | n/a | 0 | 0 | 0 | n/a | 0.0878 | 0 | fail: min_hits, min_buyers, min_precision, min_median_lead_days, beats_baselines, stable_two_folds, max_cost_per_hit_usd |
 | pb-erc-project-names-instrument v1 | proposed | candidate | 0 | 0 | 0 | 2 | 7 | 0 | n/a | n/a | n/a | 0 | 0 | 0 | n/a | 0.2212 | 0 | fail: min_hits, min_buyers, min_precision, min_median_lead_days, beats_baselines, stable_two_folds, max_cost_per_hit_usd |
 | pb-facility-instrument-heavy-class v1 | proposed | candidate | 2 | 2 | 1 | 5 | 40 | 0.2857 | 603 | 100% | 0% | 2 | 1 | 1 | 0.3744 | 0.2653 | 1.08 | fail: min_hits, min_buyers, stable_two_folds |
+| pb-infra-grant-large-named-instrument v1 | proposed | candidate | 0 | 0 | 0 | 0 | 12 | n/a | n/a | n/a | n/a | 0 | 0 | 0 | n/a | n/a | n/a | fail: min_hits, min_buyers, min_precision, min_median_lead_days, beats_baselines, stable_two_folds, max_cost_per_hit_usd |
 | pb-k11-contract-end v1 | human | candidate | 38 | 34 | 2 | 76 | 1187 | 0.3333 | 140 | 10% | 68% | 28 | 14 | 17 | 0 | 0.1407 | 2.37 | fail: min_median_lead_days |
 | pb-k16-instrument-aging v1 | human | candidate | 4 | 2 | 2 | 10 | 41 | 0.2857 | 386 | 50% | 0% | 2 | 1 | 0 | 0.0133 | 0.1631 | 1.75 | fail: min_hits, min_buyers, stable_two_folds |
 | pb-k2-contract-termination v1 | human | candidate | 0 | 0 | 0 | 0 | 0 | n/a | n/a | n/a | n/a | 0 | 0 | 0 | n/a | n/a | n/a | fail: min_hits, min_buyers, min_precision, min_median_lead_days, beats_baselines, stable_two_folds, max_cost_per_hit_usd |
@@ -53,7 +56,10 @@ B1 and B2 also run through the same harness as predictions:
 | pb-k7-grant-names-instrument v1 | human | candidate | 4 | 4 | 1 | 13 | 91 | 0.2353 | 569.5 | 100% | 0% | 3 | 2 | 3 | 0.1078 | 0.1751 | 1.34 | fail: min_hits |
 | pb-m-hospital-pin-medical-device v1 | mined | candidate | 3 | 3 | 1 | 5 | 48 | 0.375 | 228 | 0% | 33% | 2 | 2 | 0 | 0 | 0.2488 | 1.51 | fail: min_hits, min_buyers, beats_baselines |
 | pb-minutes-investment-medical-equipment v1 | proposed | candidate | 0 | 0 | 0 | 0 | 0 | n/a | n/a | n/a | n/a | 0 | 0 | 0 | n/a | n/a | n/a | fail: min_hits, min_buyers, min_precision, min_median_lead_days, beats_baselines, stable_two_folds, max_cost_per_hit_usd |
+| pb-minutes-purchase-decision-equipment v1 | proposed | candidate | 0 | 0 | 0 | 0 | 0 | n/a | n/a | n/a | n/a | 0 | 0 | 0 | n/a | n/a | n/a | fail: min_hits, min_buyers, min_precision, min_median_lead_days, beats_baselines, stable_two_folds, max_cost_per_hit_usd |
+| pb-new-method-heavy-instrument-class v1 | proposed | candidate | 0 | 0 | 0 | 0 | 1 | n/a | n/a | n/a | n/a | 0 | 0 | 0 | n/a | n/a | n/a | fail: min_hits, min_buyers, min_precision, min_median_lead_days, beats_baselines, stable_two_folds, max_cost_per_hit_usd |
 | pb-new-method-needs-instrument-class v1 | proposed | candidate | 2 | 2 | 0 | 5 | 22 | 0.2857 | 680 | 100% | 0% | 2 | 2 | 2 | 0.0326 | 0.2736 | 1.04 | fail: min_hits, min_buyers |
+| pb-pin-imaging-radiotherapy-hospital v1 | proposed | candidate | 0 | 0 | 0 | 0 | 0 | n/a | n/a | n/a | n/a | 0 | 0 | 0 | n/a | n/a | n/a | fail: min_hits, min_buyers, min_precision, min_median_lead_days, beats_baselines, stable_two_folds, max_cost_per_hit_usd |
 | pb-single-bid-instrument-followon v1 | proposed | candidate | 0 | 0 | 0 | 3 | 59 | 0 | n/a | n/a | n/a | 0 | 0 | 0 | n/a | 0.1667 | 0 | fail: min_hits, min_buyers, min_precision, min_median_lead_days, beats_baselines, stable_two_folds, max_cost_per_hit_usd |
 
 A strict hit shares a product class with the prediction. The other hits match on buyer, CPV and words.
@@ -63,10 +69,13 @@ Base rate: the share of buyers of the same type and country that tender the same
 
 | Playbook | Train hits | Train false alarms | Train precision | Fold 1 hits | Fold 1 precision | Fold 2 hits | Fold 2 precision |
 |---|---:|---:|---:|---:|---:|---:|---:|
+| pb-aging-heavy-instrument-repeated-use | 0 | 0 | n/a | 0 | n/a | 0 | n/a |
 | pb-cancelled-instrument-retender | 0 | 1 | 0 | 0 | n/a | 0 | n/a |
 | pb-construction-project-fitout-equipment | 2 | 16 | 0.1111 | 0 | 0 | 0 | 0 |
+| pb-contract-end-single-bid-instrument | 0 | 0 | n/a | 0 | 0 | 0 | 0 |
 | pb-erc-project-names-instrument | 0 | 1 | 0 | 0 | 0 | 0 | n/a |
 | pb-facility-instrument-heavy-class | 0 | 16 | 0 | 2 | 0.4 | 0 | 0 |
+| pb-infra-grant-large-named-instrument | 1 | 7 | 0.125 | 0 | n/a | 0 | n/a |
 | pb-k11-contract-end | 7 | 42 | 0.1429 | 19 | 0.5135 | 22 | 0.2558 |
 | pb-k16-instrument-aging | 2 | 18 | 0.1 | 4 | 0.3077 | 0 | 0 |
 | pb-k2-contract-termination | 0 | 2 | 0 | 0 | n/a | 0 | n/a |
@@ -76,17 +85,23 @@ Base rate: the share of buyers of the same type and country that tender the same
 | pb-m-hospital-pin-medical-device | 3 | 9 | 0.25 | 2 | 0.4 | 2 | 0.4 |
 | pb-m-pin-names-equipment | 10 | 7 | 0.5882 | 10 | 0.8333 | 3 | 0.4286 |
 | pb-minutes-investment-medical-equipment | 0 | 0 | n/a | 0 | n/a | 0 | n/a |
+| pb-minutes-purchase-decision-equipment | 0 | 0 | n/a | 0 | n/a | 0 | n/a |
+| pb-new-method-heavy-instrument-class | 0 | 0 | n/a | 0 | n/a | 0 | n/a |
 | pb-new-method-needs-instrument-class | 1 | 13 | 0.0714 | 1 | 0.25 | 1 | 0.2 |
+| pb-pin-imaging-radiotherapy-hospital | 0 | 0 | n/a | 0 | n/a | 0 | n/a |
 | pb-single-bid-instrument-followon | 0 | 1 | 0 | 0 | 0 | 0 | 0 |
 
 ## Gate checks (every number)
 
 Gate from `config.yaml`: at least 5 distinct tenders hit, at least 3 buyers, precision at least 0.1, median lead at least 180 days, at least 2 hits that B1 and B2 missed or a median lead 90 days longer than the stronger baseline (205 days), stable on both folds, and cost per hit at most USD 0.5. The thresholds were not changed for any playbook.
 
+- **pb-aging-heavy-instrument-repeated-use**: min_hits FAIL (0 vs 5); min_buyers FAIL (0 vs 3); min_precision FAIL (null vs 0.1); min_median_lead_days FAIL (null vs 180); beats_baselines FAIL ({"hits_missed_by_baselines": 0, "median_lead_advantage_days": null} vs {"min_beats_baseline_hits": 2, "or_median_lead_advantage_days": 90, "baseline_median_lead_days": 205.0}); stable_two_folds FAIL ({"fold1": {"hits": 0, "precision": null}, "fold2": {"hits": 0, "precision": null}} vs {"min_hits_each_fold": 1, "min_precision_each_fold": 0.1}); max_cost_per_hit_usd FAIL (null vs 0.5)
 - **pb-cancelled-instrument-retender**: min_hits FAIL (0 vs 5); min_buyers FAIL (0 vs 3); min_precision FAIL (null vs 0.1); min_median_lead_days FAIL (null vs 180); beats_baselines FAIL ({"hits_missed_by_baselines": 0, "median_lead_advantage_days": null} vs {"min_beats_baseline_hits": 2, "or_median_lead_advantage_days": 90, "baseline_median_lead_days": 205.0}); stable_two_folds FAIL ({"fold1": {"hits": 0, "precision": null}, "fold2": {"hits": 0, "precision": null}} vs {"min_hits_each_fold": 1, "min_precision_each_fold": 0.1}); max_cost_per_hit_usd FAIL (null vs 0.5)
 - **pb-construction-project-fitout-equipment**: min_hits FAIL (0 vs 5); min_buyers FAIL (0 vs 3); min_precision FAIL (0.0 vs 0.1); min_median_lead_days FAIL (null vs 180); beats_baselines FAIL ({"hits_missed_by_baselines": 0, "median_lead_advantage_days": null} vs {"min_beats_baseline_hits": 2, "or_median_lead_advantage_days": 90, "baseline_median_lead_days": 205.0}); stable_two_folds FAIL ({"fold1": {"hits": 0, "precision": 0.0}, "fold2": {"hits": 0, "precision": 0.0}} vs {"min_hits_each_fold": 1, "min_precision_each_fold": 0.1}); max_cost_per_hit_usd FAIL (null vs 0.5)
+- **pb-contract-end-single-bid-instrument**: min_hits FAIL (0 vs 5); min_buyers FAIL (0 vs 3); min_precision FAIL (0.0 vs 0.1); min_median_lead_days FAIL (null vs 180); beats_baselines FAIL ({"hits_missed_by_baselines": 0, "median_lead_advantage_days": null} vs {"min_beats_baseline_hits": 2, "or_median_lead_advantage_days": 90, "baseline_median_lead_days": 205.0}); stable_two_folds FAIL ({"fold1": {"hits": 0, "precision": 0.0}, "fold2": {"hits": 0, "precision": 0.0}} vs {"min_hits_each_fold": 1, "min_precision_each_fold": 0.1}); max_cost_per_hit_usd FAIL (null vs 0.5)
 - **pb-erc-project-names-instrument**: min_hits FAIL (0 vs 5); min_buyers FAIL (0 vs 3); min_precision FAIL (0.0 vs 0.1); min_median_lead_days FAIL (null vs 180); beats_baselines FAIL ({"hits_missed_by_baselines": 0, "median_lead_advantage_days": null} vs {"min_beats_baseline_hits": 2, "or_median_lead_advantage_days": 90, "baseline_median_lead_days": 205.0}); stable_two_folds FAIL ({"fold1": {"hits": 0, "precision": 0.0}, "fold2": {"hits": 0, "precision": null}} vs {"min_hits_each_fold": 1, "min_precision_each_fold": 0.1}); max_cost_per_hit_usd FAIL (null vs 0.5)
 - **pb-facility-instrument-heavy-class**: min_hits FAIL (2 vs 5); min_buyers FAIL (2 vs 3); min_precision ok (0.2857 vs 0.1); min_median_lead_days ok (603.0 vs 180); beats_baselines ok ({"hits_missed_by_baselines": 1, "median_lead_advantage_days": 398.0} vs {"min_beats_baseline_hits": 2, "or_median_lead_advantage_days": 90, "baseline_median_lead_days": 205.0}); stable_two_folds FAIL ({"fold1": {"hits": 2, "precision": 0.4}, "fold2": {"hits": 0, "precision": 0.0}} vs {"min_hits_each_fold": 1, "min_precision_each_fold": 0.1}); max_cost_per_hit_usd ok (0.374351 vs 0.5)
+- **pb-infra-grant-large-named-instrument**: min_hits FAIL (0 vs 5); min_buyers FAIL (0 vs 3); min_precision FAIL (null vs 0.1); min_median_lead_days FAIL (null vs 180); beats_baselines FAIL ({"hits_missed_by_baselines": 0, "median_lead_advantage_days": null} vs {"min_beats_baseline_hits": 2, "or_median_lead_advantage_days": 90, "baseline_median_lead_days": 205.0}); stable_two_folds FAIL ({"fold1": {"hits": 0, "precision": null}, "fold2": {"hits": 0, "precision": null}} vs {"min_hits_each_fold": 1, "min_precision_each_fold": 0.1}); max_cost_per_hit_usd FAIL (null vs 0.5)
 - **pb-k11-contract-end**: min_hits ok (34 vs 5); min_buyers ok (28 vs 3); min_precision ok (0.3333 vs 0.1); min_median_lead_days FAIL (140.0 vs 180); beats_baselines ok ({"hits_missed_by_baselines": 17, "median_lead_advantage_days": -65.0} vs {"min_beats_baseline_hits": 2, "or_median_lead_advantage_days": 90, "baseline_median_lead_days": 205.0}); stable_two_folds ok ({"fold1": {"hits": 19, "precision": 0.5135}, "fold2": {"hits": 22, "precision": 0.2558}} vs {"min_hits_each_fold": 1, "min_precision_each_fold": 0.1}); max_cost_per_hit_usd ok (0.0 vs 0.5)
 - **pb-k16-instrument-aging**: min_hits FAIL (2 vs 5); min_buyers FAIL (2 vs 3); min_precision ok (0.2857 vs 0.1); min_median_lead_days ok (386.0 vs 180); beats_baselines ok ({"hits_missed_by_baselines": 0, "median_lead_advantage_days": 181.0} vs {"min_beats_baseline_hits": 2, "or_median_lead_advantage_days": 90, "baseline_median_lead_days": 205.0}); stable_two_folds FAIL ({"fold1": {"hits": 4, "precision": 0.3077}, "fold2": {"hits": 0, "precision": 0.0}} vs {"min_hits_each_fold": 1, "min_precision_each_fold": 0.1}); max_cost_per_hit_usd ok (0.013317 vs 0.5)
 - **pb-k2-contract-termination**: min_hits FAIL (0 vs 5); min_buyers FAIL (0 vs 3); min_precision FAIL (null vs 0.1); min_median_lead_days FAIL (null vs 180); beats_baselines FAIL ({"hits_missed_by_baselines": 0, "median_lead_advantage_days": null} vs {"min_beats_baseline_hits": 2, "or_median_lead_advantage_days": 90, "baseline_median_lead_days": 205.0}); stable_two_folds FAIL ({"fold1": {"hits": 0, "precision": null}, "fold2": {"hits": 0, "precision": null}} vs {"min_hits_each_fold": 1, "min_precision_each_fold": 0.1}); max_cost_per_hit_usd FAIL (null vs 0.5)
@@ -96,7 +111,10 @@ Gate from `config.yaml`: at least 5 distinct tenders hit, at least 3 buyers, pre
 - **pb-m-hospital-pin-medical-device**: min_hits FAIL (3 vs 5); min_buyers FAIL (2 vs 3); min_precision ok (0.375 vs 0.1); min_median_lead_days ok (228.0 vs 180); beats_baselines FAIL ({"hits_missed_by_baselines": 0, "median_lead_advantage_days": 23.0} vs {"min_beats_baseline_hits": 2, "or_median_lead_advantage_days": 90, "baseline_median_lead_days": 205.0}); stable_two_folds ok ({"fold1": {"hits": 2, "precision": 0.4}, "fold2": {"hits": 2, "precision": 0.4}} vs {"min_hits_each_fold": 1, "min_precision_each_fold": 0.1}); max_cost_per_hit_usd ok (0.0 vs 0.5)
 - **pb-m-pin-names-equipment**: min_hits ok (6 vs 5); min_buyers ok (4 vs 3); min_precision ok (0.7143 vs 0.1); min_median_lead_days ok (541.0 vs 180); beats_baselines ok ({"hits_missed_by_baselines": 0, "median_lead_advantage_days": 336.0} vs {"min_beats_baseline_hits": 2, "or_median_lead_advantage_days": 90, "baseline_median_lead_days": 205.0}); stable_two_folds ok ({"fold1": {"hits": 10, "precision": 0.8333}, "fold2": {"hits": 3, "precision": 0.4286}} vs {"min_hits_each_fold": 1, "min_precision_each_fold": 0.1}); max_cost_per_hit_usd ok (0.0 vs 0.5)
 - **pb-minutes-investment-medical-equipment**: min_hits FAIL (0 vs 5); min_buyers FAIL (0 vs 3); min_precision FAIL (null vs 0.1); min_median_lead_days FAIL (null vs 180); beats_baselines FAIL ({"hits_missed_by_baselines": 0, "median_lead_advantage_days": null} vs {"min_beats_baseline_hits": 2, "or_median_lead_advantage_days": 90, "baseline_median_lead_days": 205.0}); stable_two_folds FAIL ({"fold1": {"hits": 0, "precision": null}, "fold2": {"hits": 0, "precision": null}} vs {"min_hits_each_fold": 1, "min_precision_each_fold": 0.1}); max_cost_per_hit_usd FAIL (null vs 0.5)
+- **pb-minutes-purchase-decision-equipment**: min_hits FAIL (0 vs 5); min_buyers FAIL (0 vs 3); min_precision FAIL (null vs 0.1); min_median_lead_days FAIL (null vs 180); beats_baselines FAIL ({"hits_missed_by_baselines": 0, "median_lead_advantage_days": null} vs {"min_beats_baseline_hits": 2, "or_median_lead_advantage_days": 90, "baseline_median_lead_days": 205.0}); stable_two_folds FAIL ({"fold1": {"hits": 0, "precision": null}, "fold2": {"hits": 0, "precision": null}} vs {"min_hits_each_fold": 1, "min_precision_each_fold": 0.1}); max_cost_per_hit_usd FAIL (null vs 0.5)
+- **pb-new-method-heavy-instrument-class**: min_hits FAIL (0 vs 5); min_buyers FAIL (0 vs 3); min_precision FAIL (null vs 0.1); min_median_lead_days FAIL (null vs 180); beats_baselines FAIL ({"hits_missed_by_baselines": 0, "median_lead_advantage_days": null} vs {"min_beats_baseline_hits": 2, "or_median_lead_advantage_days": 90, "baseline_median_lead_days": 205.0}); stable_two_folds FAIL ({"fold1": {"hits": 0, "precision": null}, "fold2": {"hits": 0, "precision": null}} vs {"min_hits_each_fold": 1, "min_precision_each_fold": 0.1}); max_cost_per_hit_usd FAIL (null vs 0.5)
 - **pb-new-method-needs-instrument-class**: min_hits FAIL (2 vs 5); min_buyers FAIL (2 vs 3); min_precision ok (0.2857 vs 0.1); min_median_lead_days ok (680.0 vs 180); beats_baselines ok ({"hits_missed_by_baselines": 2, "median_lead_advantage_days": 475.0} vs {"min_beats_baseline_hits": 2, "or_median_lead_advantage_days": 90, "baseline_median_lead_days": 205.0}); stable_two_folds ok ({"fold1": {"hits": 1, "precision": 0.25}, "fold2": {"hits": 1, "precision": 0.2}} vs {"min_hits_each_fold": 1, "min_precision_each_fold": 0.1}); max_cost_per_hit_usd ok (0.032552 vs 0.5)
+- **pb-pin-imaging-radiotherapy-hospital**: min_hits FAIL (0 vs 5); min_buyers FAIL (0 vs 3); min_precision FAIL (null vs 0.1); min_median_lead_days FAIL (null vs 180); beats_baselines FAIL ({"hits_missed_by_baselines": 0, "median_lead_advantage_days": null} vs {"min_beats_baseline_hits": 2, "or_median_lead_advantage_days": 90, "baseline_median_lead_days": 205.0}); stable_two_folds FAIL ({"fold1": {"hits": 0, "precision": null}, "fold2": {"hits": 0, "precision": null}} vs {"min_hits_each_fold": 1, "min_precision_each_fold": 0.1}); max_cost_per_hit_usd FAIL (null vs 0.5)
 - **pb-single-bid-instrument-followon**: min_hits FAIL (0 vs 5); min_buyers FAIL (0 vs 3); min_precision FAIL (0.0 vs 0.1); min_median_lead_days FAIL (null vs 180); beats_baselines FAIL ({"hits_missed_by_baselines": 0, "median_lead_advantage_days": null} vs {"min_beats_baseline_hits": 2, "or_median_lead_advantage_days": 90, "baseline_median_lead_days": 205.0}); stable_two_folds FAIL ({"fold1": {"hits": 0, "precision": 0.0}, "fold2": {"hits": 0, "precision": 0.0}} vs {"min_hits_each_fold": 1, "min_precision_each_fold": 0.1}); max_cost_per_hit_usd FAIL (null vs 0.5)
 
 ## By field (CPV division of the prediction)
@@ -148,7 +166,7 @@ Gate from `config.yaml`: at least 5 distinct tenders hit, at least 3 buyers, pre
 
 ## Pending predictions
 
-1,728 predictions (playbooks, test period) are pending. The dataset ends on 2026-11-26, so their window is still open. 1,086 of them have a window that opens after the data end. Window end by quarter: 2026-Q4 50, 2027-Q1 122, 2027-Q2 152, 2027-Q3 180, 2027-Q4 290, 2028-Q1 130, 2028-Q2 109, 2028-Q3 118, 2028-Q4 105, 2029-Q1 52, 2029-Q2 80, 2029-Q3 60, 2029-Q4 83, 2030-Q1 22, 2030-Q2 39, 2030-Q3 29, 2030-Q4 26, 2031-Q1 10, 2031-Q2 9, 2031-Q3 8, 2031-Q4 7, 2032-Q1 5, 2032-Q3 1, 2032-Q4 4, 2033-Q1 1, 2033-Q2 3, 2033-Q3 2, 2033-Q4 2, 2034-Q1 2, 2034-Q2 1, 2034-Q3 2, 2034-Q4 1, 2035-Q2 1, 2035-Q3 1, 2035-Q4 4, 2036-Q1 3, 2036-Q2 1, 2036-Q3 3, 2036-Q4 2, 2037-Q1 3, 2037-Q4 1, 2040-Q2 1, 2040-Q3 1, 2048-Q2 1, 3036-Q3 1.
+1,755 predictions (playbooks, test period) are pending. The dataset ends on 2026-11-26, so their window is still open. 1,100 of them have a window that opens after the data end. Window end by quarter: 2026-Q4 51, 2027-Q1 125, 2027-Q2 152, 2027-Q3 183, 2027-Q4 297, 2028-Q1 134, 2028-Q2 109, 2028-Q3 119, 2028-Q4 108, 2029-Q1 53, 2029-Q2 80, 2029-Q3 60, 2029-Q4 84, 2030-Q1 22, 2030-Q2 39, 2030-Q3 29, 2030-Q4 27, 2031-Q1 10, 2031-Q2 9, 2031-Q3 8, 2031-Q4 7, 2032-Q1 5, 2032-Q3 1, 2032-Q4 4, 2033-Q1 1, 2033-Q2 3, 2033-Q3 2, 2033-Q4 2, 2034-Q1 2, 2034-Q2 1, 2034-Q3 2, 2034-Q4 2, 2035-Q2 1, 2035-Q3 1, 2035-Q4 4, 2036-Q1 3, 2036-Q2 1, 2036-Q3 4, 2036-Q4 2, 2037-Q1 3, 2037-Q4 1, 2040-Q2 1, 2040-Q3 1, 2048-Q2 1, 3036-Q3 1.
 
 ## TED checks (reported apart)
 
@@ -156,10 +174,13 @@ The dataset is a sample. For false alarms, the harness asks the TED API for the 
 
 | Playbook | TED queries | False alarms with a TED hit | Local TED history matches |
 |---|---:|---:|---:|
+| pb-aging-heavy-instrument-repeated-use | 0 | 0 | 0 |
 | pb-cancelled-instrument-retender | 0 | 0 | 0 |
 | pb-construction-project-fitout-equipment | 15 | 2 | 0 |
+| pb-contract-end-single-bid-instrument | 2 | 0 | 0 |
 | pb-erc-project-names-instrument | 2 | 1 | 0 |
 | pb-facility-instrument-heavy-class | 5 | 0 | 0 |
+| pb-infra-grant-large-named-instrument | 0 | 0 | 0 |
 | pb-k11-contract-end | 30 | 5 | 0 |
 | pb-k16-instrument-aging | 10 | 0 | 0 |
 | pb-k2-contract-termination | 0 | 0 | 0 |
@@ -169,7 +190,10 @@ The dataset is a sample. For false alarms, the harness asks the TED API for the 
 | pb-m-hospital-pin-medical-device | 5 | 3 | 0 |
 | pb-m-pin-names-equipment | 4 | 0 | 0 |
 | pb-minutes-investment-medical-equipment | 0 | 0 | 0 |
+| pb-minutes-purchase-decision-equipment | 0 | 0 | 0 |
+| pb-new-method-heavy-instrument-class | 0 | 0 | 0 |
 | pb-new-method-needs-instrument-class | 5 | 1 | 0 |
+| pb-pin-imaging-radiotherapy-hospital | 0 | 0 | 0 |
 | pb-single-bid-instrument-followon | 3 | 0 | 0 |
 
 ## Example hits
@@ -204,10 +228,10 @@ The dataset is a sample. For false alarms, the harness asks the TED API for the 
 
 ## LLM cost (spec 6.3)
 
-- Ledger total: USD 3.2755. Signal producers (ws2, ws3, ws5): USD 1.4914. Factory: USD 0.3799. Detective: USD 1.2882.
+- Ledger total: USD 3.4261. Signal producers (ws2, ws3, ws5): USD 1.4914. Factory: USD 0.5304. Detective: USD 1.2882.
 - Cost per signal: USD 0.0001 (producer spend / 11,866 signals).
-- Cost per hit: USD 0.1871 ((producer + factory spend) / overall hits).
-- Cost per factory playbook: USD 0.0422 (factory spend / 9 mined or proposed playbooks).
+- Cost per hit: USD 0.2022 ((producer + factory spend) / overall hits).
+- Cost per factory playbook: USD 0.0354 (factory spend / 15 mined or proposed playbooks).
 - Cost per signal by source: cordis USD 0.00067, hf_documents USD 0.00190, minutes USD 0.00108, openalex USD 0.00027, research_fi USD 0.00136.
 
 ## How to reproduce
@@ -221,9 +245,12 @@ uv run pytest -q engine/tests/test_ws4_*.py
 
 ## Known limits
 
-- The dataset covers about one year. 1,728 predictions are pending because their window is still open on the last dataset date (2026-11-26). Pending predictions are not false alarms.
+- The dataset covers about one year. 1,755 predictions are pending because their window is still open on the last dataset date (2026-11-26). Pending predictions are not false alarms.
 - The dataset is a sample of all tenders. A false alarm can be a real tender that the sample does not hold. TED API checks are reported apart and never change an outcome.
 - A hit needs the ws1 hit matcher verdict 'hit'. Borderline matches are not hits and no LLM adjudicates them in this run.
 - Lead time is counted from the earliest signal public date, not from the as-of date of the prediction.
 - The base rate needs only a CPV match while a hit also needs a text match, so the lift is a low estimate.
 - Cost per hit spreads the extraction cost of each signal source over every signal of that source.
+- 21 playbooks were checked against the test gate in this run. Testing many candidates on one test period raises the chance that one passes by luck. The fold check and the lift reduce this risk, but they do not remove it.
+- TED notices from before eForms (late 2023) have only a CPV label as title. Signals from them carry generic text, so matches based on that text are weak.
+- pb-m-pin-names-equipment (live): 4 of 10 test hits share a product class with the prediction. Its hits come from 4 buyers in 1 country. 0 hit tenders were missed by B1 and B2.
